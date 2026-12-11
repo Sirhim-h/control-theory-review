@@ -1,0 +1,5 @@
+.taste-skill/
+shots/
+*.tar
+*.tar.gz
+__pycache__/

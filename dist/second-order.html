@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="二阶系统阻尼比识别、参数与指标正反算、速度反馈、交互实验和课后题解析。"><title>二阶系统的时域分析 · 自控复习站</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script></head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a><nav class="navigation" aria-label="主导航"><a href="index.html#lessons" aria-current="page">讲义</a><a href="exam.html">考点与计划</a><a href="#lab">实验</a><a href="library.html">资料库</a></nav></div></header>
+<main id="main">
+  <div class="page-intro"><div class="wrap"><span class="meta">第 3 章　时域分析</span><h1>二阶系统的时域分析</h1><p>理解阻尼比与自然角频率，从闭环模型出发，计算超调量、峰值时间、调节时间和稳态误差。</p></div></div>
+  <div class="wrap reader">
+    <nav class="toc" aria-label="本讲目录"><h2>本讲目录</h2><ul><li><a href="#model">标准模型与阻尼比</a></li><li><a href="#lab">极点与阶跃实验</a></li><li><a href="#metrics">阶跃响应与指标正算</a></li><li><a href="#exam-example">旧卷反算大题</a></li><li><a href="#improve">二阶系统性能改善</a></li><li><a href="#practice">课后习题解析</a></li></ul></nav>
+    <article class="lesson">
+      <section id="model"><h2>标准模型与阻尼比</h2>
+        <p>想象将装有弹簧和减振器的重物往下拉一点再松手。弹簧使它往原位运动，惯性可能让它冲过去，减振器消耗能量。临界阻尼是标准二阶系统从衰减振荡变为单调回到平衡位置的分界。<strong>阻尼比 ζ 表示实际阻尼与临界阻尼的比值。</strong></p>
+        <p>质量为 m、阻尼系数为 d、刚度为 k 时，松手后的自由运动满足 mẍ+dẋ+kx=0。整式除以 m，与标准方程 ẍ+2ζωₙẋ+ωₙ²x=0 比较：</p>
+        <div class="math" data-tex="\begin{aligned}\omega_n^2 &amp;= \frac{k}{m} &amp; \omega_n &amp;= \sqrt{\frac{k}{m}}\\ 2\zeta\omega_n &amp;= \frac{d}{m} &amp; \zeta &amp;= \frac{d}{2\sqrt{mk}}\end{aligned}"><span>ωₙ² = k/m　→　ωₙ = √(k/m)</span><span>2ζωₙ = d/m　→　ζ = d/(2√(mk))</span></div>
+        <p>分母 2√(mk) 是临界阻尼系数，故 ζ 无量纲。ωₙ 的单位是 rad/s，表示把阻尼去掉时系统自由振荡的角频率。</p>
+        <a class="source-image" href="media/second-order-model.png"><img loading="lazy" src="media/second-order-model.png" alt="时域课件第20页，给出典型二阶闭环模型与单位负反馈结构"></a>
+        <p>时域课件上框图给的是开环 G(s)=ωₙ²/[s(s+2ζωₙ)]。单位负反馈下，代入 Φ=G/(1+G)，上下乘 s(s+2ζωₙ)，得到：</p>
+        <div class="math" data-tex="\Phi(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}">Φ(s) = ωₙ²/(s² + 2ζωₙs + ωₙ²)</div>
+        <h3>三种题面，三种识别入口</h3>
+        <ol>
+          <li><strong>给闭环分母</strong>　先令 s² 的系数为 1。对 s²+as+b，先由常数项得到 ωₙ=√b，再从一次项得到 ζ=a/(2√b)。例如 s²+6s+25 对应 ωₙ=5，ζ=6/(2×5)=0.60。</li>
+          <li><strong>给一对复极点</strong>　对 −a±jb，配方可知 a=ζωₙ，b=ω<sub>d</sub>。所以 ωₙ=√(a²+b²)，ζ=a/ωₙ。</li>
+          <li><strong>给单位阶跃曲线</strong>　读稳态值、首峰值和峰值时间，先算超调比例，再联立两个指标反推参数。习题 3-6 用此法。</li>
+        </ol>
+        <a class="source-image" href="media/second-order-poles.png"><img loading="lazy" src="media/second-order-poles.png" alt="手写笔记第19页，比较无阻尼、欠阻尼、临界阻尼和过阻尼的极点与曲线"></a>
+        <div class="table-wrap"><table><thead><tr><th scope="col">ζ</th><th scope="col">闭环极点</th><th scope="col">标准阶跃响应</th></tr></thead><tbody>
+        <tr><td>0</td><td>±jωₙ</td><td>等幅振荡</td></tr><tr><td>0 &lt; ζ &lt; 1</td><td>−ζωₙ ± jω<sub>d</sub></td><td>衰减振荡并超调</td></tr><tr><td>1</td><td>两个相等的负实根</td><td>临界阻尼，单调趋近</td></tr><tr><td>&gt; 1</td><td>两个不同的负实根</td><td>过阻尼，单调趋近</td></tr>
+        </tbody></table></div>
+      </section>
+      <section id="lab"><h2>极点与阶跃实验</h2><p>拖动滑块时，实部 −ζωₙ 决定包络衰减，虚部的绝对值 ω<sub>d</sub>=ωₙ√(1−ζ²) 决定实际振荡频率。</p>
+        <iframe class="lab-frame" src="lab/second-order.html" title="二阶系统阶跃响应和闭环极点联动实验" loading="lazy"></iframe>
+        <p><a href="lab/second-order.html">单独打开实验</a></p>
+        <ul><li><strong>固定 ωₙ=5，把 ζ 由 0.60 增至 0.80。</strong> 极点向左、向实轴靠拢。衰减更快，振荡频率降低。超调从 9.48% 降至 1.52%，首峰却从 0.79 s 推迟到 1.05 s。</li>
+        <li><strong>固定 ζ=0.60，把 ωₙ 由 5 增至 8。</strong> 极点沿原来的方向离开原点，曲线沿时间轴压缩，首峰提前，超调仍为 9.48%。</li></ul>
+        <p class="note">实验中的 tₛ 取曲线最后一次进入 ±2% 误差带的时间。下文旧卷用课堂的 4/(ζωₙ) 近似，读数可能不同。</p>
+      </section>
+      <section id="metrics"><h2>阶跃响应与指标正算</h2>
+        <a class="source-image" href="media/second-order-step.png"><img loading="lazy" src="media/second-order-step.png" alt="时域课件第37页，阶跃曲线上标有上升时间、峰值、超调和误差带"></a>
+        <p>取 0&lt;ζ&lt;1。给单位阶跃时 C(s)=Φ(s)/s，零初始条件下 c′(t) 的拉氏变换是 sC(s)=Φ(s)。把分母配方并使用阻尼频率 ω<sub>d</sub>：</p>
+        <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{\omega_n^2}{(s+\zeta\omega_n)^2+\omega_d^2}\\ c'(t)&amp;=\frac{\omega_n^2}{\omega_d}\,e^{-\zeta\omega_n t}\sin(\omega_dt)\\ c(t)&amp;=1-\frac{e^{-\zeta\omega_nt}\sin(\omega_dt+\beta)}{\sqrt{1-\zeta^2}}\\ \beta&amp;=\arccos\zeta \end{aligned}"><span>Φ(s) = ωₙ²/[(s + ζωₙ)² + ω<sub>d</sub>²]</span><span>c′(t) = (ωₙ²/ω<sub>d</sub>) e<sup>−ζωₙt</sup> sin(ω<sub>d</sub>t)</span><span>c(t) = 1 − e<sup>−ζωₙt</sup> sin(ω<sub>d</sub>t + β)/√(1−ζ²)，β = arccos ζ</span></div>
+        <p>当 ω<sub>d</sub>t 从 0 增到 π，导数先正后过零，因此第一个峰出现在 t<sub>p</sub>=π/ω<sub>d</sub>。把这个时刻代回 c(t)，用 sin(π+β)=−sinβ 和 sinβ=√(1−ζ²)，得到首峰高出稳态值的比例 e<sup>−ζωₙtₚ</sup>。</p>
+        <a class="source-image" href="media/second-order-metrics.png"><img loading="lazy" src="media/second-order-metrics.png" alt="手写笔记第22页，峰值时间、超调量、指数包络和调节时间推导"></a>
+        <div class="table-wrap"><table><thead><tr><th scope="col">指标</th><th scope="col">定义与计算</th></tr></thead><tbody>
+          <tr><th scope="row">上升时间 t<sub>r</sub></th><td>第一次达到稳态值。令正弦项等于 0，取第一次满足 ω<sub>d</sub>t+β=π 的时刻，得 (π−β)/ω<sub>d</sub>。</td></tr>
+          <tr><th scope="row">峰值时间 t<sub>p</sub></th><td>第一个峰的位置，π/ω<sub>d</sub>。</td></tr>
+          <tr><th scope="row">超调量 σ%</th><td>高出稳态值的百分比。将 t<sub>p</sub> 代入指数项，得 exp[−πζ/√(1−ζ²)]×100%。</td></tr>
+          <tr><th scope="row">调节时间 t<sub>s</sub></th><td>进入误差带后始终留在里面的最早时刻。2% 常用近似 4/(ζωₙ)。5% 口径按题目，课件简式取 3/(ζωₙ)，手写笔记的包络近似取 3.5/(ζωₙ)。</td></tr>
+        </tbody></table></div>
+        <h3>例题　已知闭环传递函数求指标</h3>
+        <p>Φ(s)=25/(s²+6s+25)，由系数得到 ωₙ=5，ζ=0.60。先求 ω<sub>d</sub>=5√(1−0.6²)=4，β=arccos(0.6)≈0.9273 rad，然后分别代入：</p>
+        <div class="math" data-tex="\begin{aligned} t_r&amp;=\frac{\pi-0.9273}{4}=0.55\,\mathrm{s}\\ t_p&amp;=\frac{\pi}{4}=0.79\,\mathrm{s}\\ \sigma\%&amp;=e^{-3\pi/4}\times100\%=9.48\%\\ t_s&amp;\approx\frac{4}{0.60\times5}=1.33\,\mathrm{s}\\ e_{\mathrm{ss}}&amp;=1-\Phi(0)=0\end{aligned}"><span>t<sub>r</sub> = (π − 0.9273)/4 = 0.55 s</span><span>t<sub>p</sub> = π/4 = 0.79 s</span><span>σ% = exp(−3π/4) × 100% = 9.48%</span><span>t<sub>s</sub> ≈ 4/(0.60×5) = 1.33 s</span><span>e<sub>ss</sub> = 1 − Φ(0) = 0</span></div>
+      </section>
+      <section id="exam-example"><h2>旧卷大题　由指标反求参数</h2>
+        <a class="source-image" href="media/second-order-exam.png"><img loading="lazy" src="media/second-order-exam.png" alt="04卷第三题，含 K1 前向增益和 K2s 速度反馈的随动系统结构图"></a>
+        <p>04 卷第三题要求超调量 20%、调节时间 1 s（2%），求 K₁、K₂，再求单位斜坡的稳态误差。</p>
+        <h3>第一步　化简内环并求闭环</h3>
+        <p>对象为 5/[s(s+1)]，内反馈为 K₂s。用对象除以 1 加内环环路传递函数，得到内环等效块。乘 K₁ 得外环开环，再用单位负反馈求闭环。</p>
+        <div class="math" data-tex="\begin{aligned}G_{\mathrm{in}}(s)&amp;=\frac{\dfrac{5}{s(s+1)}}{1+\dfrac{5K_2}{s+1}}\\ &amp;=\frac{5}{s(s+1+5K_2)}\\[4pt] G(s)&amp;=K_1G_{\mathrm{in}}(s)=\frac{5K_1}{s(s+1+5K_2)}\\[4pt]\Phi(s)&amp;=\frac{G(s)}{1+G(s)}\\ &amp;=\frac{5K_1}{s^2+(1+5K_2)s+5K_1}\\[4pt]\omega_n^2&amp;=5K_1\\ 2\zeta\omega_n&amp;=1+5K_2\end{aligned}"><span>内环 = [5/(s(s+1))] / [1 + 5K₂/(s+1)] = 5/[s(s+1+5K₂)]</span><span>G(s) = 5K₁/[s(s+1+5K₂)]</span><span>Φ(s) = 5K₁/[s²+(1+5K₂)s+5K₁]</span><span>ωₙ² = 5K₁，2ζωₙ = 1 + 5K₂</span></div>
+        <h3>第二步　用调节时间求 K₂</h3>
+        <p>在 2% 近似下，1≈4/(ζωₙ)，所以 ζωₙ≈4。比较一次项得 1+5K₂=8，移项后 K₂=(8−1)/5=1.40。</p>
+        <h3>第三步　用超调量求阻尼比和 K₁</h3>
+        <p>将超调量写成比例 0.20，两边取自然对数。令 L=−ln 0.20，则 L=πζ/√(1−ζ²)。平方并整理得 L²=(π²+L²)ζ²。取正根 ζ≈0.45595，再算 ωₙ≈4/ζ=8.77290，故 K₁≈ωₙ²/5=15.39。</p>
+        <h3>第四步　求单位斜坡稳态误差</h3>
+        <p>闭环稳定，外环开环分母有一个 s 因子，系统为 I 型。速度误差系数 K<sub>v</sub>=lim<sub>s→0</sub>sG(s)=5K₁/8≈9.62，故 e<sub>ss</sub>=1/K<sub>v</sub>≈0.10。</p>
+        <p class="note">旧卷参考答案把 ζ² 先近似为 0.20，得到 K₁=16。这一解法保留阻尼比的中间精度。斜坡稳态误差保留两位均为 0.10。</p>
+      </section>
+      <section id="improve"><h2>二阶系统性能改善</h2>
+        <a class="source-image" href="media/second-order-improvement.png"><img loading="lazy" src="media/second-order-improvement.png" alt="手写笔记第25页，比较原系统、测速反馈和比例加微分的结构与闭环传递函数"></a>
+        <p>以同一个对象 10/[s(s+1)] 比较两种做法。测速反馈把 K<sub>t</sub>sC(s) 从输入对象的信号里扣掉。比例加微分在前向通路里把误差 E(s) 乘以 1+K<sub>t</sub>s。</p>
+        <div class="math" data-tex="\begin{aligned}\Phi_{\text{原}}(s)&amp;=\frac{10}{s^2+s+10}\\ \Phi_{\text{测速}}(s)&amp;=\frac{10}{s^2+(1+10K_t)s+10}\\ \Phi_{\mathrm{PD}}(s)&amp;=\frac{10(1+K_ts)}{s^2+(1+10K_t)s+10}\end{aligned}"><span>Φ<sub>原</sub>(s) = 10/(s² + s + 10)</span><span>Φ<sub>测速</sub>(s) = 10/[s²+(1+10K<sub>t</sub>)s+10]</span><span>Φ<sub>PD</sub>(s) = 10(1+K<sub>t</sub>s)/[s²+(1+10K<sub>t</sub>)s+10]</span></div>
+        <p>取 K<sub>t</sub>=0.216，测速反馈使 ζ 由约 0.158 增到 0.500，ωₙ 保持 √10，超调量由 60.47% 降到 16.33%。同参数下 PD 分母相同，分子多一个零点，阶跃曲线会变。求精确超调量时从完整的 Φ<sub>PD</sub>(s)/s 求响应。</p>
+      </section>
+      <section id="practice"><h2>课后习题与解析</h2>
+        <h3>习题 3-5　从阶跃表达式求阻尼比</h3>
+        <p>已知 c(t)=1+0.2e<sup>−60t</sup>−1.2e<sup>−10t</sup>，求 ζ、ωₙ。题在课后习题 PDF 第 8 页。</p>
+        <details class="solution" open><summary>完整解析</summary>
+          <h4>第一步　分别变换输入和输出</h4><p>输入是单位阶跃，R(s)=1/s。由 L{1}=1/s 和 L{e<sup>−at</sup>}=1/(s+a)，逐项得到：</p>
+          <div class="math" data-tex="C(s)=\frac{1}{s}+\frac{0.2}{s+60}-\frac{1.2}{s+10}">C(s) = 1/s + 0.2/(s+60) − 1.2/(s+10)</div>
+          <h4>第二步　求闭环并展开通分</h4><p>零初始条件下 C(s)=Φ(s)R(s)。除以 R(s)=1/s 等价于乘以 s。</p>
+          <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=sC(s)=1+\frac{0.2s}{s+60}-\frac{1.2s}{s+10}\\ &amp;=\frac{N(s)}{(s+60)(s+10)}\\[4pt]N(s)&amp;=(s+60)(s+10)+0.2s(s+10)\\ &amp;\quad-1.2s(s+60)\\ &amp;=(s^2+70s+600)+(0.2s^2+2s)\\ &amp;\quad-(1.2s^2+72s)=600\\[4pt]\Phi(s)&amp;=\frac{600}{s^2+70s+600}\end{aligned}"><span>Φ(s) = sC(s) = 1 + 0.2s/(s+60) − 1.2s/(s+10)</span><span>公分母 = (s+60)(s+10) = s²+70s+600</span><span>分子 N(s) = (s+60)(s+10)+0.2s(s+10)−1.2s(s+60)</span><span>　　 = (s²+70s+600)+(0.2s²+2s)−(1.2s²+72s) = 600</span><span>Φ(s) = 600/(s²+70s+600)</span></div>
+          <h4>第三步　逐项比较系数</h4><p>比较 s²+70s+600 与标准分母 s²+2ζωₙs+ωₙ²。由常数项 ωₙ²=600，得 ωₙ=√600=24.49 rad/s。将 √600 代入一次项 2ζωₙ=70，得 ζ=70/(2√600)=1.43。</p>
+          <h4>第四步　判断阻尼类型</h4><p>ζ 大于 1，系统为过阻尼。闭环分母也可以写成 (s+60)(s+10)，是两个不同的负实极点。</p>
+        </details>
+        <h3>习题 3-6　从曲线求开环传递函数</h3><p>已知单位负反馈二阶系统的单位阶跃响应，如下图。求开环传递函数。</p>
+        <a class="source-image" href="media/exercise-3-6-step-response.png"><img loading="lazy" src="media/exercise-3-6-step-response.png" alt="习题3-6原图，稳态值1.0，首峰值1.3，峰值时间0.1秒"></a>
+        <details class="solution" open><summary>完整解析</summary>
+          <h4>第一步　读稳态值、峰值与峰值时间</h4><p>图上 c(∞)=1.0，c(t<sub>p</sub>)=1.3，t<sub>p</sub>=0.10 s。超调比例 m=(1.3−1.0)/1.0=0.30。</p>
+          <h4>第二步　用两个指标求极点分量</h4><p>由 t<sub>p</sub>=π/ω<sub>d</sub>，得 ω<sub>d</sub>=π/0.10=31.4159 rad/s。代入 m=e<sup>−ζωₙtₚ</sup>，取自然对数得到 ζωₙ=−ln(0.30)/0.10=12.0397 s⁻¹。</p>
+          <h4>第三步　求 ωₙ、ζ，写闭环</h4><p>因为 ωₙ²=(ζωₙ)²+ω<sub>d</sub>²，所以 ωₙ=√(12.0397²+31.4159²)≈33.64 rad/s，ζ=12.0397/33.64395≈0.36。稳态值为 1，所以分子等于分母常数项 ωₙ²。</p>
+          <div class="math" data-tex="\Phi(s)\approx\frac{1131.92}{s^2+24.08s+1131.92}">Φ(s) ≈ 1131.92/(s²+24.08s+1131.92)</div>
+          <h4>第四步　反求开环传递函数</h4><p>由 Φ=G/(1+G) 展开得 Φ+ΦG=G，移项得 G=Φ/(1−Φ)。代入后分母的常数项抵消：</p>
+          <div class="math" data-tex="\begin{aligned}G(s)&amp;\approx\frac{1131.92}{s^2+24.08s}\\ &amp;=\frac{1131.92}{s(s+24.08)}\end{aligned}"><span>G(s) ≈ 1131.92/(s²+24.08s)</span><span>　　 = 1131.92/[s(s+24.08)]</span></div>
+        </details>
+        <h3>随堂变式　由闭环参数正算</h3><p>给 Φ(s)=16/(s²+4s+16)，取 2% 误差带。求 ζ、ωₙ、ω<sub>d</sub>、超调量、峰值时间和调节时间。</p>
+        <details class="solution" open><summary>完整解析</summary>
+          <h4>第一步　比较分母系数</h4><p>常数项 ωₙ²=16，所以 ωₙ=4 rad/s。一次项 2ζωₙ=4，所以 ζ=4/(2×4)=0.50。</p>
+          <h4>第二步　算阻尼频率</h4><p>ω<sub>d</sub>=4√(1−0.50²)=2√3≈3.46 rad/s。</p>
+          <h4>第三步　分别代入性能指标</h4><div class="math" data-tex="\begin{aligned}\sigma\%&amp;=\exp\!\left(-\frac{0.50\pi}{\sqrt{1-0.50^2}}\right)\!\times100\%\\ &amp;=16.30\%\\ t_p&amp;=\frac{\pi}{2\sqrt{3}}=0.91\,\mathrm{s}\\ t_s&amp;\approx\frac{4}{0.50\times4}=2.00\,\mathrm{s}\end{aligned}"><span>σ% = exp[−π(0.50)/√(1−0.50²)]×100% = 16.30%</span><span>t<sub>p</sub> = π/(2√3) = 0.91 s</span><span>t<sub>s</sub> ≈ 4/(0.50×4) = 2.00 s</span></div>
+        </details>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><p>来源：时域课件、手写笔记、04 卷及评分细则、教材课后习题 PDF。<a href="library.html">查阅原资料</a></p></div></footer>
+</body>
+</html>

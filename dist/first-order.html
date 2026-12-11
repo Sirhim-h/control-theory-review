@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一阶系统的时间常数、典型响应与教材习题解析。"><title>一阶系统的时域分析 · 自控复习站</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script></head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a><nav class="navigation" aria-label="主导航"><a href="index.html#lessons" aria-current="page">讲义</a><a href="exam.html">考点与计划</a><a href="second-order.html#lab">实验</a><a href="library.html">资料库</a></nav></div></header>
+<main id="main">
+  <div class="page-intro"><div class="wrap"><span class="meta">第 3 章　时域分析</span><h1>一阶系统的时域分析</h1><p>用时间常数 T 把系统的极点、响应快慢、稳态误差连起来。</p></div></div>
+  <div class="wrap reader">
+    <nav class="toc" aria-label="本讲目录"><h2>本讲目录</h2><ul><li><a href="#model">模型与时间常数</a></li><li><a href="#step">典型响应与指标</a></li><li><a href="#improve">性能改善</a></li><li><a href="#practice">课后题解析</a></li></ul></nav>
+    <article class="lesson">
+      <section id="model"><h2>模型与时间常数</h2>
+        <p>电容充电是一个一阶系统。输入电压等于电阻压降与电容电压之和。令电容电压为 c(t)，电流为 i(t)，用 i(t)=C dc/dt 和电阻压降 Ri，得到 RC dc/dt+c(t)=r(t)。令 T=RC。</p>
+        <div class="math" data-tex="\begin{aligned} T\tfrac{\mathrm dc}{\mathrm dt}+c &amp;= r\\ (Ts+1)C(s) &amp;=R(s)\\ \Phi(s)&amp;=\frac{C(s)}{R(s)}=\frac{1}{Ts+1}\end{aligned}"><span>T dc/dt + c = r</span><span>(Ts + 1)C(s) = R(s)</span><span>Φ(s) = C(s)/R(s) = 1/(Ts + 1)</span></div>
+        <a class="source-image" href="media/first-order-source.png"><img loading="lazy" src="media/first-order-source.png" alt="本地时域课件第12页的一阶系统单位阶跃响应"></a>
+        <p>令分母等于 0，极点在 −1/T。T 越小，极点越靠左，指数项衰减越快。对标准一阶系统，T 也是单位阶跃响应第一次达到稳态值 63.2% 的时间。</p>
+      </section>
+      <section id="step"><h2>典型响应与指标</h2>
+        <h3>单位阶跃</h3><p>R(s)=1/s，所以 C(s)=1/[s(Ts+1)]。拆成 1/s−1/(s+1/T)，分别反变换，得 c(t)=1−e<sup>−t/T</sup>。输出从 0 单调趋向 1。</p>
+        <p>达到稳态值的比例 p 时，解 1−e<sup>−t/T</sup>=p，得到 t=−T ln(1−p)。代入 50% 得延迟时间 0.693T，代入 10% 和 90% 两点做差得到上升时间 2.20T。直接代入下边界 0.98 得 2% 调节时间 3.912T，常近似为 4T。5% 则为 2.996T，常近似为 3T。</p>
+        <h3>单位脉冲、单位斜坡与单位加速度</h3><ul>
+          <li><strong>单位脉冲</strong>　R(s)=1，C(s)=Φ(s)。反变换得 c(t)=e<sup>−t/T</sup>/T，也可对单位阶跃响应求导。</li>
+          <li><strong>单位斜坡</strong>　对阶跃响应从 0 积分到 t，得 c(t)=t−T+Te<sup>−t/T</sup>。r(t)−c(t)=T(1−e<sup>−t/T</sup>)，故稳态误差为 T。</li>
+          <li><strong>单位加速度</strong>　再对斜坡响应积分，得 c(t)=t²/2−Tt+T²(1−e<sup>−t/T</sup>)。误差 Tt−T²(1−e<sup>−t/T</sup>) 随时间增大。</li>
+        </ul>
+        <p class="note">同一个线性定常系统在零初始条件下，输入积分对应输出积分。记住阶跃响应，可以顺着这个关系得到另外几种响应。</p>
+      </section>
+      <section id="improve"><h2>用反馈改善时间常数</h2><p>原对象 G(s)=10/(0.2s+1)。在输入端加前置增益 K₀，反馈支路取 K<sub>H</sub>。要求新时间常数为原值的十分之一，闭环静态增益仍为 10。</p>
+        <div class="math" data-tex="\begin{aligned}\Phi(s) &amp;= \frac{K_0G(s)}{1+K_HG(s)}\\ &amp;= \frac{10K_0}{0.2s+1+10K_H}\\ T^* &amp;= \frac{0.2}{1+10K_H}\\ K^* &amp;= \frac{10K_0}{1+10K_H}\end{aligned}"><span>Φ(s) = K₀G(s)/[1 + K<sub>H</sub>G(s)] = 10K₀/(0.2s + 1 + 10K<sub>H</sub>)</span><span>T* = 0.2/(1 + 10K<sub>H</sub>)，K* = 10K₀/(1 + 10K<sub>H</sub>)</span></div>
+        <p>令 T*=0.02，得到 1+10K<sub>H</sub>=10，所以 K<sub>H</sub>=0.90。再令 K*=10，代入刚求出的分母 10，得到 K₀=10。</p>
+      </section>
+      <section id="practice"><h2>课后题解析</h2>
+        <h3>习题 3-1　增益与调节时间</h3><p>单位负反馈系统的开环传递函数为 K/s。求 K=1、2、4 时的 2% 调节时间，并说明 K 的影响。</p>
+        <details class="solution" open><summary>完整解析</summary>
+          <h4>第一步　写闭环并读时间常数</h4><div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{K/s}{1+K/s}=\frac{K}{s+K}\\ &amp;=\frac{1}{s/K+1}\\ T&amp;=\frac{1}{K}\end{aligned}"><span>Φ(s) = (K/s)/(1 + K/s) = K/(s + K) = 1/(s/K + 1)</span><span>T = 1/K</span></div>
+          <h4>第二步　求单位阶跃响应</h4><div class="math" data-tex="\begin{aligned}C(s)&amp;=\frac{K}{s(s+K)}\\ &amp;=\frac{1}{s}-\frac{1}{s+K}\\ c(t)&amp;=1-e^{-Kt}\end{aligned}"><span>C(s) = K/[s(s + K)] = 1/s − 1/(s + K)</span><span>c(t) = 1 − e<sup>−Kt</sup></span></div>
+          <h4>第三步　代入误差带下边界</h4><p>输出单调上升，达到 0.98 后就一直留在 0.98 至 1.02 的误差带内。因此 1−e<sup>−Ktₛ</sup>=0.98，移项后对两边取自然对数，得到 tₛ=−ln(0.02)/K。</p>
+          <h4>第四步　代入 K 并比较</h4><p>K=1 时 tₛ=3.91 s，K=2 时 tₛ=1.96 s，K=4 时 tₛ=0.98 s。这个一阶系统中 K 越大，T 越小，调节时间越短。</p>
+        </details>
+      </section>
+      <p><a class="btn btn--primary" href="second-order.html">阅读二阶系统</a></p>
+    </article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><p>来源：课堂笔记第 17–18 页、时域课件、课后习题 PDF 第 8 页。</p></div></footer>
+</body>
+</html>

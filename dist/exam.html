@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="自动控制原理本次期末范围、答题规范、题号与复习安排。"><title>考点与计划 · 自控复习站</title><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"></head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a><nav class="navigation" aria-label="主导航"><a href="index.html#lessons">讲义</a><a href="exam.html" aria-current="page">考点与计划</a><a href="second-order.html#lab">实验</a><a href="library.html">资料库</a></nav></div></header>
+<main id="main">
+  <div class="page-intro"><div class="wrap"><span class="meta">2026.12.21　19:00 · 全大题</span><h1>考点与练题索引</h1><p>本次范围以「考点和重点」中的整理稿和板书为主，结合 12 月 7 日课堂纪要。旧卷题号用来挑题和核对过程分。</p></div></div>
+  <div class="wrap reader">
+    <nav class="toc" aria-label="本页目录"><h2>本页目录</h2><ul><li><a href="#scope">大题考点</a></li><li><a href="#writing">答题规范</a></li><li><a href="#plan">考前计划</a></li></ul></nav>
+    <article class="lesson">
+      <section id="scope"><h2>大题考点</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">考点</th><th scope="col">需要掌握</th><th scope="col">优先练习</th></tr></thead><tbody>
+        <tr><th scope="row">第 2 章<br>建模与梅森公式</th><td>结构图、信号流图求传递函数。列带符号的前向通路、回路、互不接触回路和余因子。题给动态结构图时按原图分析。</td><td>04 卷一(1)、05 卷一(1)</td></tr>
+        <tr><th scope="row">第 3 章<br>二阶系统</th><td>读标准参数，计算上升时间、峰值时间、超调量、调节时间和稳态误差。会由指标反算增益，分析测速反馈和比例加微分。</td><td><a href="second-order.html">二阶讲义</a> · 04 卷三、05 卷三(1)、四(2)</td></tr>
+        <tr><th scope="row">第 3 章<br>稳定与稳态精度</th><td>写特征方程并列劳斯表，求稳定参数范围。由系统型别和静态误差系数求稳态误差，写给定补偿和扰动补偿条件。</td><td>05 卷二(1)、四(1)</td></tr>
+        <tr><th scope="row">第 4 章<br>根轨迹</th><td>完整作图，求分离点、虚轴交点、临界增益和阻尼角。按本题轨迹判断稳定、无超调和衰减振荡区间的端点。</td><td>04 卷五、05 卷三(3)</td></tr>
+        <tr><th scope="row">第 5 章<br>频域分析</th><td>手画 Bode 图和开环幅相曲线。用渐近法找 0 dB 交点，按奈奎斯特判据判稳。三频段用于校正分析。章节序号以课堂讲法为 5.6.3。</td><td>习题 5-5、05 卷二(2)、三(2)</td></tr>
+        <tr><th scope="row">第 6 章<br>系统校正</th><td>按考点整理中的五种装置准备：PI、PD、PID、超前、滞后。读出或画出校正前、校正装置、校正后三条幅频曲线，分别求截止频率、相角裕度，比较低、中、高频段。</td><td>习题 6-8、04 卷四</td></tr>
+        <tr><th scope="row">第 7 章<br>离散系统</th><td>典型负反馈结构的开闭环脉冲传递函数，零阶保持器的 (z−1)/z 因子，单位圆内判稳，长除法求响应序列前三项。</td><td>教材例 7-27 · 两套旧卷一(2)、04 卷二(2)</td></tr>
+        <tr><th scope="row">第 8 章<br>描述函数</th><td>画 G(jω) 和 −1/N(A)，由交点读振幅与角频率，并判断自振。相平面法两套旧卷均出现过，本次资料暂未确认。</td><td>习题 8-2、8-4、8-6</td></tr>
+        </tbody></table></div>
+        <p class="note">本次明确排除高阶系统的时域响应分析和 5.6.1、5.6.2 的闭环频率指标。第 7 章只复习典型结构。高阶特征方程的劳斯判稳仍在范围内。</p>
+      </section>
+      <section id="writing"><h2>答题规范</h2><ul>
+        <li>计算大题写出所用公式、方程、代入与结论。劳斯题把劳斯表和首列条件写出来。梅森题把 Δ 和各 Δ<sub>k</sub> 展开。</li>
+        <li>根轨迹用尺子标轴，画全各分支并标增益方向、分离点和虚轴交点。Bode 图标拐点、斜率、0 dB 交点。幅相图标方向与关键点。</li>
+        <li>按课堂口径，ω<sub>c</sub> 用渐近法求并保留 1 位小数。第 7 章计算留 3 位，其他一般留 2 位。中间量多留几位。</li>
+        <li>05 卷三(1)给的是单位阶跃，参考答案最后按斜坡算了误差。核对时以题面输入为准。</li>
+        <li>综合大作业占平时成绩 5 分，课堂纪要记录考试当天提交。提交形式以班级通知为准。</li>
+      </ul><p><a href="library.html">打开试卷、纪要与资料</a></p></section>
+      <section id="plan"><h2>考前计划</h2><ul>
+        <li><strong>12/11–13</strong>　学完二阶指标正反算和性能改善。复习劳斯、稳态误差与补偿，穿插梅森题。</li>
+        <li><strong>12/14–17</strong>　根轨迹独立作图。连着练 Bode、奈奎斯特与校正前后指标。</li>
+        <li><strong>12/18–19</strong>　典型离散结构、描述函数法，拼合一套限时大题。</li>
+        <li><strong>12/20–21</strong>　闭卷重做错题，核对作图、增益端点、保留位数和过程分。</li>
+      </ul></section>
+    </article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><p>自动控制原理 · 个人复习资料</p></div></footer>
+</body>
+</html>

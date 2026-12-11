@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-motion data-radius="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+  <meta name="theme-color" content="#f7f9fd">
+  <meta name="description" content="自动控制原理期末复习讲义、交互实验、课后题解析与课程原始资料。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="自动控制原理复习站">
+  <meta property="og:description" content="按大题复习，查讲义、试卷与课后题解析。">
+  <meta property="og:image" content="media/response-cover.svg">
+  <title>自动控制原理复习站</title>
+  <link rel="icon" href="media/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="entrance.js" defer></script>
+</head>
+<body class="home">
+  <header class="header nav">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-current="page"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a>
+      <nav class="navigation" aria-label="主导航">
+        <a href="#lessons">讲义</a><a href="exam.html">考点与计划</a><a href="second-order.html#lab">实验</a><a href="library.html">资料库</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" data-enter aria-labelledby="home-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy hero-text" data-intro-copy>
+          <p class="exam-date meta"><span>期末考试</span><time datetime="2026-12-21T19:00:00+08:00">2026.12.21　19:00</time><span>全大题</span></p>
+          <h1 id="home-title">自动控制原理<span>期末复习</span></h1>
+          <p class="hero-lede">跟着讲义看懂模型和曲线，再用往年大题与课后题练完整过程。</p>
+          <div class="hero-links">
+            <a class="btn btn--primary" href="second-order.html">继续复习</a>
+            <a class="btn" href="library.html">打开资料库</a>
+          </div>
+        </div>
+        <div class="scope-panel" data-intro-chart>
+          <div class="scope-head"><p class="scope-title">二阶系统单位阶跃响应</p><span class="meta">ζ 0.60 · ωₙ 5.0 rad/s</span></div>
+          <img class="signal-plot" src="media/response-cover.svg" width="620" height="296" alt="阻尼比为0.60时，阶跃响应从零上升，轻微超调后衰减至稳态值1">
+          <dl class="scope-foot">
+            <div><dt>超调量</dt><dd>9.48%</dd></div>
+            <div><dt>峰值时间</dt><dd>0.79 s</dd></div>
+            <div><dt>闭环极点</dt><dd>−3 ± j4</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+    <section id="lessons" class="section index-section" aria-labelledby="lesson-index">
+      <div class="wrap">
+        <div class="section-header"><h2 id="lesson-index">已整理的讲义</h2><span class="meta">李素玲《自动控制理论》第二版</span></div>
+        <div class="index-grid">
+        <ul class="lesson-list">
+          <li><a class="lesson-link" href="first-order.html"><span class="tag">第 3 章</span><span><strong>时域指标与一阶系统</strong><small>时间常数、三种典型响应、性能改善与习题 3-1</small></span><span class="action">阅读讲义</span></a></li>
+          <li><a class="lesson-link" href="second-order.html"><span class="tag">第 3 章</span><span><strong>二阶系统的时域分析</strong><small>阻尼比识别、指标正反算、速度反馈与逐步解析</small></span><span class="action">阅读讲义</span></a></li>
+          <li><a class="lesson-link" href="second-order.html#lab"><span class="tag">实验</span><span><strong>参数、极点与阶跃曲线</strong><small>改变 ζ 和 ωₙ，对照超调、峰值时间和 2% 调节时间</small></span><span class="action">打开实验</span></a></li>
+          <li><a class="lesson-link" href="exam.html"><span class="tag">考试</span><span><strong>考点与练题索引</strong><small>按题型找对应旧卷、教材习题和答题规范</small></span><span class="action">查看考点</span></a></li>
+          <li><a class="lesson-link" href="library.html"><span class="tag">资料</span><span><strong>课程资料库</strong><small>老师板书、课件、笔记、教材习题、往年卷与答案</small></span><span class="action">查找文件</span></a></li>
+        </ul>
+        <div class="exam-preview">
+          <h3>往年大题</h3>
+          <p>04 卷第三题把二阶指标反算、速度反馈和斜坡稳态误差放在同一道题里。</p>
+          <a class="source-image" href="second-order.html#exam-example"><img src="media/second-order-exam.png" width="1100" height="222" alt="04卷第三题原题与速度反馈结构图"></a>
+          <a class="btn" href="second-order.html#exam-example">查看试题解析</a>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap"><p>自动控制原理 · 个人复习资料</p></div></footer>
+</body>
+</html>

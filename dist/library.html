@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="站内查阅课堂课件、笔记、板书、习题与真题。"><title>资料库 · 自控复习站</title><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script type="module" src="library.js"></script></head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a><nav class="navigation" aria-label="主导航"><a href="index.html#lessons">讲义</a><a href="exam.html">考点与计划</a><a href="second-order.html#lab">实验</a><a href="library.html" aria-current="page">资料库</a></nav></div></header>
+<main id="main">
+  <div class="page-intro"><div class="wrap"><span class="meta">本课程文件</span><h1>资料库</h1><p>按原文件夹查找课件、笔记、习题和试卷。在本页预览文件，也可单独打开或下载提供的版本。</p></div></div>
+  <div class="wrap library">
+    <aside class="library-sidebar" aria-label="资料目录">
+      <label for="resource-search">搜索文件</label>
+      <input id="resource-search" type="search" placeholder="例如 课后习题、exam2004a">
+      <p id="file-count" class="meta" role="status"></p>
+      <div id="resource-list"></div>
+    </aside>
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="preview-header"><h2 id="preview-title" tabindex="-1">文件预览</h2><div class="hero-links preview-links"><a id="open-preview" class="btn" hidden target="_blank" rel="noopener">单独打开</a><a id="download-original" class="btn" hidden download>下载原文件</a></div></div>
+      <p id="resource-path" class="meta" hidden></p>
+      <div id="pdf-toolbar" class="pdf-toolbar" hidden>
+        <button id="pdf-prev" type="button" class="btn">上一页</button>
+        <label class="page-jump" for="pdf-page">第 <input id="pdf-page" type="number" min="1" aria-label="PDF 页码" value="1"> 页 <span id="pdf-total"></span></label>
+        <button id="pdf-next" type="button" class="btn">下一页</button>
+      </div>
+      <p id="resource-status" class="library-start" role="status">从资料目录选择文件。</p>
+      <div id="pdf-surface" class="pdf-surface" hidden><canvas id="pdf-canvas" aria-label="当前 PDF 页面"></canvas></div>
+      <div id="preview-content"></div>
+    </section>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><p>文件按本地原目录归类。大尺寸扫描件与 RAW 板书以适合屏幕阅读的版本预览。</p></div></footer>
+</body>
+</html>
