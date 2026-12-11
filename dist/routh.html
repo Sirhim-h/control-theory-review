@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="闭环稳定性、劳斯表、首列变化、零行处理、增益范围旧卷与习题逐步解析。"><title>稳定性与劳斯判据 · 自控复习站</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script><script src="routh.js" defer></script></head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a><nav class="navigation" aria-label="主导航"><a href="index.html#lessons" aria-current="page">讲义</a><a href="exam.html">考点与计划</a><a href="second-order.html#lab">实验</a><a href="library.html">资料库</a></nav></div></header>
+<main id="main">
+  <div class="page-intro"><div class="wrap"><span class="meta">第 3 章　线性系统的时域分析</span><h1>稳定性与劳斯判据</h1><p>从闭环极点判断扰动会怎样变化，用劳斯表算右半平面根数与稳定增益区间。</p></div></div>
+  <div class="wrap reader">
+    <nav class="toc" aria-label="本讲目录"><h2>本讲目录</h2><ul><li><a href="#stability">稳定性的含义</a></li><li><a href="#array">劳斯表怎么填</a></li><li><a href="#exceptions">出现零怎么办</a></li><li><a href="#gain">旧卷增益范围</a></li><li><a href="#practice">课后习题解析</a></li></ul></nav>
+    <article class="lesson">
+      <section id="stability"><h2>稳定性看闭环特征根</h2>
+        <p>把系统从平衡点轻轻推开，随后撤掉扰动。如果由这次扰动引起的运动最终会消失，系统就能回到原平衡点，这叫<strong>渐近稳定</strong>。上一讲二阶系统极点 −3±j4 对应的振荡乘着 e<sup>−3t</sup>，因此幅度会衰减。</p>
+        <a class="source-image" href="media/routh-stability.png"><img loading="lazy" src="media/routh-stability.png" alt="时域课件第69页，闭环特征方程的所有根都具有负实部时系统稳定"></a>
+        <p>将复根写成 s=σ+jω。自然响应中出现 e<sup>σt</sup>cos(ωt) 或 e<sup>σt</sup>sin(ωt)。σ 决定振幅的衰减或增长，ω 决定振荡频率。</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">特征根位置</th><th scope="col">对应运动</th></tr></thead><tbody>
+          <tr><td>左半平面 σ&lt;0</td><td>自然响应项随时间衰减。</td></tr>
+          <tr><td>虚轴 σ=0</td><td>单根产生等幅振荡，零单根产生常量。虚轴重根还可能产生带 t 因子的发散项。</td></tr>
+          <tr><td>右半平面 σ&gt;0</td><td>自然响应中有增长项，系统不稳定。</td></tr>
+        </tbody></table></div>
+        <p class="note">连续线性系统渐近稳定的充要条件是闭环特征根全部严格在左半平面。题给单位负反馈开环 G(s)=N(s)/D(s) 时，写 1+G(s)=0，清分母得到 D(s)+N(s)=0。</p>
+      </section>
+      <section id="array"><h2>从零开始列劳斯表</h2>
+        <a class="source-image" href="media/routh-table.png"><img loading="lazy" src="media/routh-table.png" alt="时域课件第73页，劳斯表前两行与以后各行的列写方法"></a>
+        <p>劳斯判据只使用特征多项式的系数。先按降幂写齐系数，缺项填 0，最高次项系数取正。然后把最高次、隔一次、再隔一次的系数写到第一行，其余交错填到第二行。</p>
+        <h3>先算看得见的三阶例子</h3>
+        <div class="math" data-tex="D(s)=s^3+2s^2+3s+4">D(s)=s³+2s²+3s+4</div>
+        <h4>第一步　交错填前两行</h4><p>s³ 行取 s³、s¹ 的系数，为 1、3。s² 行取 s²、s⁰ 的系数，为 2、4。</p>
+        <h4>第二步　由上两行算下一行</h4><p>分母是紧邻上一行首项 2。先用 2 乘上上行第二项 3，再减去上上行首项 1 乘上一行第二项 4。</p>
+        <div class="math" data-tex="b_1=\frac{2\times3-1\times4}{2}=1">b₁=(2×3−1×4)/2=1</div>
+        <h4>第三步　列到 s⁰，再沿首列判稳</h4>
+        <div class="math" data-tex="\begin{array}{c|cc}s^3&amp;1&amp;3\\s^2&amp;2&amp;4\\s^1&amp;1&amp;0\\s^0&amp;4&amp;0\end{array}">首列为 1、2、1、4。</div>
+        <p>首列符号从上到下没有变化，也没有虚轴根的特殊情形，所以系统渐近稳定。<strong>首列符号变化次数等于右半平面根数</strong>。四阶或五阶题仍用相同规则，第二列、第三列也照算。</p>
+        <p class="note">三阶 D(s)=a₃s³+a₂s²+a₁s+a₀，若 a₃&gt;0，稳定条件为 a₂&gt;0、a₀&gt;0、a₂a₁&gt;a₃a₀。系数全正只能作快速初筛。下方习题 3-13(3) 的系数全正，但有两个右半平面根。</p>
+      </section>
+      <section id="exceptions"><h2>首项为零和整行全零</h2>
+        <h3>某行首项为零，其余项还有非零值</h3>
+        <p>把首项暂写成 ε&gt;0，继续算，最后令 ε 从正侧趋于 0，只判断各项的正负。例如 D(s)=s⁴+2s³+s²+2s+1，前两行为 (1,1,1) 和 (2,2,0)。s² 行第一项为 (2×1−1×2)/2=0，第二项为 (2×1−1×0)/2=1，替换为 (ε,1,0)。</p>
+        <div class="math" data-tex="s^1\text{ 行首项}=\frac{2\varepsilon-2}{\varepsilon}=2-\frac{2}{\varepsilon}&lt;0\quad(\varepsilon\to0^+)">s¹ 行首项 = 2−2/ε，取负。</div>
+        <p>最后一行为 1。首列符号 +、+、+、−、+，有两次变化，因此有两个右半平面根。</p>
+        <h3>整行全为零</h3>
+        <p>用零行的<strong>上一行</strong>写辅助多项式，幂次从那一行的标号开始，每列降两次。对辅助多项式求导，把导数的系数填回零行，再继续判定。原辅助多项式还能用来找对称分布的根。</p>
+        <p>例如 D(s)=s³+2s²+s+2，前两行为 (1,1) 与 (2,2)，s¹ 行全零。上一行是 s² 行，所以 A(s)=2s²+2。求导 A′(s)=4s，用 4 补 s¹ 行。首列为 1、2、4、2，无右半平面根。A(s)=0 给出 s=±j，原系统有虚轴根，因此不渐近稳定。</p>
+      </section>
+      <section id="gain"><h2>05 卷大题　求稳定增益范围</h2>
+        <a class="source-image" href="media/routh-exam.png"><img loading="lazy" src="media/routh-exam.png" alt="05卷第二大题第一问，给单位负反馈开环传递函数，求使闭环稳定的K范围"></a>
+        <h3>第一步　从单位负反馈得到特征方程</h3>
+        <div class="math" data-tex="\begin{aligned} G(s)&amp;=\frac{K(5s+1)}{s^2(4s^2+0.8s+1)}\\ 1+G(s)&amp;=0\\ s^2(4s^2+0.8s+1)+K(5s+1)&amp;=0\\ 4s^4+0.8s^3+s^2+5Ks+K&amp;=0\end{aligned}">由 1+G(s)=0 得 4s⁴+0.8s³+s²+5Ks+K=0。</div>
+        <h3>第二步　填前两行，算 s² 行的两项</h3>
+        <p>s⁴ 行取 4、1、K，s³ 行取 0.8、5K、0。接下来的两项都用 0.8 作分母。</p>
+        <div class="math" data-tex="\begin{aligned} b_1&amp;=\frac{0.8\times1-4\times5K}{0.8}=1-25K\\ b_2&amp;=\frac{0.8K-4\times0}{0.8}=K\end{aligned}">b₁=1−25K，b₂=K。</div>
+        <h3>第三步　算 s¹ 行并写完整劳斯表</h3>
+        <div class="math" data-tex="\begin{aligned}c_1&amp;=\frac{(1-25K)(5K)-0.8K}{1-25K}\\ &amp;=\frac{K(4.2-125K)}{1-25K}\end{aligned}">c₁=K(4.2−125K)/(1−25K)。</div>
+        <div class="math" data-tex="\begin{array}{c|ccc}s^4&amp;4&amp;1&amp;K\\s^3&amp;0.8&amp;5K&amp;0\\s^2&amp;1-25K&amp;K&amp;0\\s^1&amp;\dfrac{K(4.2-125K)}{1-25K}&amp;0&amp;0\\s^0&amp;K&amp;0&amp;0 \end{array}">劳斯表首列为 4、0.8、1−25K、K(4.2−125K)/(1−25K)、K。</div>
+        <h3>第四步　首列全正，取交集</h3>
+        <p>s⁰ 行给 K&gt;0。s² 行给 1−25K&gt;0，也就是 K&lt;0.04。此时 s¹ 行分母已经为正，K 也为正，只需令 4.2−125K&gt;0，得到 K&lt;0.0336。</p>
+        <div class="math" data-tex="\boxed{0&lt;K&lt;0.0336}">严格稳定范围 0&lt;K&lt;0.0336。</div>
+        <p>左端 K=0 使特征式有原点根。右端 K=0.0336 使 s¹ 行全零，辅助方程给一对纯虚根。两个端点都不满足严格稳定，稳定临界值保留 0.0336。</p>
+        <h3>调节 K，观察劳斯首列</h3>
+        <div class="note">
+          <label for="routh-gain"><strong>开环增益 K</strong>　<output id="routh-gain-value" for="routh-gain">0.0200</output></label>
+          <input id="routh-gain" type="range" min="0" max="500" step="1" value="200" style="display:block;width:100%;min-height:44px;accent-color:var(--blue)">
+          <p id="routh-gain-result" aria-live="polite">首列全正，闭环渐近稳定。</p>
+        </div>
+      </section>
+      <section id="practice"><div class="practice-heading"><h2>课后题解析</h2><a class="btn" href="#array" data-return-to-lesson>返回讲义</a></div>
+        <p>《自动控制理论》课后习题 PDF 第 9 页。两道题分别训练<strong>系数全正仍不稳定</strong>与<strong>整行全零</strong>。</p>
+        <h3>习题 3-13(3)</h3>
+        <div class="math" data-tex="D(s)=s^5+s^4+3s^3+9s^2+16s+10">D(s)=s⁵+s⁴+3s³+9s²+16s+10。</div>
+        <details class="solution" open><summary>完整卷面解析</summary>
+          <h4>第一步　按奇偶幂交错填系数</h4><p>s⁵ 行是 (1,3,16)，s⁴ 行是 (1,9,10)。</p>
+          <h4>第二步　逐行计算</h4>
+          <div class="math" data-tex="\begin{aligned}s^3\text{ 行}\quad b_1&amp;=\frac{1\times3-1\times9}{1}=-6\\ b_2&amp;=\frac{1\times16-1\times10}{1}=6\\ s^2\text{ 行}\quad c_1&amp;=\frac{-6\times9-1\times6}{-6}=10\\ c_2&amp;=\frac{-6\times10-1\times0}{-6}=10\\ s^1\text{ 行}\quad d_1&amp;=\frac{10\times6-(-6)\times10}{10}=12\end{aligned}">s³ 行 (−6,6)，s² 行 (10,10)，s¹ 行首项 12。</div>
+          <h4>第三步　写出表与符号变化</h4>
+          <div class="math" data-tex="\begin{array}{c|ccc}s^5&amp;1&amp;3&amp;16\\s^4&amp;1&amp;9&amp;10\\s^3&amp;-6&amp;6&amp;0\\s^2&amp;10&amp;10&amp;0\\s^1&amp;12&amp;0&amp;0\\s^0&amp;10&amp;0&amp;0\end{array}">首列 1、1、−6、10、12、10。</div>
+          <p>首列符号为 +、+、−、+、+、+，一共变号两次。右半平面有两个特征根，系统不稳定。</p>
+        </details>
+        <h3>习题 3-13(4)</h3>
+        <div class="math" data-tex="D(s)=s^6+3s^5+5s^4+9s^3+8s^2+6s+4">D(s)=s⁶+3s⁵+5s⁴+9s³+8s²+6s+4。</div>
+        <details class="solution" open><summary>完整卷面解析</summary>
+          <h4>第一步　列前两行，算到零行</h4><p>s⁶ 行是 (1,5,8,4)，s⁵ 行是 (3,9,6,0)。</p>
+          <div class="math" data-tex="\begin{aligned}s^4\text{ 行}\quad b_1&amp;=\frac{3\times5-1\times9}{3}=2\\ b_2&amp;=\frac{3\times8-1\times6}{3}=6\\ b_3&amp;=\frac{3\times4-1\times0}{3}=4\\s^3\text{ 行}\quad c_1&amp;=\frac{2\times9-3\times6}{2}=0\\ c_2&amp;=\frac{2\times6-3\times4}{2}=0\end{aligned}">s⁴ 行是 (2,6,4)，算得 s³ 行全零。</div>
+          <h4>第二步　写辅助多项式，并用导数替换零行</h4>
+          <div class="math" data-tex="\begin{aligned} A(s)&amp;=2s^4+6s^2+4\\ A'(s)&amp;=8s^3+12s\end{aligned}">A(s)=2s⁴+6s²+4，A′(s)=8s³+12s。</div>
+          <p>将 s³ 行重填为 (8,12,0,0)。接着 s² 行第一项为 (8×6−2×12)/8=3，第二项为 (8×4−2×0)/8=4。s¹ 行首项为 (3×12−8×4)/3=4/3，s⁰ 行为 4。</p>
+          <h4>第三步　分别判断右半平面根与虚轴根</h4><p>首列 1、3、2、8、3、4/3、4 无变号，所以右半平面根数为 0。辅助多项式可分解为 2(s²+1)(s²+2)，因此虚轴根为 ±j、±j√2。系统不满足渐近稳定条件。</p>
+        </details>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><p>来源：时域课件、05 卷与评分细则、课后习题 PDF 第 9 页。<a href="library.html">查阅原资料</a></p></div></footer>
+<script src="reading-navigation.js" defer></script>
+</body>
+</html>

@@ -71,7 +71,7 @@
         <div class="math" data-tex="\begin{aligned}\Phi_{\text{原}}(s)&amp;=\frac{10}{s^2+s+10}\\ \Phi_{\text{测速}}(s)&amp;=\frac{10}{s^2+(1+10K_t)s+10}\\ \Phi_{\mathrm{PD}}(s)&amp;=\frac{10(1+K_ts)}{s^2+(1+10K_t)s+10}\end{aligned}"><span>Φ<sub>原</sub>(s) = 10/(s² + s + 10)</span><span>Φ<sub>测速</sub>(s) = 10/[s²+(1+10K<sub>t</sub>)s+10]</span><span>Φ<sub>PD</sub>(s) = 10(1+K<sub>t</sub>s)/[s²+(1+10K<sub>t</sub>)s+10]</span></div>
         <p>取 K<sub>t</sub>=0.216，测速反馈使 ζ 由约 0.158 增到 0.500，ωₙ 保持 √10，超调量由 60.47% 降到 16.33%。同参数下 PD 分母相同，分子多一个零点，阶跃曲线会变。求精确超调量时从完整的 Φ<sub>PD</sub>(s)/s 求响应。</p>
       </section>
-      <section id="practice"><h2>课后习题与解析</h2>
+      <section id="practice"><div class="practice-heading"><h2>课后习题与解析</h2><a class="btn" href="#metrics" data-return-to-lesson>返回讲义</a></div>
         <h3>习题 3-5　从阶跃表达式求阻尼比</h3>
         <p>已知 c(t)=1+0.2e<sup>−60t</sup>−1.2e<sup>−10t</sup>，求 ζ、ωₙ。题在课后习题 PDF 第 8 页。</p>
         <details class="solution" open><summary>完整解析</summary>
@@ -99,9 +99,11 @@
           <h4>第三步　分别代入性能指标</h4><div class="math" data-tex="\begin{aligned}\sigma\%&amp;=\exp\!\left(-\frac{0.50\pi}{\sqrt{1-0.50^2}}\right)\!\times100\%\\ &amp;=16.30\%\\ t_p&amp;=\frac{\pi}{2\sqrt{3}}=0.91\,\mathrm{s}\\ t_s&amp;\approx\frac{4}{0.50\times4}=2.00\,\mathrm{s}\end{aligned}"><span>σ% = exp[−π(0.50)/√(1−0.50²)]×100% = 16.30%</span><span>t<sub>p</sub> = π/(2√3) = 0.91 s</span><span>t<sub>s</sub> ≈ 4/(0.50×4) = 2.00 s</span></div>
         </details>
       </section>
+      <p><a class="btn btn--primary" href="routh.html">阅读稳定性与劳斯判据</a></p>
     </article>
   </div>
 </main>
 <footer class="footer"><div class="wrap"><p>来源：时域课件、手写笔记、04 卷及评分细则、教材课后习题 PDF。<a href="library.html">查阅原资料</a></p></div></footer>
+<script src="reading-navigation.js" defer></script>
 </body>
 </html>
