@@ -1,5 +1,7 @@
 # Control Study · 自动控制原理
 
+自动控制原理学习与复习平台
+
 ## 本机打开
 
 在课程根目录双击「启动复习站.cmd」，或运行 `python -X utf8 sites/control-review/start-review.py`。默认地址为 http://127.0.0.1:4185/ 。启动器检查已有首页，内容一致时复用原服务。新起的服务在后台运行，只监听本机。关闭启动窗口不影响阅读。双击「停止复习站.cmd」结束该服务。电脑重启后需再次双击「启动复习站.cmd」。端口被其他应用占用时不会替用户停止进程。直接双击 HTML 会影响 PDF 预览与学习记录。
@@ -39,4 +41,3 @@ build-index.py 使用 header.html 和 index.html 中的讲义列表生成各内�
 资料库用 resource-index.js 和 materials/ 保留课程原分组与预览。library.js 管理站内阅读，pdf-tools.js 管理导入、缩略图和截取。资料变动时才需运行 prepare-resources.py。该脚本依赖 pypdfium2、Pillow、reportlab、openpyxl 以及本地预先转换的 Office 和 DNG 预览。站内使用本地 KaTeX、GSAP 和 PDF.js。
 
 本机启动不涉及发布。保留 .openai/hosting.json 内原有私有站点信息，启动和校验流程不连接 GitHub 或 Sites。课程讲义更新按 AGENTS.md 使用原私有 Sites 工作流，并核对发布状态与访问权限。
-

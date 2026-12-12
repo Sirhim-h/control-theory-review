@@ -1,0 +1,374 @@
+(() => {
+  'use strict';
+  const lessons = {
+    mason: '信号流图与梅森公式',
+    'first-order': '时域指标与一阶系统',
+    'second-order': '二阶系统',
+    routh: '劳斯判据',
+    steady: '稳态误差',
+    feedforward: '给定与扰动补偿'
+  };
+  // 每项含题目、两层提示和分步解析。[[原数值|变式数值]] 同步替换题干和解答。
+  const questions = [];
+  function add(lesson, id, topic, text) {
+    const variants = [0, 1].map(index => {
+      const expanded = text.replace(/\[\[(.*?)\|(.*?)\]\]/g, (_, a, b) => index ? b : a);
+      const [prompt, first, second, ...steps] = expanded.trim().split('\n').map(s => s.trim());
+      return { prompt, hints: [first, second], steps };
+    });
+    questions.push({ lesson, id: lesson + '-' + id, topic, variants });
+  }
+
+  add('mason', 'negative', '负反馈的符号', String.raw`
+  已知 $G=[[4|6]]/(s+1)$，$H=1/2$，构成单环负反馈。用梅森公式求 $C/R$。
+  哪条支路带有比较点的负号？
+  把反馈支路记为 $-H$，再写 $1-L$。
+  唯一前向通路 $P=G$。闭环一圈的增益 $L=-GH=-[[2|3]]/(s+1)$。
+  $\Delta=1-L=1+[[2|3]]/(s+1)$。该圈与通路接触，余因子为 1。
+  $C/R=P/\Delta$。上下同乘 $s+1$，得到 $[[4|6]]/(s+[[3|4]])$。检查负反馈是否让分母常数增大。`);
+  add('mason', 'loops', '不接触回路', String.raw`
+  图中只有两个互不接触的回路，增益分别是 $-2$ 和 $-[[3|4]]$。求全图特征式，并说明乘积项为何保留。
+  两个回路是否共用节点？
+  特征式先减去回路增益之和，再加不接触回路的两两乘积。
+  回路不共享节点，所以两个增益的乘积要保留。
+  两圈之和 $-2-[[3|4]]=-[[5|6]]$，乘积 $(-2)(-[[3|4]])=[[6|8]]$。
+  $\Delta=1-(-[[5|6]])+[[6|8]]=[[12|15]]$。回路增益里的负号也要带入。`);
+  add('mason', 'cofactor', '通路余因子', String.raw`
+  仅有两条前向通路 $P_1=2$、$P_2=3$。唯一回路 $L=-[[1|2]]$ 只接触第一条。求总传递函数。
+  分别划掉与每条通路接触的回路。
+  第二条通路没有接触该圈，因此它的余因子保留整圈。
+  全图 $\Delta=1-(-[[1|2]])=[[2|3]]$。
+  第一条删圈后 $\Delta_1=1$，第二条保留回路，$\Delta_2=[[2|3]]$。
+  分子为 $2\times1+3\times[[2|3]]=[[8|11]]$。除以全图特征式得 $[[8/2=4|11/3]]$。`);
+
+  add('first-order', 'input', '复合输入的变换', String.raw`
+  从静止接通 $r(t)=[[2|3]]\cdot1(t)+t\,1(t)$。写出 $R(s)$ 并通分。
+  接通后，目标从哪个高度起步？之后的斜率是多少？
+  先分别变换阶跃和单位斜坡，最后合并。
+  第一项是高度为 [[2|3]] 的阶跃，变换为 $[[2|3]]/s$。
+  第二项是斜率为 1 的斜坡，变换为 $1/s^2$。
+  把第一项上下同乘 $s$。两项相加得 $R(s)=([[2|3]]s+1)/s^2$。`);
+  add('first-order', 'settle', '调节时间', String.raw`
+  单位负反馈的开环为 $[[2|4]]/s$。求单位阶跃响应的 2% 调节时间，保留三位小数。
+  先把开环传递函数化成闭环标准式。
+  响应单调上升。达到终值的 98% 时就能一直留在带内。
+  $\Phi=G/(1+G)$。同乘 $s$ 得 $\Phi=[[2|4]]/(s+[[2|4]])$，所以 $T=1/[[2|4]]$ 秒。
+  $h(t)=1-e^{-[[2|4]]t}$。令 $h(t_s)=0.98$，得 $e^{-[[2|4]]t_s}=0.02$。
+  两边取对数，$t_s=\ln(50)/[[2|4]]\approx[[1.956|0.978]]$ 秒。用 $4T$ 只能给出近似值。`);
+  add('first-order', 'ramp', '斜坡跟踪', String.raw`
+  位置系统 $\Phi=1/(0.5s+1)$ 从零开始，指令以每秒 [[4|6]] 厘米匀速前进。求最终落后的距离。
+  落后的时间和距离分别是什么单位？
+  单位斜坡响应为 $t-T+Te^{-t/T}$。输入速度改变后，输出也按比例改变。
+  分母常数项为 1，读得 $T=0.5$ 秒。输入 $r=[[4|6]]t$。
+  输出为 $[[4|6]](t-0.5+0.5e^{-2t})$，相减得 $e=[[2|3]](1-e^{-2t})$。
+  指数项趋于零，最终落后 [[2|3]] 厘米。检查 $vT=[[4|6]]\times0.5=[[2|3]]$ 厘米。`);
+
+  add('second-order', 'zeta', '识别阻尼比', String.raw`
+  对闭环系统 $\Phi=25/(s^2+[[4|6]]s+25)$，求阻尼比并判断阻尼状态。
+  常数项给出自然频率的平方。
+  把一次项系数与 $2\zeta\omega_n$ 比较。
+  分母首项系数为 1。$\omega_n^2=25$，取正根 $\omega_n=5$ 弧度每秒。
+  $2\zeta\cdot5=[[4|6]]$，故 $\zeta=[[4|6]]/10=[[0.4|0.6]]$。
+  阻尼比无量纲且在 0 和 1 之间，所以是欠阻尼。`);
+  add('second-order', 'peak', '峰值时间', String.raw`
+  标准二阶系统 $\zeta=[[0.6|0.8]]$、$\omega_n=5$ 弧度每秒。求单位阶跃响应的首个峰值时间。
+  首峰出现时经历了半个阻尼振荡周期。
+  先求 $\omega_d=\omega_n\sqrt{1-\zeta^2}$。
+  $0<\zeta<1$，可用欠阻尼峰值时间公式。
+  $\omega_d=5\sqrt{1-[[0.36|0.64]]}=5\times[[0.8|0.6]]=[[4|3]]$ 弧度每秒。
+  $t_p=\pi/\omega_d=\pi/[[4|3]]\approx[[0.785|1.047]]$ 秒。分母要用阻尼振荡频率。`);
+  add('second-order', 'poles', '由极点反求参数', String.raw`
+  二阶系统的闭环极点为 $-[[2|1]]$ 和 $-[[8|9]]$。从特征多项式反求阻尼比。
+  负实根对应的一次因式中应写加号。
+  展开两个因式，先从常数项取平方根。
+  两个因式相乘得 $(s+[[2|1]])(s+[[8|9]])$，展开为 $s^2+10s+[[16|9]]$。
+  $\omega_n^2=[[16|9]]$，取 $\omega_n=[[4|3]]$ 弧度每秒。再比较 $2\zeta\omega_n=10$。
+  $\zeta=10/(2\times[[4|3]])=[[1.25|5/3]]$。大于 1，与两个不同的负实极点相符。`);
+
+  add('routh', 'count', '首列与右半平面根', String.raw`
+  特征多项式 $s^3+2s^2+3s+[[8|4]]$。列劳斯首列并判断右半平面根的个数。
+  前两行分别取奇次项和偶次项的系数。
+  求出 $s^1$ 行首项，按首列从上到下数变号。
+  $s^3$ 行为 $(1,3)$，$s^2$ 行为 $(2,[[8|4]])$。
+  $s^1$ 行首项为 $(2\times3-1\times[[8|4]])/2=[[{-1}|1]]$。常数行为 [[8|4]]。
+  首列为 $1,2,[[-1|1]],[[8|4]]$，有[[两次|零次]]符号变化，所以右半平面有 [[2|0]] 个根。`);
+  add('routh', 'gain', '稳定增益范围', String.raw`
+  闭环特征式 $s^3+[[3|4]]s^2+2s+K=0$。求使系统渐近稳定的 $K$ 的范围。
+  首项系数为正时，稳定要求劳斯表首列全正。
+  常数行也要列不等式，不能只列一次项那一行。
+  前两行分别是 $(1,2)$ 和 $([[3|4]],K)$。
+  第三行首项 $([[3|4]]\times2-K)/[[3|4]]$，最后一行是 $K$。
+  同时要求 $[[6|8]]-K>0$ 和 $K>0$。取交集得 $0<K<[[6|8]]$，边界不取。`);
+  add('routh', 'aux', '整行全零', String.raw`
+  特征式 $s^3+[[2|3]]s^2+4s+[[8|12]]=0$。说明劳斯表怎样处理全零行，并求虚轴根。
+  先验算第三行首项，观察同行还有没有其他非零项。
+  用全零行上方一行的系数构造辅助多项式。
+  前两行为 $(1,4)$、$([[2|3]],[[8|12]])$。第三行首项 $([[2|3]]\times4-[[8|12]])/[[2|3]]=0$，整行全零。
+  上一行给出 $A(s)=[[2|3]]s^2+[[8|12]]$，求导得 $A'(s)=[[4|6]]s$，用 $([[4|6]],0)$ 替换零行。
+  $A=0$ 给出 $s^2=-4$，所以有 $s=\pm2j$。存在虚轴根，系统不渐近稳定。`);
+
+  add('steady', 'position', '阶跃稳态误差', String.raw`
+  稳定的单位负反馈系统 $G=5/(s+1)$，给定高度为 [[3|6]] 的阶跃。求稳态跟踪误差。
+  先看开环有没有原点极点。
+  位置误差系数是 $G(0)$。阶跃幅值还要乘进去。
+  开环无积分环节，属于 0 型。$K_p=5/(0+1)=5$。
+  $R=[[3|6]]/s$，$E=R/(1+G)$。终值为 $\lim_{s\to0}sE$。
+  $e_{\rm ss}=[[3|6]]/(1+5)=[[0.5|1]]$，单位与输入相同。`);
+  add('steady', 'velocity', '速度误差系数', String.raw`
+  单位负反馈 $G=6/[s(s+2)]$，给定 $r(t)=[[3|6]]t$。求稳态误差。
+  检查闭环稳定性，再识别开环型别。
+  斜坡要用 $K_v=\lim_{s\to0}sG(s)$。
+  闭环分母 $s^2+2s+6$ 的根为 $-1\pm j\sqrt5$，稳定。开环含一个积分环节，属于 I 型。
+  $K_v=\lim_{s\to0}6/(s+2)=3$。输入斜率 $v=[[3|6]]$。
+  $e_{\rm ss}=v/K_v=[[3|6]]/3=[[1|2]]$。误差与给定量同单位。`);
+  add('steady', 'load', '扰动引起的误差', String.raw`
+  已知 $C=([[2|4]]E+N)/(s+1)$，$E=R-C$。令给定为零，扰动为单位阶跃，求稳态误差。
+  给定为零时，输出和误差的符号有什么关系？
+  把 $C=-E$ 代入原式，整理出 $E/N$。
+  由 $R=0$ 知 $E=-C$。两边同乘 $s+1$ 得 $-(s+1)E=[[2|4]]E+N$。
+  移项后 $(s+[[3|5]])E=-N$。代入 $N=1/s$，得 $E=-1/[s(s+[[3|5]])]$。
+  $sE$ 的极点在负实轴，终值为 $-1/[[3|5]]$。负号表示输出高于给定。`);
+
+  add('feedforward', 'reference', '给定完全补偿', String.raw`
+  已知 $C=P[B(R-C)+FR]$，$P=[[2|4]]/(s+1)$，反馈闭环稳定。求理论上使输出完全跟踪给定的 $F$。
+  先把等式两边含输出的项放在一起。
+  要求任意给定下 $C/R=1$，因此分子应等于分母。
+  展开 $C=PBR-PBC+PFR$。移项得 $(1+PB)C=P(B+F)R$。
+  比较系数 $PB+PF=1+PB$，消去 $PB$ 得 $PF=1$。
+  $F=1/P=(s+1)/[[2|4]]$。这是理想逆，含微分项，实际实现要考虑高频噪声。`);
+  add('feedforward', 'disturbance', '扰动补偿的方向', String.raw`
+  $C=P[B(R-C)-DN]+N$，$P=[[3|5]]/(s+2)$。反馈闭环稳定，求使任意扰动对输出无影响的理想补偿 $D$。
+  给定置零，找出扰动到输出的两条通路。
+  原扰动直接加在输出上，补偿信号经对象后再叠加。
+  令 $R=0$，得 $C=-PBC-PDN+N$。
+  整理得 $(1+PB)C=(1-PD)N$。要求扰动传递函数为零，令 $1-PD=0$。
+  $D=1/P=(s+2)/[[3|5]]$。负号已写在汇合点，补偿器本身不再多取负号。`);
+  add('feedforward', 'low', '阶跃无差与全补偿', String.raw`
+  $C=P[B(R-C)+FR]$，$B=1$，$P=[[2|3]]/(s+1)$。只准用常数 $F$，求使单位阶跃稳态误差为零的取值。
+  阶跃无差只需检查零频处的增益。
+  令误差传递函数的分子在 $s=0$ 处为零。
+  由 $(1+P)C=P(1+F)R$ 得 $E/R=(1-PF)/(1+P)$。
+  闭环极点为 $-[[3|4]]$。对 $R=1/s$ 用终值定理，得 $e_{\rm ss}=(1-[[2|3]]F)/(1+[[2|3]])$。
+  令分子为零，$F=1/[[2|3]]$。此时仅保证阶跃最终无差，瞬态仍会有偏差。`);
+
+  const records = new Map();
+  let volatile = false;
+  const storageKey = q => 'control-recall-v1-' + q.id;
+  function read(q) {
+    if (volatile) return records.get(q.id) || [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey(q)) || '[]');
+      if (Array.isArray(saved)) return saved.filter(a => a && [0, 1].includes(a.v) && ['solo', 'help', 'wrong'].includes(a.result));
+    } catch {
+      volatile = true;
+    }
+    return records.get(q.id) || [];
+  }
+  function save(q, entry) {
+    const history = read(q);
+    history.push(entry);
+    records.set(q.id, history);
+    try { localStorage.setItem(storageKey(q), JSON.stringify(history)); }
+    catch { volatile = true; }
+  }
+  const last = q => read(q).at(-1);
+  const pending = q => !!last(q) && last(q).result !== 'solo';
+  const labels = {solo: '独立答对', help: '提示后答对', wrong: '需再练习', review: '已回顾原题'};
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+  function rich(text) {
+    return text.split('$').map((part, i) => {
+      if (i % 2 === 0 || !window.katex) return esc(part);
+      return window.katex.renderToString(part, {throwOnError:false, strict:'ignore', trust:false});
+    }).join('');
+  }
+  const button = (id, title, primary = false) =>
+    '<button type="button" data-act="' + id + '"' + (primary ? ' class="rc-accent"' : '') + '>' + title + '</button>';
+  const row = (...items) => '<div class="rc-row">' + items.join('') + '</div>';
+  const heading = text => '<h3 tabindex="-1">' + esc(text) + '</h3>';
+  const warning = () => volatile ? '<p class="rc-muted">本地存储不可用，记录仅在当前页面保留。</p>' : '';
+  function draw(host, html, onClick, focus = true) {
+    host.innerHTML = html + warning();
+    host.onclick = e => {
+      const action = e.target.closest('[data-act]');
+      if (action && host.contains(action)) onClick(action.dataset.act);
+    };
+    if (focus) {
+      host.querySelector('h3')?.focus({preventScroll:true});
+      host.scrollTop = 0;
+    }
+  }
+  const lastMissed = q => read(q).filter(a => a.result !== 'solo').at(-1);
+  const exposures = new Map();
+  const nextVersion = q => (exposures.get(q.id) ?? last(q)?.v) === 0 ? 1 : 0;
+
+  function practice(host, queue, quit, original = false) {
+    const results = [];
+    let index = 0;
+    function show() {
+      if (index === queue.length) {
+        const groups = Object.entries(labels).map(([id, name]) => {
+          const list = results.filter(item => item.result === id).map(item => item.q.topic);
+          return list.length ? '<p><b>' + name + '</b>　' + list.join('、') + '</p>' : '';
+        }).join('');
+        const untested = queue.filter(q => results.every(item => item.q !== q));
+        draw(host, heading('本轮自评') + groups +
+          (untested.length ? '<p>未检查　' + untested.map(q => q.topic).join('、') + '</p>' : '') +
+          '<p class="rc-muted">只记录本轮表现。用过提示或没答对的题可以在错题本里换题重练。</p>' +
+          row(button('return', original || host.id === 'recall-book-content' ? '返回错题本' : '重新选范围', true)), quit);
+        return;
+      }
+      const q = queue[index];
+      const v = original ? lastMissed(q)?.v ?? 0 : nextVersion(q);
+      const card = q.variants[v];
+      const repeat = original;
+      let draft = '', hints = 0, revealed = false;
+      function render() {
+        const html = '<div class="rc-between"><span class="rc-muted">' + (index + 1) + ' / ' + queue.length +
+          '　讲义自编' + (v ? '变式' : '题') + '</span>' + button('quit','结束') + '</div>' +
+          heading(q.topic) + '<p class="rc-prompt">' + rich(card.prompt) + '</p>';
+        if (!revealed) {
+          const clues = card.hints.slice(0, hints).map(h => '<p class="rc-tip">' + rich(h) + '</p>').join('');
+          draw(host, html + clues +
+            '<textarea rows="3" maxlength="1200" aria-label="我的答案" placeholder="写下思路或在纸上计算…">' + esc(draft) + '</textarea>' +
+            row(hints < 2 ? button('hint', hints ? '再提示' : '看提示') : '', button('answer', '查看解析', true)) +
+            (hints ? '<p class="rc-muted">已使用提示，这次答对会单独记录。</p>' : '') +
+            row(button('skip','暂时跳过')), act => {
+              if (act === 'quit') return quit();
+              if (act === 'skip') { index++; return show(); }
+              draft = host.querySelector('textarea').value;
+              if (act === 'hint' || act === 'answer') exposures.set(q.id, v);
+              if (act === 'hint') hints++;
+              if (act === 'answer') revealed = true;
+              render();
+              if (!revealed) host.querySelector('textarea').focus({preventScroll:true});
+            });
+          return;
+        }
+        const helped = !!hints || repeat;
+        const correct = repeat ? '原题已会' : helped ? '提示后答对' : '独立答对';
+        draw(host, html +
+          (draft.trim() ? '<p class="rc-draft"><b>我的答案</b><br>' + esc(draft) + '</p>' : '') +
+          '<b>分步解析</b><ol>' + card.steps.map(s => '<li>' + rich(s) + '</li>').join('') + '</ol>' +
+          '<p class="rc-muted">对照思路、步骤和结果自行判断。直接看解析可记为需再练习。</p>' +
+          (repeat ? '<p class="rc-tip">原题回顾不计独立答对，换一道变式后再检验。</p>' : '') +
+          '<label>错因或卡点<select aria-label="错因或卡点"><option value="">选择卡点（可选）</option><option>思路不清</option><option>条件判断错误</option><option>公式记错</option><option>符号或计算错误</option><option>过程不完整</option><option>看了解析才会</option><option>其他</option></select></label>' +
+          '<input type="text" aria-label="补充错因" placeholder="补充错因（可选）" maxlength="160">' +
+          row(button('wrong','需再练习'),button('right',correct,true)),
+          act => {
+            if (act === 'quit') return quit();
+            if (repeat && act === 'right') {
+              results.push({q, result:'review'});
+              index++;
+              return show();
+            }
+            const result = act === 'wrong' ? 'wrong' : helped ? 'help' : 'solo';
+            const reason = result === 'solo' ? '' : [
+              hints ? '使用了' + hints + '次提示' : '',
+              host.querySelector('select').value,
+              host.querySelector('input').value.trim()
+            ].filter(Boolean).join(' · ');
+            save(q, {v, result, reason, hints, repeat, at:Date.now()});
+            results.push({q, result});
+            index++;
+            show();
+          });
+      }
+      render();
+    }
+    show();
+  }
+
+  function init() {
+    const sidebar = document.querySelector('#recall[data-lesson]');
+    const own = questions.filter(q => q.lesson === sidebar?.dataset.lesson);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'recall-book';
+    dialog.setAttribute('aria-labelledby','recall-book-title');
+    dialog.innerHTML = '<header><h2 id="recall-book-title">错题本</h2>' + button('close','关闭') +
+      '</header><div class="rc-panel" id="recall-book-content"></div>';
+    document.body.appendChild(dialog);
+    dialog.querySelector('[data-act="close"]').onclick = () => dialog.close();
+    const content = dialog.querySelector('#recall-book-content');
+
+    function book() {
+      const missed = questions.filter(q => read(q).some(a => a.result !== 'solo'));
+      const due = missed.filter(pending);
+      const recovered = missed.filter(q => !pending(q));
+      function item(q) {
+        const history = read(q);
+        const note = history.filter(a => a.reason).at(-1);
+        const current = history.at(-1);
+        return '<div class="rc-book-item"><p class="rc-muted">' + lessons[q.lesson] + '　·　' +
+          labels[current.result] + '</p><b>' + q.topic + '</b>' +
+          '<p>' + rich(q.variants[lastMissed(q).v].prompt) + '</p>' +
+          (note ? '<p class="rc-tip">上次卡点　' + esc(note.reason) + '</p>' : '') +
+          row(button('same-' + q.id,'回顾原题'),button('new-' + q.id,'换题重练',true)) + '</div>';
+      }
+      draw(content, heading(due.length ? '待复习 · ' + due.length + ' 题' : '暂无待复习的题') +
+        (due.length ? row(button('all','依次练习变式',true)) + due.map(item).join('') :
+          '<p>在随堂检查中将题目标为需再练习，或使用提示后答对，就会记在这里。</p>') +
+        (recovered.length ? '<details><summary>变式已独立答对 · ' + recovered.length + ' 题</summary>' + recovered.map(item).join('') + '</details>' : '') +
+        '<p class="rc-muted">讲义自编题。自评与错因保存在本机当前浏览器。</p>',
+        act => {
+          if (act === 'all') return practice(content,due,book);
+          const q = missed.find(item => act.endsWith('-' + item.id));
+          if (q) practice(content,[q],book,act.startsWith('same-'));
+        });
+    }
+    window.openWrongbook = () => {
+      if (!dialog.open) dialog.showModal();
+      book();
+    };
+
+    if (!own.length) return;
+    sidebar.setAttribute('aria-label', '随堂检查');
+    sidebar.innerHTML = '<div class="rc-card"><div class="rc-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="4.5" width="15" height="17" rx="3"/><path d="M9 4V2h6v3H9zM8.5 13l2.5 2.5 5-6"/></svg><h2>随堂检查</h2></div><div class="rc-panel"></div><div class="rc-foot"></div></div>';
+    const host = sidebar.querySelector('.rc-panel');
+    const footer = sidebar.querySelector('.rc-foot');
+    const selected = new Set(own.map(q => q.id));
+    function sync() {
+      const count = questions.filter(pending).length;
+      footer.innerHTML = button('book','错题本' + (count ? ' · ' + count : ''));
+      footer.querySelector('button').onclick = window.openWrongbook;
+    }
+    function scope(focus = true) {
+      const topics = own.map(q => {
+        const entry = last(q);
+        const status = entry ? labels[entry.result] : '';
+        return '<label class="rc-topic"><input type="checkbox" value="' + q.id + '" ' +
+          (selected.has(q.id) ? 'checked' : '') + '><span>' + q.topic + '</span>' +
+          (status ? '<small>' + status + '</small>' : '') + '</label>';
+      }).join('');
+      draw(host, heading('选择已学范围') + '<p class="rc-muted">只勾选已学的内容。每次一题，做完再对照解析自评。</p>' +
+        topics + '<div class="rc-start">' + button('start','已学，开始自测',true) + '</div>' +
+        '<p class="rc-muted">本讲自编练习 · 记录仅保存在本机</p>', () => {
+          const queue = own.filter(q => selected.has(q.id)).sort((a,b) => Number(pending(b))-Number(pending(a)));
+          if (queue.length) practice(host,queue,scope);
+        },focus);
+      const start = host.querySelector('[data-act="start"]');
+      start.disabled = !selected.size;
+      host.querySelectorAll('input[type="checkbox"]').forEach(check => {
+        check.onchange = () => {
+          if (check.checked) selected.add(check.value);
+          else selected.delete(check.value);
+          start.disabled = !selected.size;
+        };
+      });
+      sync();
+    }
+    dialog.addEventListener('close', () => {
+      if (host.querySelector('[data-act="start"]')) scope(false);
+      else sync();
+    });
+    window.addEventListener('storage', sync);
+    sidebar.addEventListener('click', e => {
+      if (e.target.closest('[data-act="right"],[data-act="wrong"]')) sync();
+    });
+    scope(false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+})();
+
