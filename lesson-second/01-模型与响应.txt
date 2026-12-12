@@ -1,0 +1,87 @@
+#model 从一阶到二阶|为什么多了一阶，就可能冲过目标？
+%standard 手写笔记第 18 页 · 一阶系统下面的二阶结构
+%second-order-model 第 3 章课件第 20 页 · 典型二阶系统的框图和闭环传递函数
+##先从图里的回路走一遍
+上一讲的一阶惯性环节接到阶跃指令后，越靠近目标，爬升越慢。现在想一想，机械臂到达目标位置时，如果它还有向前的速度，会在哪里停下？它会先冲过去，再被拉回来。描述这段运动，只知道当前位置还不够，还要知道速度。
+笔记下方的橙色线与课件下方的黑色线是同一个回路。左端 $r(t)$ 是希望机械臂到达的位置，右端 $c(t)$ 是实际位置。大写 $R(s)$、$C(s)$ 表示把它们作拉普拉斯变换，$s$ 是变换后的复变量。沿下方箭头把输出原样送回，经过减号，所以叫<b>单位负反馈</b>。
+把方框内的前向传递函数记作 $G(s)$。比较点作减法，方框作乘法。假定系统从静止的零状态出发，依次写出
+=\begin{aligned}E(s)&=R(s)-C(s),\\ C(s)&=G(s)E(s)\\&=G(s)R(s)-G(s)C(s),\\ [1+G(s)]C(s)&=G(s)R(s).\end{aligned}
+因此整张图从输入到输出的传递函数是 $\Phi(s)=C(s)/R(s)=G(s)/[1+G(s)]$。把图里的分式代入，上下同乘 $s(s+2\zeta\omega_n)$，展开乘积。
+=\begin{aligned}\Phi(s)&=\frac{\dfrac{\omega_n^2}{s(s+2\zeta\omega_n)}}{1+\dfrac{\omega_n^2}{s(s+2\zeta\omega_n)}}\\ &=\frac{\omega_n^2}{s(s+2\zeta\omega_n)+\omega_n^2}\\ &=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}.\end{aligned}
+为什么叫二阶？把没有公共因子的分子分母写出来，闭环分母最高次为 2。为什么叫<b>典型二阶</b>？这里分子是常数，分母首项系数为 1，且分子等于分母常数项，所以 $\Phi(0)=1$。若分子换成常数 $B$，稳态增益变为 $B/\omega_n^2$。若分子还含 $s$，就可能多出零点，后面的标准超调公式要重新检查。
+##阻尼比到底在比什么
+%hw7fig 《自动控制理论》课后习题 PDF 第 8 页 · 图 3-54，弹簧、质量块与阻尼器
+从静平衡位置向下量位移 $x$，正方向沿图中的箭头。质量 $m$ 体现惯性，弹簧伸长 $x$ 便产生反向力 $-kx$，阻尼器随速度产生反向力 $-f\dot x$。其中一点表示对时间求一次导数，两点表示加速度。用牛顿第二定律写外力 $F(t)$ 与运动的关系。
+=\begin{aligned}m\ddot x&=F(t)-f\dot x-kx,\\ \ddot x+\frac f m\dot x+\frac k m x&=\frac{F(t)}m,\\ \frac{X(s)}{F(s)}&=\frac{1/m}{s^2+(f/m)s+k/m}.\end{aligned}
+先把阻尼拿掉、松手让它自由振动。代入 $x=A\cos(\omega t)$，有 $\ddot x=-\omega^2 x$，所以 $(-m\omega^2+k)x=0$。振动幅度不为零时，振动的角频率就是<b>无阻尼自然角频率</b> $\omega_n=\sqrt{k/m}$，单位为 rad/s。它描述系统本身的时间尺度。
+再装上阻尼器。自由运动中试取 $x=Ae^{st}$，代回得到 $ms^2+fs+k=0$。二次方程的判别式 $f^2-4mk$ 刚好等于零时，两根重合。这个分界对应的正阻尼系数 $f_c=2\sqrt{mk}$ 叫<b>临界阻尼系数</b>。
+=\begin{aligned}\zeta&=\frac{\text{实际阻尼}}{\text{临界阻尼}}=\frac f{2\sqrt{mk}},\\2\zeta\omega_n&=2\frac f{2\sqrt{mk}}\sqrt{\frac k m}=\frac fm.\end{aligned}
+所以 $\zeta$ 读作“泽塔”，没有单位。$\zeta=0.6$ 表示阻尼系数为临界值的 60%。与电路、机械臂的具体零件无关，只要闭环分母形式相同，就能用这一对参数描述极点。
+##笔记例题　看到开环增益 K，怎样认出阻尼比
+%gain 手写笔记第 23 页上题 · 单位负反馈，先求指标，再指定阻尼比求增益
+<b>已知与所求</b>　图上 $G(s)=K/[s(0.1s+1)]$。先辨认 $K=10$ 时的两个参数，再求使 $\zeta=0.707$ 的 $K$。第一问还要求动态指标，学完定义后会在<a href="#gain-metrics">这里接着算</a>。
+<b>第一步，辨别开闭环。</b>题目给的是比较点之后的方框，所以要先闭环。
+=\begin{aligned}\Phi(s)&=\frac{K}{s(0.1s+1)+K}\\&=\frac{K}{0.1s^2+s+K}\\&=\frac{10K}{s^2+10s+10K}.\end{aligned}
+<b>第二步，先常数、后一次项。</b>当 $K=10$，比较的是 $s^2+10s+100$ 与标准闭环分母。
+=\begin{aligned}\omega_n^2&=100\Rightarrow\omega_n=10\ \mathrm{rad/s},\\2\zeta\omega_n&=10\Rightarrow\zeta=\frac{10}{2\times10}=0.5.\end{aligned}
+<b>第三步，反过来设计。</b>现在 $K$ 未知，一次项系数仍是 10。由 $\omega_n^2=10K$ 消去 $\omega_n$。
+=\begin{aligned}2(0.707)\sqrt{10K}&=10,\\10K&=\left(\frac{10}{2\times0.707}\right)^2,\\K&=\frac{10}{4(0.707)^2}\approx5.00.\end{aligned}
+!小结　保留“先闭环、分子分母同除首项系数、比较两项”三行。这个对象调小增益会增大阻尼比，也会降低自然频率。二者不能随意独立指定。
+#poles 极点与阻尼类型|极点画在哪里，曲线就怎样运动？
+%second-order-poles 手写笔记第 19 页 · 四类极点和单位阶跃曲线
+%slide21 第 3 章课件第 21 页 · 虚轴两侧的六种极点位置
+##先弄清两张图各自的坐标
+笔记每一行的左图画复平面，横轴是实部，纵轴是虚部，叉号代表分母的根，也叫闭环极点。右图横轴换成时间，纵轴是单位阶跃响应 $h(t)$，即从零状态突然把指令设为 1 时的输出。本讲用 $c(t)$ 代表输出，在单位阶跃下 $c(t)=h(t)$。
+把分母记作 $D(s)$。令它为零并配方，根的性质完全由根号中的正负决定。
+=\begin{aligned}D(s)&=s^2+2\zeta\omega_ns+\omega_n^2,\\ (s+\zeta\omega_n)^2&=(\zeta^2-1)\omega_n^2,\\ s_{1,2}&=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}.\end{aligned}
+为什么横坐标能看出是否衰减？一个简单极点 $p$ 对应自然响应中的 $e^{pt}$。如果 $p=-a+jb$，其中 $j^2=-1$，则 $e^{pt}=e^{-at}(\cos bt+j\sin bt)$。共轭的两项相加，留下实数的正弦和余弦。横坐标决定外面的指数，纵坐标决定里面的快慢。
+|阻尼情况|极点在哪里|典型无零点系统的单位阶跃
+|$\zeta=0$，无阻尼|虚轴上 $\pm j\omega_n$|等幅振荡，不收敛
+|$0<\zeta<1$，欠阻尼|左半平面的一对共轭复根|冲过目标，振幅逐渐减小
+|$\zeta=1$，临界阻尼|负实轴上重根 $-\omega_n$|单调趋近，无超调
+|$\zeta>1$，过阻尼|两个不同负实根|单调趋近，慢的那一项拖长尾部
+|$\zeta<0$，负阻尼|右半平面的根|不稳定。$-1<\zeta<0$ 时振荡发散，$\zeta\le-1$ 时沿实指数发散
+##读极点三角形，分清两种角频率
+%beta 手写笔记第 21 页 · 从负实轴量取夹角 β
+欠阻尼时取上半平面的极点，把它向实轴作垂线。图上横边长度 $a=\zeta\omega_n$ 为正数，极点的实部是 $-a$。竖边 $b=\omega_d=\omega_n\sqrt{1-\zeta^2}$ 叫<b>阻尼振荡角频率</b>。斜边是原点到极点的距离。由勾股定理和余弦定义
+=\begin{aligned} a^2+b^2&=\zeta^2\omega_n^2+(1-\zeta^2)\omega_n^2=\omega_n^2,\\ \omega_n&=\sqrt{a^2+b^2},\\ \cos\beta&=\frac a{\omega_n}=\zeta,\qquad \sin\beta=\frac b{\omega_n}.\end{aligned}
+注意 $\beta$ 从<b>负实轴</b>量起。算时间时角度用弧度。笔记中极点的实部有时写作 $\sigma$，它带负号，而超调量 $\sigma\%$ 是另一个量。
+##课件例题　不许超调，k 该怎么选
+%slide35 第 3 章课件第 35 页 · 单位反馈系统的无超调条件
+<b>已知</b>　$G(s)=k/[s(s+2)]$，要求阶跃输出能稳定跟到目标、途中不超过它。图中无附加零点，先写闭环，检查能否用阻尼分类。
+=\begin{aligned}\Phi(s)&=\frac{k}{s(s+2)+k}=\frac{k}{s^2+2s+k},\\ \omega_n^2&=k,\qquad 2\zeta\omega_n=2,\\ \omega_n&=\sqrt k,\qquad \zeta=\frac1{\sqrt k}.\end{aligned}
+稳定跟踪要求 $k>0$。由图中临界和过阻尼两行，无超调要 $\zeta\ge1$。在 $k>0$ 下两边乘 $\sqrt k$，得 $1\ge\sqrt k$，平方即 $\boxed{0<k\le1}$。代入边界 $k=1$，分母恰为 $(s+1)^2$。
+!小结　$k=0$ 时输出不会跟到目标，不能把它算进去。写出闭环、稳定前提、无超调条件和边界检查，才能看出区间端点为什么一个开一个闭。
+#response 阶跃响应推导|从传递函数还原每一条阶跃曲线
+%step 手写笔记第 21 页下半页 · 先凑出常数项，再配方
+%slide23 第 3 章课件第 23 页 · 余弦与正弦怎样合成一个正弦
+##欠阻尼时，最后的 1 和振荡项从哪里来
+笔记第一行乘的 $1/s$ 来自单位阶跃输入。课件蓝框左边是变换域里的 $C(s)$，下面是反变换得到的 $c(t)$。为了看清每一步，继续记 $a=\zeta\omega_n$、$b=\omega_d$。本段先取 $0<\zeta<1$，所以 $b>0$。
+<b>第一步，把稳态和暂态分开。</b>先写 $D(s)=s^2+2as+\omega_n^2$。分子恰好等于 $D(s)-s(s+2a)$，这是能拆出 $1/s$ 的原因。
+=\begin{aligned}C(s)&=\Phi(s)R(s)=\frac{\omega_n^2}{sD(s)}\\&=\frac{D(s)-s(s+2a)}{sD(s)}\\&=\frac1s-\frac{s+2a}{D(s)}.\end{aligned}
+<b>第二步，凑成变换表的分子。</b>分母加减 $a^2$ 得 $D(s)=(s+a)^2+b^2$，分子拆成 $(s+a)+a$。第二个分式再乘除 $b$。
+=\begin{aligned}C(s)=\frac1s&-\frac{s+a}{(s+a)^2+b^2}\\ &-\frac ab\frac b{(s+a)^2+b^2}.\end{aligned}
+由 $\mathcal L\{\cos bt\}=s/(s^2+b^2)$、$\mathcal L\{\sin bt\}=b/(s^2+b^2)$ 和移位性质，将 $s$ 换成 $s+a$ 等于给原函数乘 $e^{-at}$。于是
+=c(t)=1-e^{-at}\left(\cos bt+\frac ab\sin bt\right).
+<b>第三步，读课件中间的角度代换。</b>括号里提取 $\omega_n/b$，余下的两个系数正是极点三角形的正弦和余弦。
+=\begin{aligned} \cos bt+\frac ab\sin bt&=\frac{\omega_n}{b}\left(\sin\beta\cos bt+\cos\beta\sin bt\right)\\&=\frac{\sin(bt+\beta)}{\sqrt{1-\zeta^2}},\\ c(t)&=1-\frac{e^{-at}}{\sqrt{1-\zeta^2}}\sin(bt+\beta).\end{aligned}
+<b>验算。</b>代 $t=0$，正弦正好抵去分母，输出为 0。让 $t$ 变大，指数趋零，输出趋近 1。单位负反馈下 $e(t)=1-c(t)$ 就是刚才被减掉的那一项。若 $\zeta=0$，则 $a=0$，直接得 $c(t)=1-\cos\omega_n t$，始终在 0 与 2 之间摆动，不能说它有稳态值 1。
+##没有振荡，怎样求曲线
+%t1 手写笔记第 19 页下部 · 两个实极点对应两个时间常数
+%slide33 第 3 章课件第 33 页 · 同一自然频率下的阶跃曲线
+课件横坐标标的是 $\omega_n t$，同一条曲线的横坐标除以 $\omega_n$ 才是秒。蓝色临界曲线和绿色过阻尼曲线都从零斜率起步。把它们与上一讲有初始斜率的一阶曲线对照，更容易认出二阶系统。
+<b>临界阻尼。</b>此时 $b=0$，不能再除以 $b$。直接用重根分解。
+=\begin{aligned}C(s)&=\frac{\omega_n^2}{s(s+\omega_n)^2}\\&=\frac1s-\frac{s+2\omega_n}{(s+\omega_n)^2}\\&=\frac1s-\frac1{s+\omega_n}-\frac{\omega_n}{(s+\omega_n)^2},\\ c(t)&=1-(1+\omega_n t)e^{-\omega_n t}.\end{aligned}
+求导得到 $c'(t)=\omega_n^2te^{-\omega_nt}\ge0$。取 5% 误差带，令 $x=\omega_nt$，解 $(1+x)e^{-x}=0.05$ 得 $x\approx4.744$，所以笔记中写作 $t_s\approx4.75/\omega_n$。它没有有限的首峰。
+<b>过阻尼。</b>两根记成 $-1/T_1$、$-1/T_2$，其中 $T_1>T_2>0$。从根式取倒数可得 $T_{1,2}=1/[\omega_n(\zeta\mp\sqrt{\zeta^2-1})]$。两个一阶环节串联，代入阶跃后拆分式。
+=\begin{aligned}C(s)&=\frac1{s(T_1s+1)(T_2s+1)}\\&=\frac1s+\frac A{s+1/T_1}+\frac B{s+1/T_2}.\end{aligned}
+两边乘 $s+1/T_1$ 再令 $s=-1/T_1$，得 $A=-T_1/(T_1-T_2)$。同理 $B=T_2/(T_1-T_2)$。于是
+=\begin{aligned}c(t)&=1-\frac{T_1e^{-t/T_1}-T_2e^{-t/T_2}}{T_1-T_2},\\ c'(t)&=\frac{e^{-t/T_1}-e^{-t/T_2}}{T_1-T_2}\ge0.\end{aligned}
+##笔记例题　为什么一个极点靠近原点，系统就会慢
+%slow 手写笔记第 20 页 · 增益为 0.09，求系统动态指标
+<b>识别。</b>已知 $G(s)=0.09/[s(s+1)]$，单位负反馈。先判断是否有峰值，再用 5% 带求调节时间。
+=\begin{aligned}\Phi(s)&=\frac{0.09}{s^2+s+0.09}=\frac{0.09}{(s+0.1)(s+0.9)},\\ \omega_n&=\sqrt{0.09}=0.3\ \mathrm{rad/s},\\ \zeta&=\frac{1}{2\times0.3}=1.667>1.\end{aligned}
+<b>代入。</b>从极点读出 $T_1=1/0.1=10\,\mathrm{s}$、$T_2=1/0.9\approx1.111\,\mathrm{s}$。两项的系数分别为 $10/(10-1.111)\approx1.125$ 和 $1.111/(10-1.111)\approx0.125$。
+=\begin{aligned}c(t)&=1-1.125e^{-0.1t}+0.125e^{-0.9t},\\1-c(t_s)&=1.125e^{-0.1t_s}-0.125e^{-0.9t_s}=0.05.\end{aligned}
+到 30 s 左右，快项已小于 $10^{-12}$。忽略它得 $e^{-0.1t_s}\approx0.05/1.125$，两边取自然对数，$t_s\approx10\ln(22.5)=31.14\,\mathrm{s}$。与笔记查图得到约 31 s 一致。超调为 0，无有限峰值时间。
+!小结　不同实根拆指数，重根会有时间乘指数，共轭复根凑正余弦。单调曲线若题目要求上升时间，先看是否规定为 10% 到 90%，分别解两个时刻再作差。不能把欠阻尼的首次到达公式搬过来。

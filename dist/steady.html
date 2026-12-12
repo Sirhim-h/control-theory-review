@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 3 章 · 第 4 讲　系统型别与稳态误差 · Control Study</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg">
+<script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script><script src="precision.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<body class="study is-lesson"><a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="top-row">
+<div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
+
+<a class="cover-link" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg>返回封面</a></div>
+<nav aria-label="学习导航">
+<a href="courses.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v15q6-1 10 2 4-3 10-2V4q-6 0-10 2v15"/></svg>课程学习</a>
+<a href="experiments.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>交互实验</a>
+<button type="button" data-ui="train" aria-label="习题训练" title="习题训练"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M2 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/></svg><span>习题训练</span></button>
+<button type="button" data-ui="wrong" aria-label="错题本" title="错题本"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.4L22 9.5l-5 5 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5-5 6.9-1.1z"/></svg><span>错题本</span></button>
+<a href="library.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></svg>资料库</a>
+</nav><div class="top-actions"><button type="button" data-ui="search" aria-label="搜索课程内容" title="搜索课程内容"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><span>搜索课程内容</span></button><button type="button" data-ui="settings" aria-label="学习记录与设置" title="学习记录与设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 18h9m4 0h3M4 12h10m4 0h2M8 4v4m9 8v4M14 10v4"/></svg></button></div></div></header>
+<main id="main"><div class="page-intro"><div class="wrap"><span class="meta">第 3 章 · 第 4 讲　线性系统的时域分析　/　3.6</span><h1>系统型别与稳态误差</h1><p>上一讲用劳斯表判断系统能不能稳定下来。现在让机械臂追一条匀速移动的传送带。即使机械臂最后和传送带一样快，它也可能一直落后几厘米。这个距离怎样从结构图里算出来？</p></div></div>
+<div class="wrap reader"><nav class="toc" aria-label="本讲目录"><h2>本讲目录</h2><ul><li><a href="#definition">一、比较点与输出端</a></li><li><a href="#limit">二、稳态误差与终值定理</a></li><li><a href="#type">三、系统型别与静态误差系数</a></li><li><a href="#dynamic">四、误差没有常数终值时</a></li><li><a href="#disturbance">五、给定和扰动一起作用</a></li><li><a href="#review">本讲总复习</a></li><li><a href="#practice">课后题与完整解析</a></li></ul></nav>
+<article class="lesson"><section id="definition">
+<h2>一、比较点与输出端</h2>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=31">手写笔记 · 第 31 页 ↗</a>　两种误差的取法</figcaption><a class="source-image" href="media/precision-n31a.png"><img width="1426" height="853" loading="lazy" src="media/precision-n31a.png" alt="手写笔记 · 第 31 页，两种误差的取法"></a></figure>
+<p>沿左图从左往右读。给定信号进入圆圈的正端，输出先经过下方的测量环节，再进入负端。右图把测量环节挪到前面，同时在给定通路补上了它的倒数。比较点换了位置，圆圈两边相减的量也随之改变。</p>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=92">第三章课件 · 第 92 页 ↗</a>　从非单位反馈化为单位反馈</figcaption><a class="source-image" href="media/precision-s92.png"><img width="1520" height="955" loading="lazy" src="media/precision-s92.png" alt="第三章课件 · 第 92 页，从非单位反馈化为单位反馈"></a></figure>
+<p>上图圆圈右侧记作 <span data-tex="\varepsilon(s)">\varepsilon(s)</span>，下图记作 <span data-tex="E(s)">E(s)</span>。笔记把这两个量依次写成 <span data-tex="E(s)">E(s)</span>、<span data-tex="E&#x27;(s)">E&#x27;(s)</span>。<strong>先找比较点，再认字母。</strong> 本讲采用课件记法。小写 <span data-tex="r(t),c(t)">r(t),c(t)</span> 是时刻 <span data-tex="t">t</span> 的给定和实际输出，大写 <span data-tex="R(s),C(s)">R(s),C(s)</span> 是它们的拉普拉斯变换，<span data-tex="s">s</span> 为复频率变量。以下按线性定常系统、零初始条件列传递函数，书写时可省略括号中的 <span data-tex="s">s</span>。</p>
+<h3>1. 为什么要除以反馈环节</h3>
+<p><span data-tex="G">G</span> 是前向通道传递函数，<span data-tex="H">H</span> 是测量环节传递函数，传感器送回的是 <span data-tex="HC">HC</span>。例如传感器每移动 1 cm 输出 2 V，设定电压 10 V，实际移动 4 cm。比较器看见的差是 <span data-tex="10-2\times4=2\,\mathrm V">10-2\times4=2\,\mathrm V</span>。机械臂实际还差的是 <span data-tex="10/2-4=1\,\mathrm{cm}">10/2-4=1\,\mathrm{cm}</span>。相差的正是传感器的换算系数。</p>
+<div class="math" data-tex="\varepsilon=R-HC,\qquad E=\frac{R}{H}-C=\frac{R-HC}{H}=\frac{\varepsilon}{H}.">\varepsilon=R-HC,\qquad E=\frac{R}{H}-C=\frac{R-HC}{H}=\frac{\varepsilon}{H}.</div>
+<p>这里以 <span data-tex="R/H">R/H</span> 为理想输出，前提是这个换算有意义。<span data-tex="1/H">1/H</span> 是等效变换中的数学写法，未必能直接做成器件。如果题目明确比较给定与输出 <span data-tex="R-C">R-C</span>，就按该定义算。单位反馈 <span data-tex="H=1">H=1</span> 时三者相同。</p>
+<h3>2. 从结构图推导误差传递函数</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=97">第三章课件 · 第 97 页 ↗</a>　橙色框给偏差，红框给输出端误差</figcaption><a class="source-image" href="media/precision-s97.png"><img width="1521" height="1075" loading="lazy" src="media/precision-s97.png" alt="第三章课件 · 第 97 页，橙色框给偏差，红框给输出端误差"></a></figure>
+<p>图中只看给定这一路，先把扰动置零。在 <span data-tex="G">G</span> 左边标 <span data-tex="\varepsilon">\varepsilon</span>，右边标 <span data-tex="C">C</span>。用“输出等于传递函数乘输入”，消去 <span data-tex="C">C</span>。</p>
+<div class="math" data-tex="C=G\varepsilon,\qquad \varepsilon=R-H(G\varepsilon).">C=G\varepsilon,\qquad \varepsilon=R-H(G\varepsilon).</div>
+<div class="math" data-tex="\varepsilon+GH\varepsilon=R,\qquad (1+GH)\varepsilon=R.">\varepsilon+GH\varepsilon=R,\qquad (1+GH)\varepsilon=R.</div>
+<div class="math" data-tex="\boxed{\Phi_\varepsilon=\frac{\varepsilon}{R}=\frac1{1+GH}},\qquad \Phi_e=\frac{E}{R}=\frac{1}{H(1+GH)}.">\boxed{\Phi_\varepsilon=\frac{\varepsilon}{R}=\frac1{1+GH}},\qquad \Phi_e=\frac{E}{R}=\frac{1}{H(1+GH)}.</div>
+<p><span data-tex="\Phi">\Phi</span> 表示输出量与所考察输入量的比。若题目给的是闭环输出传递函数 <span data-tex="\Phi=C/R">\Phi=C/R</span>，单位反馈下也能直接作差。</p>
+<div class="math" data-tex="\frac ER=\frac{R-C}{R}=1-\frac CR=1-\frac G{1+G}=\frac{1+G-G}{1+G}=\frac1{1+G}.">\frac ER=\frac{R-C}{R}=1-\frac CR=1-\frac G{1+G}=\frac{1+G-G}{1+G}=\frac1{1+G}.</div>
+<h3>3. 读图例题 · 一套结构能否写出两种误差</h3>
+<p>以上方课件图为题图。已知负反馈 <span data-tex="G,H">G,H</span>，只给定 <span data-tex="R">R</span>，求比较点偏差和输出端误差。刚才已经分别求得两个传递函数，最后一步要乘回实际输入。</p>
+<div class="math" data-tex="\varepsilon(s)=\frac{R(s)}{1+G(s)H(s)},\qquad E(s)=\frac{R(s)}{H(s)[1+G(s)H(s)]}.">\varepsilon(s)=\frac{R(s)}{1+G(s)H(s)},\qquad E(s)=\frac{R(s)}{H(s)[1+G(s)H(s)]}.</div>
+<p>可用 <span data-tex="HE=\varepsilon">HE=\varepsilon</span> 验算。若把输出端的 <span data-tex="H">H</span> 漏掉，方才例子里就会把 2 V 当成 2 cm。卷面先写误差定义，能说明你算的是哪一个量。</p>
+<p class="note"><strong>本部分小结　</strong>比较点相减得到偏差。求输出端误差先确定理想输出。遇到非单位反馈，别见到字母 E 就写 R 减 C。</p>
+</section>
+<section id="limit">
+<h2>二、稳态误差与终值定理</h2>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=31">手写笔记 · 第 31 页 ↗</a>　先判稳，再分别写给定和扰动的误差通道</figcaption><a class="source-image" href="media/precision-n31b.png"><img width="1441" height="504" loading="lazy" src="media/precision-n31b.png" alt="手写笔记 · 第 31 页，先判稳，再分别写给定和扰动的误差通道"></a></figure>
+<p>笔记第一行把误差分成两种情形。误差最后趋向一个常数时，写成 <span data-tex="e_{ss}">e_{ss}</span>，下标 ss 表示稳态。如果暂态消失后误差还在周期变化，就要写出随时间变的稳态分量 <span data-tex="e_{ss}(t)">e_{ss}(t)</span>。</p>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=91">第三章课件 · 第 91 页 ↗</a>　阶跃响应和允许误差带</figcaption><a class="source-image" href="media/precision-s91.png"><img width="1521" height="855" loading="lazy" src="media/precision-s91.png" alt="第三章课件 · 第 91 页，阶跃响应和允许误差带"></a></figure>
+<p>横轴是时间，纵轴是输出。曲线越过目标后的最高点对应峰值时间 <span data-tex="t_p">t_p</span>，进入误差带且以后不再出去的时刻为调节时间 <span data-tex="t_s">t_s</span>。误差带的宽度是事先规定的容差。<strong>稳态误差要看目标值和曲线最终位置之差</strong>，不能把 2% 或 5% 当作它的数值。</p>
+<h3>1. 为什么要乘一个 s</h3>
+<p>只考虑具有有限终值的误差。把误差想成一条水平线 <span data-tex="e_\infty">e_\infty</span> 加上会消失的暂态 <span data-tex="u(t)">u(t)</span>。对稳定有理系统，衰减项的变换 <span data-tex="U(s)">U(s)</span> 在原点有限。常值从零时刻起作用，拉氏变换为常数除以 <span data-tex="s">s</span>。</p>
+<div class="math" data-tex="E(s)=\frac{e_\infty}{s}+U(s),\qquad sE(s)=e_\infty+sU(s).">E(s)=\frac{e_\infty}{s}+U(s),\qquad sE(s)=e_\infty+sU(s).</div>
+<p>让 <span data-tex="s">s</span> 趋于 0，后项趋于 0，常数就被提取出来。这就是终值定理在本题中的作用。</p>
+<div class="math" data-tex="\boxed{e_{ss}=\lim_{t\to\infty}e(t)=\lim_{s\to0}sE(s)}.">\boxed{e_{ss}=\lim_{t\to\infty}e(t)=\lim_{s\to0}sE(s)}.</div>
+<p>先检验闭环稳定性，再检查约简后的 <span data-tex="sE(s)">sE(s)</span> 的极点是否都在开左半平面。闭环自身稳定也可能跟不上一直加速的目标。例如 <span data-tex="e(t)=\sin t">e(t)=\sin t</span> 时，<span data-tex="sE=s/(s^2+1)">sE=s/(s^2+1)</span> 在虚轴上有极点，直接代零会得到 0，但正弦永远不收敛。</p>
+<h3>2. 笔记原例 · 同一个系统怎样跟踪三种目标</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=32">手写笔记 · 第 32 页 ↗</a>　三种给定与同一个单位负反馈系统</figcaption><a class="source-image" href="media/precision-n32a.png"><img width="1441" height="569" loading="lazy" src="media/precision-n32a.png" alt="手写笔记 · 第 32 页，三种给定与同一个单位负反馈系统"></a></figure>
+<p><strong>已知与所求</strong>　图中 <span data-tex="G=K/[s(Ts+1)]">G=K/[s(Ts+1)]</span>，增益 <span data-tex="K&gt;0">K&gt;0</span>，时间常数 <span data-tex="T&gt;0">T&gt;0</span>。分别求幅值为 <span data-tex="A">A</span> 的阶跃、斜率为 <span data-tex="A">A</span> 的斜坡、加速度为 <span data-tex="A">A</span> 的抛物线输入下的稳态误差。取 <span data-tex="A&gt;0">A&gt;0</span>。这道题的结构不变，三次计算只换 <span data-tex="R">R</span>。</p>
+<p><strong>第一步　判稳。</strong> 将 <span data-tex="1+G=0">1+G=0</span> 乘以 <span data-tex="s(Ts+1)">s(Ts+1)</span>，得到 <span data-tex="Ts^2+s+K=0">Ts^2+s+K=0</span>。二阶首项系数为正，其余两项也为正，故闭环渐近稳定。</p>
+<p><strong>第二步　通分。</strong> 把分母里的 1 写成同分母分式，再取倒数。</p>
+<div class="math" data-tex="\frac ER=\frac{1}{1+\dfrac{K}{s(Ts+1)}}=\frac{s(Ts+1)}{s(Ts+1)+K}=\frac{s(Ts+1)}{Ts^2+s+K}.">\frac ER=\frac{1}{1+\dfrac{K}{s(Ts+1)}}=\frac{s(Ts+1)}{s(Ts+1)+K}=\frac{s(Ts+1)}{Ts^2+s+K}.</div>
+<p><strong>第三步　逐项变换。</strong> <span data-tex="1(t)">1(t)</span> 表示单位阶跃。在零初值下，时间积分一次，拉氏变换就除以一次 <span data-tex="s">s</span>。匀速位移是常数速度的积分，匀加速位移再积一次。</p>
+<div class="math" data-tex="A\,1(t)\longleftrightarrow\frac As,\quad At\longleftrightarrow\frac A{s^2},\quad \frac{At^2}2\longleftrightarrow\frac A{s^3}.">A\,1(t)\longleftrightarrow\frac As,\quad At\longleftrightarrow\frac A{s^2},\quad \frac{At^2}2\longleftrightarrow\frac A{s^3}.</div>
+<p><strong>第四步　代入。</strong> 阶跃时 <span data-tex="s">s</span> 与 <span data-tex="R">R</span> 的分母相消，还剩一个 <span data-tex="s">s</span>。</p>
+<div class="math" data-tex="e_{ss}=\lim_{s\to0}s\frac{s(Ts+1)}{Ts^2+s+K}\frac As=\lim_{s\to0}\frac{As(Ts+1)}{Ts^2+s+K}=0.">e_{ss}=\lim_{s\to0}s\frac{s(Ts+1)}{Ts^2+s+K}\frac As=\lim_{s\to0}\frac{As(Ts+1)}{Ts^2+s+K}=0.</div>
+<p>斜坡时正好约掉两个 <span data-tex="s">s</span>，代零后分子剩 <span data-tex="A">A</span>，分母剩 <span data-tex="K">K</span>。</p>
+<div class="math" data-tex="e_{ss}=\lim_{s\to0}s\frac{s(Ts+1)}{Ts^2+s+K}\frac A{s^2}=\frac{A(0+1)}{0+0+K}=\boxed{\frac AK}.">e_{ss}=\lim_{s\to0}s\frac{s(Ts+1)}{Ts^2+s+K}\frac A{s^2}=\frac{A(0+1)}{0+0+K}=\boxed{\frac AK}.</div>
+<p>抛物线时约分后分母还多一个 <span data-tex="s">s</span>。这次不能套有限终值公式。</p>
+<div class="math" data-tex="sE(s)=\frac{A(Ts+1)}{s(Ts^2+s+K)},\qquad \lim_{s\to0}s^2E(s)=\frac AK.">sE(s)=\frac{A(Ts+1)}{s(Ts^2+s+K)},\qquad \lim_{s\to0}s^2E(s)=\frac AK.</div>
+<p>因此 <span data-tex="E">E</span> 含有 <span data-tex="A/(Ks^2)">A/(Ks^2)</span>，反变换对应 <span data-tex="(A/K)t">(A/K)t</span>，误差最终向正无穷增长。若位置按米计、斜坡速度为 <span data-tex="2\,\mathrm{m/s}">2\,\mathrm{m/s}</span>，取 <span data-tex="K=4\,\mathrm{s^{-1}}">K=4\,\mathrm{s^{-1}}</span>，落后量为 <span data-tex="2/4=0.50\,\mathrm m">2/4=0.50\,\mathrm m</span>。取错输入变换会让三问的答案全部错位。</p>
+<p class="note"><strong>本部分小结　</strong>稳定说明自由运动会衰减。能否追上目标还要看输入。卷面依次写稳定条件、误差传递函数、输入变换和约分后的极限。</p>
+</section>
+<section id="type">
+<h2>三、系统型别与静态误差系数</h2>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=32">手写笔记 · 第 32 页 ↗</a>　提取原点极点和开环增益</figcaption><a class="source-image" href="media/precision-n32b.png"><img width="1472" height="1290" loading="lazy" src="media/precision-n32b.png" alt="手写笔记 · 第 32 页，提取原点极点和开环增益"></a></figure>
+<p>笔记把不含积分的那部分记为 <span data-tex="G_0(s)">G_0(s)</span>，并特意要求 <span data-tex="G_0(0)=1">G_0(0)=1</span>。只有这样，式子最前面的数才是后面查表用的增益。</p>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=95">第三章课件 · 第 95 页 ↗</a>　分母的积分个数决定系统型别</figcaption><a class="source-image" href="media/precision-s95.png"><img width="1521" height="1020" loading="lazy" src="media/precision-s95.png" alt="第三章课件 · 第 95 页，分母的积分个数决定系统型别"></a></figure>
+<p>圈出反馈回路里的完整乘积 <span data-tex="L(s)=G(s)H(s)">L(s)=G(s)H(s)</span>。先化简，再把分母中单独的 <span data-tex="s">s</span> 提到最前面。每个 <span data-tex="1/s">1/s</span> 对应一次积分，指数 <span data-tex="\nu">\nu</span> 读作“纽”，表示系统型别。</p>
+<div class="math" data-tex="L(s)=\frac{K}{s^\nu}G_0(s),\qquad K=\lim_{s\to0}s^\nu L(s),\quad G_0(0)=1.">L(s)=\frac{K}{s^\nu}G_0(s),\qquad K=\lim_{s\to0}s^\nu L(s),\quad G_0(0)=1.</div>
+<p><span data-tex="\nu=0,1,2">\nu=0,1,2</span> 分别叫 0 型、Ⅰ 型、Ⅱ 型。<span data-tex="1/(s+2)">1/(s+2)</span> 在 <span data-tex="s=0">s=0</span> 有限，不能算积分。<strong>阶数</strong>看闭环特征多项式的最高次幂，<strong>型别</strong>看开环原点极点数。上个例子是二阶、Ⅰ 型。若原式有不稳定的内部极零抵消，还须回到原系统核查内部稳定性。</p>
+<h3>1. 三个系数从哪里来</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=101">第三章课件 · 第 101 页 ↗</a>　从三个输入的 s 次幂看极限</figcaption><a class="source-image" href="media/precision-s101.png"><img width="1521" height="966" loading="lazy" src="media/precision-s101.png" alt="第三章课件 · 第 101 页，从三个输入的 s 次幂看极限"></a></figure>
+<p>上图各行末尾的 <span data-tex="K_p,K_v,K_a">K_p,K_v,K_a</span> 依次叫位置、速度、加速度误差系数，下标提示对应的输入。它们是开环低频极限。以单位负反馈为例，偏差与输出误差相同。非单位反馈沿用下式时求的是比较点偏差。</p>
+<div class="math" data-tex="\begin{aligned}r=A\,1(t):\quad e_{ss}&amp;=\lim_{s\to0}\frac{sA/s}{1+L}=\frac{A}{1+K_p},\\ K_p&amp;=\lim_{s\to0}L(s).\end{aligned}">\begin{aligned}r=A\,1(t):\quad e_{ss}&amp;=\lim_{s\to0}\frac{sA/s}{1+L}=\frac{A}{1+K_p},\\ K_p&amp;=\lim_{s\to0}L(s).\end{aligned}</div>
+<p>斜坡比阶跃多除一次 <span data-tex="s">s</span>。把这个 <span data-tex="s">s</span> 乘进括号，原来的 1 变为 <span data-tex="s">s</span>，趋于零，所以分母不再加 1。</p>
+<div class="math" data-tex="\begin{aligned}r=At:\quad e_{ss}&amp;=\lim_{s\to0}\frac{A}{s+sL(s)}=\frac A{K_v},\\ K_v&amp;=\lim_{s\to0}sL(s).\end{aligned}">\begin{aligned}r=At:\quad e_{ss}&amp;=\lim_{s\to0}\frac{A}{s+sL(s)}=\frac A{K_v},\\ K_v&amp;=\lim_{s\to0}sL(s).\end{aligned}</div>
+<p>同样，抛物线把 <span data-tex="s^2">s^2</span> 乘进括号。</p>
+<div class="math" data-tex="\begin{aligned}r=At^2/2:\quad e_{ss}&amp;=\lim_{s\to0}\frac A{s^2+s^2L(s)}=\frac A{K_a},\\K_a&amp;=\lim_{s\to0}s^2L(s).\end{aligned}">\begin{aligned}r=At^2/2:\quad e_{ss}&amp;=\lim_{s\to0}\frac A{s^2+s^2L(s)}=\frac A{K_a},\\K_a&amp;=\lim_{s\to0}s^2L(s).\end{aligned}</div>
+<p>若 <span data-tex="L">L</span> 无量纲，<span data-tex="K_p">K_p</span> 无量纲，<span data-tex="K_v">K_v</span> 的单位是每秒，<span data-tex="K_a">K_a</span> 的单位是每秒平方。这样三个式子的结果都是位置量。系数为零时先看误差是否无界，不能计算“除以零”。</p>
+<h3>2. 不靠死记重建表格</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=33">手写笔记 · 第 33 页 ↗</a>　手写系数表和型别规律</figcaption><a class="source-image" href="media/precision-n33a.png"><img width="1302" height="1115" loading="lazy" src="media/precision-n33a.png" alt="手写笔记 · 第 33 页，手写系数表和型别规律"></a></figure>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=96">第三章课件 · 第 96 页 ↗</a>　课件表 3-6 的三行三列</figcaption><a class="source-image" href="media/precision-s96.png"><img width="1520" height="968" loading="lazy" src="media/precision-s96.png" alt="第三章课件 · 第 96 页，课件表 3-6 的三行三列"></a></figure>
+<p>手写表左半是系数，右半和课件相同，都是误差。横向从静止、匀速到匀加速，给定越来越难跟。纵向每增加一个积分，就多消掉一个原点因子。课件表头的 <span data-tex="R">R</span> 指输入强度，以下改用 <span data-tex="A">A</span> 以免与 <span data-tex="R(s)">R(s)</span> 混淆。取正增益、正输入强度且闭环稳定。</p>
+<div class="table-wrap"><table>
+<tr><th>型别</th><th><span data-tex="K_p,K_v,K_a">K_p,K_v,K_a</span></th><th>阶跃</th><th>斜坡</th><th>抛物线</th></tr>
+<tr><td>0</td><td><span data-tex="K,0,0">K,0,0</span></td><td><span data-tex="A/(1+K)">A/(1+K)</span></td><td>无界</td><td>无界</td></tr>
+<tr><td>Ⅰ</td><td><span data-tex="\infty,K,0">\infty,K,0</span></td><td>0</td><td><span data-tex="A/K">A/K</span></td><td>无界</td></tr>
+<tr><td>Ⅱ</td><td><span data-tex="\infty,\infty,K">\infty,\infty,K</span></td><td>0</td><td>0</td><td><span data-tex="A/K">A/K</span></td></tr>
+</table></div>
+<p>例如 Ⅱ 型斜坡这一格，<span data-tex="sL=KG_0/s">sL=KG_0/s</span> 趋于无穷，故 <span data-tex="A/K_v=0">A/K_v=0</span>。抛物线这一格，<span data-tex="s^2L=KG_0">s^2L=KG_0</span> 趋于 <span data-tex="K">K</span>，留下常差。查表的条件是给定经标准反馈通道进入，扰动和额外前馈要另列方程。</p>
+<h3>3. 交互实验 · 目标动得更快会怎样</h3>
+<p>三个单位反馈算例分别取 <span data-tex="L_0=K/(s+1)">L_0=K/(s+1)</span>、<span data-tex="L_1=K/s">L_1=K/s</span>、<span data-tex="L_2=K(2s+1)/s^2">L_2=K(2s+1)/s^2</span>。其闭环分母为 <span data-tex="s+1+K">s+1+K</span>、<span data-tex="s+K">s+K</span>、<span data-tex="s^2+2Ks+K">s^2+2Ks+K</span>，在滑块范围内均稳定。输入强度取 1。</p>
+<div class="precision-lab" data-model="type"></div>
+<p>图中横轴为时间，纵轴为给定减输出。先选Ⅰ型和斜坡，增益从 2 调到 4，橙线的末值由 0.50 降到 0.25。保持增益不动改为抛物线，曲线会继续上升。窗口最右端只是当时的误差值。</p>
+<h3>4. 笔记原例 · 非单位反馈与复合输入</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=33">手写笔记 · 第 33 页 ↗</a>　斜坡加抛物线，先判稳再查表</figcaption><a class="source-image" href="media/precision-n33b.png"><img width="1394" height="657" loading="lazy" src="media/precision-n33b.png" alt="手写笔记 · 第 33 页，斜坡加抛物线，先判稳再查表"></a></figure>
+<p><strong>读题</strong>　图中 <span data-tex="G_1=K_1/[s^2(s+a)]">G_1=K_1/[s^2(s+a)]</span>，反馈为 <span data-tex="H=Ts+1">H=Ts+1</span>，给定 <span data-tex="r=2t+4t^2">r=2t+4t^2</span>。求图上比较点的稳态偏差。看到两项相加，先想到线性叠加。</p>
+<p><strong>第一步　找回路。</strong> 从比较点出发绕一圈，连下方的 <span data-tex="Ts+1">Ts+1</span> 也要乘进去。</p>
+<div class="math" data-tex="L=\frac{K_1(Ts+1)}{s^2(s+a)}=\frac{K_1}{a}\frac{Ts+1}{s^2(s/a+1)}.">L=\frac{K_1(Ts+1)}{s^2(s+a)}=\frac{K_1}{a}\frac{Ts+1}{s^2(s/a+1)}.</div>
+<p>故为 Ⅱ 型，<span data-tex="K_a=\lim s^2L=K_1/a">K_a=\lim s^2L=K_1/a</span>。这里提走了 <span data-tex="s+a">s+a</span> 的常数 <span data-tex="a">a</span>，不能直接把 <span data-tex="K_1">K_1</span> 当成 <span data-tex="K_a">K_a</span>。</p>
+<p><strong>第二步　核查稳定条件。</strong> 特征方程为 <span data-tex="s^2(s+a)+K_1(Ts+1)=0">s^2(s+a)+K_1(Ts+1)=0</span>。展开后列劳斯表。</p>
+<div class="math" data-tex="\begin{array}{c|cc}s^3&amp;1&amp;K_1T\\s^2&amp;a&amp;K_1\\s^1&amp;(aK_1T-K_1)/a&amp;0\\s^0&amp;K_1&amp;0\end{array}">\begin{array}{c|cc}s^3&amp;1&amp;K_1T\\s^2&amp;a&amp;K_1\\s^1&amp;(aK_1T-K_1)/a&amp;0\\s^0&amp;K_1&amp;0\end{array}</div>
+<p>首列同正要求 <span data-tex="a&gt;0,K_1&gt;0,(aT-1)K_1/a&gt;0">a&gt;0,K_1&gt;0,(aT-1)K_1/a&gt;0</span>，所以还要 <span data-tex="aT&gt;1">aT&gt;1</span>。</p>
+<p><strong>第三步　拆输入。</strong> <span data-tex="2t">2t</span> 的斜率为 2。<span data-tex="4t^2=8t^2/2">4t^2=8t^2/2</span>，加速度是 8。也可以直接求两次导数，<span data-tex="(4t^2)&#x27;=8t">(4t^2)&#x27;=8t</span>，再求一次得 8。</p>
+<div class="math" data-tex="R=\frac2{s^2}+\frac8{s^3},\qquad \varepsilon_{ss}=\frac2{K_v}+\frac8{K_a}=0+\frac8{K_1/a}=\boxed{\frac{8a}{K_1}}.">R=\frac2{s^2}+\frac8{s^3},\qquad \varepsilon_{ss}=\frac2{K_v}+\frac8{K_a}=0+\frac8{K_1/a}=\boxed{\frac{8a}{K_1}}.</div>
+<p>只剩匀加速分量的贡献。把 4 直接代入会少算一半。还要看清本题笔记标的是比较点，若强行换成 <span data-tex="R-C">R-C</span>，会引入不同的跟踪目标。</p>
+<p class="note"><strong>本部分小结　</strong>查表前要写出完整开环、稳定条件、型别和归一化增益。只有阶跃误差的分母有 1，二次项的输入强度需要乘 2。</p>
+</section>
+<section id="dynamic">
+<h2>四、误差没有常数终值时</h2>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=31">手写笔记 · 第 31 页 ↗</a>　静态误差与动态误差的区别</figcaption><a class="source-image" href="media/precision-n31c.png"><img width="1441" height="176" loading="lazy" src="media/precision-n31c.png" alt="手写笔记 · 第 31 页，静态误差与动态误差的区别"></a></figure>
+<p>笔记里“以什么规律变化”说的就是这一节的问题。如果机械臂离目标越来越远，写一个无穷大说明了趋势，却没有说出每秒多落后多少。</p>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=105">第三章课件 · 第 105 页 ↗</a>　动态误差系数与输入的各阶导数</figcaption><a class="source-image" href="media/precision-s105.png"><img width="1521" height="879" loading="lazy" src="media/precision-s105.png" alt="第三章课件 · 第 105 页，动态误差系数与输入的各阶导数"></a></figure>
+<h3>1. 展开误差传递函数</h3>
+<p>图中 <span data-tex="C_i">C_i</span> 是第 <span data-tex="i">i</span> 个动态误差系数，和输出 <span data-tex="C(s)">C(s)</span> 无关。若误差传递函数在原点附近可展开，按 <span data-tex="s">s</span> 的幂次排队，这叫泰勒展开。常数项就是代入零，一次项系数取一阶导数在零处的值，二次项还要除以 <span data-tex="2!=2">2!=2</span>。</p>
+<div class="math" data-tex="\Phi_e(s)=C_0+C_1s+C_2s^2+\cdots,\quad C_i=\frac{\Phi_e^{(i)}(0)}{i!}.">\Phi_e(s)=C_0+C_1s+C_2s^2+\cdots,\quad C_i=\frac{\Phi_e^{(i)}(0)}{i!}.</div>
+<p>乘上 <span data-tex="R(s)">R(s)</span> 后，<span data-tex="sR">sR</span> 对应输入的一阶导数，<span data-tex="s^2R">s^2R</span> 对应二阶导数。对稳定系统的多项式给定，忽略起始瞬间与衰减暂态，只保留长期项，可写为</p>
+<div class="math" data-tex="e_{ss}(t)=C_0r(t)+C_1\dot r(t)+C_2\ddot r(t)+\cdots .">e_{ss}(t)=C_0r(t)+C_1\dot r(t)+C_2\ddot r(t)+\cdots .</div>
+<p>点号表示对时间求导。二次多项式求第三次导数就为零。若把系数直接定义成第 <span data-tex="i">i</span> 阶导数，公式外还要除以 <span data-tex="i!">i!</span>，两种记号不能重复除。对正弦输入，直接求反变换更可靠。</p>
+<h3>2. 课件例 3-11 · 加速和正弦跟踪</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=94">第三章课件 · 第 94 页 ↗</a>　比较持续增长与持续振荡两种误差</figcaption><a class="source-image" href="media/precision-s94.png"><img width="1521" height="901" loading="lazy" src="media/precision-s94.png" alt="第三章课件 · 第 94 页，比较持续增长与持续振荡两种误差"></a></figure>
+<p><strong>题意</strong>　单位负反馈，<span data-tex="G=1/(Ts)">G=1/(Ts)</span>，<span data-tex="T&gt;0">T&gt;0</span>。给定分别为 <span data-tex="t^2/2">t^2/2</span> 和 <span data-tex="\sin\omega t">\sin\omega t</span>，其中 <span data-tex="\omega&gt;0">\omega&gt;0</span> 是角频率。求暂态消失后的误差。由 <span data-tex="1+G">1+G</span> 通分得 <span data-tex="\Phi_e=Ts/(Ts+1)">\Phi_e=Ts/(Ts+1)</span>，闭环极点 <span data-tex="-1/T&lt;0">-1/T&lt;0</span>。</p>
+<p><strong>第一问　先看动态系数。</strong> 利用 <span data-tex="(1+x)(1-x+x^2-\cdots)=1">(1+x)(1-x+x^2-\cdots)=1</span>，在原点附近取 <span data-tex="x=Ts">x=Ts</span>，有</p>
+<div class="math" data-tex="\Phi_e=Ts(1-Ts+T^2s^2-\cdots)=Ts-T^2s^2+\cdots .">\Phi_e=Ts(1-Ts+T^2s^2-\cdots)=Ts-T^2s^2+\cdots .</div>
+<p>故 <span data-tex="C_0=0,C_1=T,C_2=-T^2">C_0=0,C_1=T,C_2=-T^2</span>。输入的一阶导数是 <span data-tex="t">t</span>，二阶导数是 1，代入得 <span data-tex="e_{ss}(t)=Tt-T^2">e_{ss}(t)=Tt-T^2</span>。</p>
+<p><strong>再用部分分式验算。</strong> 由 <span data-tex="R=1/s^3">R=1/s^3</span>，有</p>
+<div class="math" data-tex="E=\frac{T}{s^2(Ts+1)}=\frac A{s^2}+\frac B{s}+\frac D{Ts+1}.">E=\frac{T}{s^2(Ts+1)}=\frac A{s^2}+\frac B{s}+\frac D{Ts+1}.</div>
+<p>两边乘 <span data-tex="s^2(Ts+1)">s^2(Ts+1)</span>，按 <span data-tex="s">s</span> 的次数收集。</p>
+<div class="math" data-tex="T=A(Ts+1)+Bs(Ts+1)+Ds^2=A+(AT+B)s+(BT+D)s^2.">T=A(Ts+1)+Bs(Ts+1)+Ds^2=A+(AT+B)s+(BT+D)s^2.</div>
+<p>左边没有一次项和二次项，故 <span data-tex="A=T">A=T</span>，<span data-tex="B=-AT=-T^2">B=-AT=-T^2</span>，<span data-tex="D=-BT=T^3">D=-BT=T^3</span>。最后一项先把分母的 <span data-tex="T">T</span> 提出来。</p>
+<div class="math" data-tex="E=\frac{T}{s^2}-\frac{T^2}{s}+\frac{T^2}{s+1/T}\quad\Rightarrow\quad e(t)=Tt-T^2+T^2e^{-t/T}.">E=\frac{T}{s^2}-\frac{T^2}{s}+\frac{T^2}{s+1/T}\quad\Rightarrow\quad e(t)=Tt-T^2+T^2e^{-t/T}.</div>
+<p>指数项消失，余下 <span data-tex="\boxed{e_{ss}(t)=T(t-T)}">\boxed{e_{ss}(t)=T(t-T)}</span>。例如 <span data-tex="T=1\,\mathrm s">T=1\,\mathrm s</span> 时误差渐近于 <span data-tex="t-1">t-1</span>，斜率为 1。</p>
+<p><strong>第二问　把正弦和余弦分开。</strong> 由 <span data-tex="\mathcal L\{\sin\omega t\}=\omega/(s^2+\omega^2)">\mathcal L\{\sin\omega t\}=\omega/(s^2+\omega^2)</span>，设待定常数为 <span data-tex="a,b,d">a,b,d</span>。</p>
+<div class="math" data-tex="E=\frac{T\omega s}{(Ts+1)(s^2+\omega^2)}=\frac{as+b}{s^2+\omega^2}+\frac d{Ts+1}.">E=\frac{T\omega s}{(Ts+1)(s^2+\omega^2)}=\frac{as+b}{s^2+\omega^2}+\frac d{Ts+1}.</div>
+<div class="math" data-tex="T\omega s=(aT+d)s^2+(a+bT)s+(b+d\omega^2).">T\omega s=(aT+d)s^2+(a+bT)s+(b+d\omega^2).</div>
+<p>比较得 <span data-tex="d=-aT">d=-aT</span>，<span data-tex="b=-d\omega^2=aT\omega^2">b=-d\omega^2=aT\omega^2</span>，再代入 <span data-tex="a+bT=T\omega">a+bT=T\omega</span>，即 <span data-tex="a(1+T^2\omega^2)=T\omega">a(1+T^2\omega^2)=T\omega</span>。</p>
+<div class="math" data-tex="a=\frac{T\omega}{1+T^2\omega^2},\quad b=\frac{T^2\omega^3}{1+T^2\omega^2}.">a=\frac{T\omega}{1+T^2\omega^2},\quad b=\frac{T^2\omega^3}{1+T^2\omega^2}.</div>
+<p>第一项分子 <span data-tex="as">as</span> 对应 <span data-tex="a\cos\omega t">a\cos\omega t</span>，常数 <span data-tex="b">b</span> 先改写成 <span data-tex="(b/\omega)\omega">(b/\omega)\omega</span>，对应 <span data-tex="(b/\omega)\sin\omega t">(b/\omega)\sin\omega t</span>。<span data-tex="d/(Ts+1)">d/(Ts+1)</span> 只贡献衰减项。于是</p>
+<div class="math" data-tex="\boxed{e_{ss}(t)=\frac{T\omega\cos\omega t+T^2\omega^2\sin\omega t}{1+T^2\omega^2}}.">\boxed{e_{ss}(t)=\frac{T\omega\cos\omega t+T^2\omega^2\sin\omega t}{1+T^2\omega^2}}.</div>
+<p>这里的稳态指波形固定下来。不能把 <span data-tex="s=0">s=0</span> 代入终值公式后宣布误差为零，因为 <span data-tex="\pm j\omega">\pm j\omega</span> 仍在虚轴上，<span data-tex="j^2=-1">j^2=-1</span>。</p>
+<p class="note"><strong>本部分小结　</strong>问“稳态分量”时要留下不衰减的项。多项式输入可用动态误差系数，正弦输入可拆分式。静态表格给出的“无界”与本例的直线增长并不矛盾。</p>
+</section>
+<section id="disturbance">
+<h2>五、给定和扰动一起作用</h2>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=31">手写笔记 · 第 31 页 ↗</a>　扰动从输出端加入的双输入例题</figcaption><a class="source-image" href="media/precision-n31d.png"><img width="1457" height="591" loading="lazy" src="media/precision-n31d.png" alt="手写笔记 · 第 31 页，扰动从输出端加入的双输入例题"></a></figure>
+<p>笔记下方的箭头是反馈，上方的 <span data-tex="N">N</span> 是额外外力折算成的扰动。它在对象之后加入，沿反馈返回比较点时才遇到负号。先看它在哪里加入，再考虑它是正还是负。</p>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=106">第三章课件 · 第 106 页 ↗</a>　在两个前向环节之间注入扰动</figcaption><a class="source-image" href="media/precision-s106.png"><img width="1521" height="922" loading="lazy" src="media/precision-s106.png" alt="第三章课件 · 第 106 页，在两个前向环节之间注入扰动"></a></figure>
+<p>课件里扰动从两个方框中间进入。令 <span data-tex="G_1">G_1</span> 是注入点之前的部分，<span data-tex="G_2">G_2</span> 是之后的部分。以下按正号注入。给定与扰动是两个独立输入，求某一路传递函数时，先把另一路设为零。</p>
+<h3>1. 沿箭头把一张图写成两个分式</h3>
+<div class="math" data-tex="C=G_2(G_1\varepsilon+N),\qquad \varepsilon=R-HC.">C=G_2(G_1\varepsilon+N),\qquad \varepsilon=R-HC.</div>
+<div class="math" data-tex="\varepsilon=R-HG_2G_1\varepsilon-HG_2N.">\varepsilon=R-HG_2G_1\varepsilon-HG_2N.</div>
+<div class="math" data-tex="(1+G_1G_2H)\varepsilon=R-HG_2N.">(1+G_1G_2H)\varepsilon=R-HG_2N.</div>
+<div class="math" data-tex="\varepsilon=\underbrace{\frac1{1+G_1G_2H}}_{\Phi_{\varepsilon r}}R+\underbrace{\frac{-HG_2}{1+G_1G_2H}}_{\Phi_{\varepsilon n}}N.">\varepsilon=\underbrace{\frac1{1+G_1G_2H}}_{\Phi_{\varepsilon r}}R+\underbrace{\frac{-HG_2}{1+G_1G_2H}}_{\Phi_{\varepsilon n}}N.</div>
+<p>两路共用闭环分母。扰动已经绕过了 <span data-tex="G_1">G_1</span>，所以分子只有从注入点走回比较点的 <span data-tex="G_2H">G_2H</span> 和一个负号。若求课件的输出端误差 <span data-tex="E=\varepsilon/H">E=\varepsilon/H</span>，两项再同除以 <span data-tex="H">H</span>，得到图下方的两个分式。</p>
+<h3>2. 回到笔记原题 · 两路斜坡</h3>
+<p>图中 <span data-tex="G=K/[s(Ts+1)]">G=K/[s(Ts+1)]</span>，扰动另经 <span data-tex="W_n=K_n/(T_ns+1)">W_n=K_n/(T_ns+1)</span> 后加在输出端。已知 <span data-tex="r(t)=n(t)=t">r(t)=n(t)=t</span>，<span data-tex="K,T,T_n&gt;0">K,T,T_n&gt;0</span>。求总误差，<span data-tex="K_n">K_n</span> 是扰动通道增益，<span data-tex="T_n">T_n</span> 是它的时间常数。</p>
+<p><strong>列式。</strong> <span data-tex="H=1">H=1</span>，<span data-tex="C=GE+W_nN">C=GE+W_nN</span>，代入 <span data-tex="E=R-C">E=R-C</span>，移项得 <span data-tex="(1+G)E=R-W_nN">(1+G)E=R-W_nN</span>。之前已判 <span data-tex="Ts^2+s+K">Ts^2+s+K</span> 稳定，扰动通道极点 <span data-tex="-1/T_n">-1/T_n</span> 也在左侧。</p>
+<div class="math" data-tex="E=\frac{s(Ts+1)}{Ts^2+s+K}\frac1{s^2}-\frac{K_n}{T_ns+1}\frac{s(Ts+1)}{Ts^2+s+K}\frac1{s^2}.">E=\frac{s(Ts+1)}{Ts^2+s+K}\frac1{s^2}-\frac{K_n}{T_ns+1}\frac{s(Ts+1)}{Ts^2+s+K}\frac1{s^2}.</div>
+<p>乘 <span data-tex="s">s</span>，分别约去两项里的 <span data-tex="s^2">s^2</span> 后再代零。</p>
+<div class="math" data-tex="e_{sr}=\frac1K,\quad e_{sn}=-\frac{K_n}{1}\frac1K,\quad \boxed{e_{ss}=\frac{1-K_n}{K}}.">e_{sr}=\frac1K,\quad e_{sn}=-\frac{K_n}{1}\frac1K,\quad \boxed{e_{ss}=\frac{1-K_n}{K}}.</div>
+<p><span data-tex="K_n=1">K_n=1</span> 时两项碰巧抵消。改变其中一条斜坡的斜率后，抵消一般就会消失。要分清给定无差、抗扰无差和某一对输入下总和为零。</p>
+<h3>3. 课件原题 · 负阶跃扰动的符号</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E7%AC%AC3%E7%AB%A0%20%20%E7%BA%BF%E6%80%A7%E7%B3%BB%E7%BB%9F%E7%9A%84%E6%97%B6%E5%9F%9F%E5%88%86%E6%9E%90.pdf&amp;page=110">第三章课件 · 第 110 页 ↗</a>　扰动移到对象前，题给的是负阶跃</figcaption><a class="source-image" href="media/precision-s110.png"><img width="1521" height="458" loading="lazy" src="media/precision-s110.png" alt="第三章课件 · 第 110 页，扰动移到对象前，题给的是负阶跃"></a></figure>
+<p><strong>已知与所求</strong>　<span data-tex="G_1=0.5/(0.2s+1)">G_1=0.5/(0.2s+1)</span>，<span data-tex="G_2=2/[s(s+1)]">G_2=2/[s(s+1)]</span>，单位反馈，<span data-tex="r=t">r=t</span>，<span data-tex="n=-1(t)">n=-1(t)</span>。求总稳态误差。圆圈是正号相加，负号已经写在 <span data-tex="n(t)">n(t)</span> 里。</p>
+<p><strong>第一步　判断稳定。</strong> 乘开环并展开分母。</p>
+<div class="math" data-tex="L=\frac{1}{(0.2s+1)s(s+1)},\quad D=(0.2s+1)s(s+1)+1=0.2s^3+1.2s^2+s+1.">L=\frac{1}{(0.2s+1)s(s+1)},\quad D=(0.2s+1)s(s+1)+1=0.2s^3+1.2s^2+s+1.</div>
+<p>劳斯首列 <span data-tex="0.2,1.2,(1.2\times1-0.2\times1)/1.2,1">0.2,1.2,(1.2\times1-0.2\times1)/1.2,1</span> 全正，允许继续算。</p>
+<p><strong>第二步　给定通道。</strong> <span data-tex="R=1/s^2">R=1/s^2</span>。把 <span data-tex="1/(1+L)">1/(1+L)</span> 写成单分式，乘 <span data-tex="s">s</span> 后约分。</p>
+<div class="math" data-tex="e_{sr}=\lim_{s\to0}\frac{s(0.2s+1)s(s+1)}{D(s)s^2}=\frac{1\times1}{1}=1.">e_{sr}=\lim_{s\to0}\frac{s(0.2s+1)s(s+1)}{D(s)s^2}=\frac{1\times1}{1}=1.</div>
+<p><strong>第三步　扰动通道。</strong> 先写从 <span data-tex="N">N</span> 到 <span data-tex="E">E</span> 的传递函数，再代入 <span data-tex="N=-1/s">N=-1/s</span>。</p>
+<div class="math" data-tex="\frac{E_n}{N}=-\frac{2}{s(s+1)}\frac{(0.2s+1)s(s+1)}{D(s)}=-\frac{2(0.2s+1)}{D(s)}.">\frac{E_n}{N}=-\frac{2}{s(s+1)}\frac{(0.2s+1)s(s+1)}{D(s)}=-\frac{2(0.2s+1)}{D(s)}.</div>
+<div class="math" data-tex="e_{sn}=\lim_{s\to0}s\left[-\frac{2(0.2s+1)}{D(s)}\right]\left(-\frac1s\right)=2.">e_{sn}=\lim_{s\to0}s\left[-\frac{2(0.2s+1)}{D(s)}\right]\left(-\frac1s\right)=2.</div>
+<p><strong>第四步　带符号相加。</strong> <span data-tex="\boxed{e_{ss}=1+2=3.00}">\boxed{e_{ss}=1+2=3.00}</span>。负扰动把实际输出往下压，给定减输出变大，这和正的扰动误差一致。用这一点复查符号。</p>
+<p class="note"><strong>本部分小结　</strong>写出注入点、求和符号和反馈取样点。静态误差系数表只处理标准给定通道。对扰动要从方程得到分子，最后做代数和。</p>
+</section>
+<section id="review">
+<h2>本讲总复习</h2>
+<h3>从题图到答案</h3>
+<div class="table-wrap"><table>
+<tr><th>问法</th><th>要写的式子</th><th>条件与检查</th></tr>
+<tr><td>求偏差</td><td><span data-tex="\varepsilon=R-HC">\varepsilon=R-HC</span></td><td>比较的是传感器信号</td></tr>
+<tr><td>求静态误差</td><td><span data-tex="\lim_{s\to0}sE">\lim_{s\to0}sE</span></td><td>闭环稳定，<span data-tex="sE">sE</span> 极点都在左半平面</td></tr>
+<tr><td>三种系数</td><td><span data-tex="\lim_{s\to0}s^i L,\ i=0,1,2">\lim_{s\to0}s^i L,\ i=0,1,2</span></td><td>开环取全，消去可约因子后数积分</td></tr>
+<tr><td>复合给定</td><td><span data-tex="\frac A{1+K_p}+\frac B{K_v}+\frac C{K_a}">\frac A{1+K_p}+\frac B{K_v}+\frac C{K_a}</span></td><td>输入为 <span data-tex="A+Bt+Ct^2/2">A+Bt+Ct^2/2</span>，各项终值存在，缺项省略</td></tr>
+<tr><td>扰动误差</td><td><span data-tex="\lim_{s\to0}s\Phi_{en}N">\lim_{s\to0}s\Phi_{en}N</span></td><td>写明误差定义和扰动加入位置</td></tr>
+</table></div>
+<p>卷面先由闭环特征式判稳，再由开环认型别。题给曲线或时域表达式时先求输入变换。遇到无常数终值的信号，回到误差反变换。若要求通过改结构消除误差，接着看第 5 讲。</p>
+<h3>旧卷与跨讲题</h3>
+<a href="routh.html#ex318">习题 3-18</a> 把测速反馈、稳定性和跟踪精度放在一起。<a href="second-order.html#practice">第 2 讲的习题与旧卷</a> 可用来检查你能否从闭环反推开环。05 级 A 卷三（1）的题面与细则对输入信号的写法不同，按题面先写出输入再计算。
+</section>
+<section id="practice">
+<div class="practice-heading"><h2>课后题与完整解析</h2><a class="btn" data-return-to-lesson href="#main">返回讲义</a></div>
+<h3>习题 3-20 · 三种开环，两组输入</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%20%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98.pdf&amp;page=10">教材课后题 · 第 10 页 ↗</a>　三个开环传递函数</figcaption><a class="source-image" href="media/precision-b10.png"><img width="840" height="481" loading="lazy" src="media/precision-b10.png" alt="教材课后题 · 第 10 页，三个开环传递函数"></a></figure>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%20%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98.pdf&amp;page=11">教材课后题 · 第 11 页 ↗</a>　跨页补全的两个输入</figcaption><a class="source-image" href="media/precision-b11a.png"><img width="1447" height="100" loading="lazy" src="media/precision-b11a.png" alt="教材课后题 · 第 11 页，跨页补全的两个输入"></a></figure>
+<p><strong>已知与所求</strong>　均为单位负反馈，分别求 <span data-tex="r_1=2t">r_1=2t</span> 和 <span data-tex="r_2=2+2t+t^2">r_2=2+2t+t^2</span> 的稳态误差。<span data-tex="R_1=2/s^2">R_1=2/s^2</span>，<span data-tex="R_2=2/s+2/s^2+2/s^3">R_2=2/s+2/s^2+2/s^3</span>。最后一项用 <span data-tex="\mathcal L\{t^2\}=2/s^3">\mathcal L\{t^2\}=2/s^3</span>。三次都先检查闭环，再逐项套表。</p>
+<h4>（1）开环没有积分</h4>
+<div class="math" data-tex="G=\frac{100}{(0.1s+1)(s+5)},\quad D=0.1s^2+1.5s+5+100=0.1s^2+1.5s+105.">G=\frac{100}{(0.1s+1)(s+5)},\quad D=0.1s^2+1.5s+5+100=0.1s^2+1.5s+105.</div>
+<p>二阶系数全正，闭环稳定。<span data-tex="K_p=100/(1\times5)=20">K_p=100/(1\times5)=20</span>，<span data-tex="K_v=\lim sG=0">K_v=\lim sG=0</span>，<span data-tex="K_a=\lim s^2G=0">K_a=\lim s^2G=0</span>。斜坡已无法以有限误差跟上，第一问无界。第二问阶跃贡献 <span data-tex="2/21">2/21</span>，另两项无界且同向，总误差也趋于 <span data-tex="+\infty">+\infty</span>。</p>
+<h4>（2）开环含一个积分</h4>
+<div class="math" data-tex="G=\frac{50}{s(0.1s+1)(s+5)},\quad D=0.1s^3+1.5s^2+5s+50.">G=\frac{50}{s(0.1s+1)(s+5)},\quad D=0.1s^3+1.5s^2+5s+50.</div>
+<p>三阶劳斯首列为 <span data-tex="0.1,1.5,(1.5\times5-0.1\times50)/1.5,50">0.1,1.5,(1.5\times5-0.1\times50)/1.5,50</span>，全正。<span data-tex="K_p=\infty">K_p=\infty</span>，约去一个 <span data-tex="s">s</span> 后 <span data-tex="K_v=50/5=10">K_v=50/5=10</span>，再乘一个 <span data-tex="s">s</span> 得 <span data-tex="K_a=0">K_a=0</span>。</p>
+<div class="math" data-tex="e_{ss,1}=\frac2{10}=0.20,\qquad e_{ss,2}=0+0.20+\text{无界项}\ \longrightarrow+\infty .">e_{ss,1}=\frac2{10}=0.20,\qquad e_{ss,2}=0+0.20+\text{无界项}\ \longrightarrow+\infty .</div>
+<h4>（3）开环含两个积分</h4>
+<div class="math" data-tex="G=\frac{10(2s+1)}{s^2(s^2+6s+100)},\quad D=s^4+6s^3+100s^2+20s+10.">G=\frac{10(2s+1)}{s^2(s^2+6s+100)},\quad D=s^4+6s^3+100s^2+20s+10.</div>
+<div class="math" data-tex="\begin{array}{c|ccc}s^4&amp;1&amp;100&amp;10\\s^3&amp;6&amp;20&amp;0\\s^2&amp;(600-20)/6=290/3&amp;10&amp;0\\s^1&amp;20-60/(290/3)=562/29&amp;0&amp;0\\s^0&amp;10&amp;0&amp;0\end{array}">\begin{array}{c|ccc}s^4&amp;1&amp;100&amp;10\\s^3&amp;6&amp;20&amp;0\\s^2&amp;(600-20)/6=290/3&amp;10&amp;0\\s^1&amp;20-60/(290/3)=562/29&amp;0&amp;0\\s^0&amp;10&amp;0&amp;0\end{array}</div>
+<p>首列全正。<span data-tex="K_p=K_v=\infty">K_p=K_v=\infty</span>，<span data-tex="K_a=\lim s^2G=10/100=0.10">K_a=\lim s^2G=10/100=0.10</span>。斜坡误差为 0，第二问只有二次项留下常差。</p>
+<div class="math" data-tex="\boxed{e_{ss,1}=0,\qquad e_{ss,2}=0+0+\frac2{0.10}=20.00}.">\boxed{e_{ss,1}=0,\qquad e_{ss,2}=0+0+\frac2{0.10}=20.00}.</div>
+<p><strong>检查</strong>　只提高型别就能看到三个结果的变化。第二组给定里，常数 2、速度 2 和加速度 2 恰好相同，但来源不同。卷面写清加速度来自二阶导数。</p>
+<h3>习题 3-21 · 逐项求三个误差系数</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E7%90%86%E8%AE%BA%20%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98.pdf&amp;page=11">教材课后题 · 第 11 页 ↗</a>　位置、速度和加速度误差系数</figcaption><a class="source-image" href="media/precision-b11b.png"><img width="1482" height="453" loading="lazy" src="media/precision-b11b.png" alt="教材课后题 · 第 11 页，位置、速度和加速度误差系数"></a></figure>
+<p><strong>识别与思路</strong>　题目只给开环，没有指定输入。系数可直接按定义求。下列判稳说明何时能拿这些系数求实际误差。每组按 <span data-tex="K_p,K_v,K_a">K_p,K_v,K_a</span> 顺序书写。</p>
+<h4>（1）先代零，再逐次乘 s</h4>
+<div class="math" data-tex="G=\frac{50}{(0.1s+1)(2s+1)},\qquad G(0)=\frac{50}{1\times1}=50.">G=\frac{50}{(0.1s+1)(2s+1)},\qquad G(0)=\frac{50}{1\times1}=50.</div>
+<p><span data-tex="G(0)">G(0)</span> 有限，乘 <span data-tex="s">s</span> 或 <span data-tex="s^2">s^2</span> 后均趋零，故 <span data-tex="\boxed{(50,0,0)}">\boxed{(50,0,0)}</span>。核查闭环分母 <span data-tex="0.2s^2+2.1s+51">0.2s^2+2.1s+51</span> 各项均正。</p>
+<h4>（2）一个积分，保留参数 K</h4>
+<div class="math" data-tex="G=\frac K{s(s^2+4s+200)},\quad sG=\frac K{s^2+4s+200},\quad s^2G=\frac{Ks}{s^2+4s+200}.">G=\frac K{s(s^2+4s+200)},\quad sG=\frac K{s^2+4s+200},\quad s^2G=\frac{Ks}{s^2+4s+200}.</div>
+<p>取 <span data-tex="K&gt;0">K&gt;0</span>，三式依次令 <span data-tex="s\to0^+">s\to0^+</span> 得 <span data-tex="\boxed{(\infty,K/200,0)}">\boxed{(\infty,K/200,0)}</span>。闭环 <span data-tex="D=s^3+4s^2+200s+K">D=s^3+4s^2+200s+K</span>，首列为 <span data-tex="1,4,(800-K)/4,K">1,4,(800-K)/4,K</span>，所以使用稳态表还要求 <span data-tex="0&lt;K&lt;800">0&lt;K&lt;800</span>。在 <span data-tex="K=800">K=800</span> 时会出现虚轴根。</p>
+<h4>（3）两个积分，注意分母常数</h4>
+<div class="math" data-tex="G=\frac{10(2s+1)(4s+1)}{s^2(s^2+2s+10)},\qquad \lim_{s\to0}s^2G=\frac{10\cdot1\cdot1}{10}=1.">G=\frac{10(2s+1)(4s+1)}{s^2(s^2+2s+10)},\qquad \lim_{s\to0}s^2G=\frac{10\cdot1\cdot1}{10}=1.</div>
+<p>原式与乘一次 <span data-tex="s">s</span> 后仍有原点极点，所以 <span data-tex="\boxed{(\infty,\infty,1)}">\boxed{(\infty,\infty,1)}</span>。将分子展开为 <span data-tex="80s^2+60s+10">80s^2+60s+10</span>，加到开环分母得 <span data-tex="s^4+2s^3+90s^2+60s+10">s^4+2s^3+90s^2+60s+10</span>。劳斯首列为 <span data-tex="1,2,(180-60)/2=60,(60\times60-2\times10)/60=179/3,10">1,2,(180-60)/2=60,(60\times60-2\times10)/60=179/3,10</span>，全正。</p>
+<p><strong>同类题检查</strong>　圈出原点幂次，先算唯一有限且非零的那个系数，再往前填无穷、往后填零。系数越大，相应常差越小。题目未指定位置量纲，结果按题设归一化量表示。</p>
+<h3>随堂练习 · 从笔记题反求允许增益</h3>
+<figure class="evidence"><figcaption><a href="library.html?file=%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E5%8E%9F%E7%90%86%E7%AC%94%E8%AE%B0.pdf&amp;page=35">手写笔记 · 第 35 页 ↗</a>　单位斜坡误差小于 0.1，求 K 的范围</figcaption><a class="source-image" href="media/precision-n35.png"><img width="1425" height="657" loading="lazy" src="media/precision-n35.png" alt="手写笔记 · 第 35 页，单位斜坡误差小于 0.1，求 K 的范围"></a></figure>
+<p><strong>第一步　识别精度约束。</strong> 图中 <span data-tex="G=K(0.6s+1)/[s(s+1)(2s+1)]">G=K(0.6s+1)/[s(s+1)(2s+1)]</span>，单位负反馈。先假设闭环稳定且 <span data-tex="K&gt;0">K&gt;0</span>，<span data-tex="K_v=\lim sG=K">K_v=\lim sG=K</span>。由 <span data-tex="r=t">r=t</span> 知 <span data-tex="e_{ss}=1/K&lt;0.1">e_{ss}=1/K&lt;0.1</span>。两边乘正数 <span data-tex="10K">10K</span>，得 <span data-tex="10&lt;K">10&lt;K</span>。</p>
+<p><strong>第二步　求稳定约束。</strong> 先乘 <span data-tex="(s+1)(2s+1)=2s^2+3s+1">(s+1)(2s+1)=2s^2+3s+1</span>，再乘 <span data-tex="s">s</span> 并加上分子。</p>
+<div class="math" data-tex="D=2s^3+3s^2+(1+0.6K)s+K.">D=2s^3+3s^2+(1+0.6K)s+K.</div>
+<div class="math" data-tex="\begin{array}{c|cc}s^3&amp;2&amp;1+0.6K\\s^2&amp;3&amp;K\\s^1&amp;[3(1+0.6K)-2K]/3&amp;0\\s^0&amp;K&amp;0\end{array}">\begin{array}{c|cc}s^3&amp;2&amp;1+0.6K\\s^2&amp;3&amp;K\\s^1&amp;[3(1+0.6K)-2K]/3&amp;0\\s^0&amp;K&amp;0\end{array}</div>
+<p>首列同正要求 <span data-tex="K&gt;0">K&gt;0</span> 且 <span data-tex="3-0.2K&gt;0">3-0.2K&gt;0</span>，移项得 <span data-tex="0.2K&lt;3">0.2K&lt;3</span>，即 <span data-tex="K&lt;15">K&lt;15</span>。</p>
+<p><strong>第三步　取交集。</strong> <span data-tex="\boxed{10&lt;K&lt;15}">\boxed{10&lt;K&lt;15}</span>。取 <span data-tex="K=12">K=12</span>，误差 <span data-tex="1/12\approx0.0833">1/12\approx0.0833</span>，且 <span data-tex="3-0.2\times12=0.6&gt;0">3-0.2\times12=0.6&gt;0</span>。下端等号使误差刚好等于 0.1，上端等号使劳斯表出现全零行，两端均不取。比较不等式时用分数或未舍入数。</p></section><nav class="turnpage"><a href="routh.html">上一讲　稳定性与劳斯判据</a><a href="feedforward.html">下一讲　提高稳态精度与复合控制</a></nav></article></div></main>
+<footer class="footer"><div class="wrap"><a href="courses.html">全部讲义</a>　<a href="library.html">课程资料库</a></div></footer>
+<script src="reading-navigation.js" defer></script></body></html>

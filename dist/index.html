@@ -1,77 +1,43 @@
 <!doctype html>
-<html lang="zh-CN" data-type="software" data-motion data-radius="soft">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="site-kind" content="software">
-  <meta name="page-type" content="software">
-  <meta name="theme-color" content="#f7f9fd">
-  <meta name="description" content="自动控制原理期末复习讲义、交互实验、课后题解析与课程原始资料。">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="自动控制原理复习站">
-  <meta property="og:description" content="按大题复习，查讲义、试卷与课后题解析。">
-  <meta property="og:image" content="media/response-cover.svg">
-  <title>自动控制原理复习站</title>
-  <link rel="icon" href="media/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css">
-  <script src="vendor/gsap.min.js" defer></script>
-  <script src="entrance.js" defer></script>
-</head>
-<body class="home">
-  <header class="header nav">
-    <a class="skip-link" href="#main">跳到正文</a>
-    <div class="wrap">
-      <a class="brand" href="index.html" aria-current="page"><span class="brand-mark" aria-hidden="true">Φ</span>自控复习站</a>
-      <nav class="navigation" aria-label="主导航">
-        <a href="#lessons">讲义</a><a href="exam.html">考点与计划</a><a href="second-order.html#lab">实验</a><a href="library.html">资料库</a>
-      </nav>
-    </div>
-  </header>
-  <main id="main">
-    <section class="hero" data-enter aria-labelledby="home-title">
-      <div class="wrap hero-grid">
-        <div class="hero-copy hero-text" data-intro-copy>
-          <p class="exam-date meta"><span>期末考试</span><time datetime="2026-12-21T19:00:00+08:00">2026.12.21　19:00</time><span>全大题</span></p>
-          <h1 id="home-title">自动控制原理<span>期末复习</span></h1>
-          <p class="hero-lede">跟着讲义看懂模型和曲线，再用往年大题与课后题练完整过程。</p>
-          <div class="hero-links">
-            <a class="btn btn--primary" href="routh.html">继续复习</a>
-            <a class="btn" href="library.html">打开资料库</a>
-          </div>
-        </div>
-        <div class="scope-panel" data-intro-chart>
-          <div class="scope-head"><p class="scope-title">二阶系统单位阶跃响应</p><span class="meta">ζ 0.60 · ωₙ 5.0 rad/s</span></div>
-          <img class="signal-plot" src="media/response-cover.svg" width="620" height="296" alt="阻尼比为0.60时，阶跃响应从零上升，轻微超调后衰减至稳态值1">
-          <dl class="scope-foot">
-            <div><dt>超调量</dt><dd>9.48%</dd></div>
-            <div><dt>峰值时间</dt><dd>0.79 s</dd></div>
-            <div><dt>闭环极点</dt><dd>−3 ± j4</dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-    <section id="lessons" class="section index-section" aria-labelledby="lesson-index">
-      <div class="wrap">
-        <div class="section-header"><h2 id="lesson-index">已整理的讲义</h2><span class="meta">李素玲《自动控制理论》第二版</span></div>
-        <div class="index-grid">
-        <ul class="lesson-list">
-          <li><a class="lesson-link" href="first-order.html"><span class="tag">第 3 章</span><span><strong>时域指标与一阶系统</strong><small>时间常数、三种典型响应、性能改善与习题 3-1</small></span><span class="action">阅读讲义</span></a></li>
-          <li><a class="lesson-link" href="second-order.html"><span class="tag">第 3 章</span><span><strong>二阶系统的时域分析</strong><small>阻尼比识别、指标正反算、速度反馈与逐步解析</small></span><span class="action">阅读讲义</span></a></li>
-          <li><a class="lesson-link" href="routh.html"><span class="tag">第 3 章</span><span><strong>稳定性与劳斯判据</strong><small>闭环特征根、劳斯表、两个零项特例、旧卷增益范围</small></span><span class="action">阅读讲义</span></a></li>
-          <li><a class="lesson-link" href="second-order.html#lab"><span class="tag">实验</span><span><strong>参数、极点与阶跃曲线</strong><small>改变 ζ 和 ωₙ，对照超调、峰值时间和 2% 调节时间</small></span><span class="action">打开实验</span></a></li>
-          <li><a class="lesson-link" href="exam.html"><span class="tag">考试</span><span><strong>考点与练题索引</strong><small>按题型找对应旧卷、教材习题和答题规范</small></span><span class="action">查看考点</span></a></li>
-          <li><a class="lesson-link" href="library.html"><span class="tag">资料</span><span><strong>课程资料库</strong><small>老师板书、课件、笔记、教材习题、往年卷与答案</small></span><span class="action">查找文件</span></a></li>
-        </ul>
-        <div class="exam-preview">
-          <h3>往年大题</h3>
-          <p>04 卷第三题把二阶指标反算、速度反馈和斜坡稳态误差放在同一道题里。</p>
-          <a class="source-image" href="second-order.html#exam-example"><img src="media/second-order-exam.png" width="1100" height="222" alt="04卷第三题原题与速度反馈结构图"></a>
-          <a class="btn" href="second-order.html#exam-example">查看试题解析</a>
-        </div>
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer class="footer"><div class="wrap"><p>自动控制原理 · 个人复习资料</p></div></footer>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#19120c">
+<!--legacy-catalog--><script>if(location.hash==='#lessons')location.replace('courses.html')</script><!--/legacy-catalog--><title>自动控制原理 · Control Study</title><meta name="description" content="自动控制原理复习讲义、课后题分步解析、控制系统实验与课程资料。">
+<link rel="icon" href="media/icon.svg"><link rel="preload" as="image" href="media/servo.png"><link rel="stylesheet" href="site.css">
+<script src="vendor/gsap.min.js" defer></script><script src="entrance.js" defer></script><link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script></head>
+<body class="home"><a class="skip-link" href="courses.html">跳到讲义</a>
+<header class="header"><div class="top-row">
+<div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
+<a class="exam-link" href="exam.html">考点与计划</a>
+</div>
+<nav aria-label="学习导航">
+<a href="courses.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v15q6-1 10 2 4-3 10-2V4q-6 0-10 2v15"/></svg>课程学习</a>
+<a href="experiments.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>交互实验</a>
+<button type="button" data-ui="train" aria-label="习题训练" title="习题训练"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M2 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/></svg><span>习题训练</span></button>
+<button type="button" data-ui="wrong" aria-label="错题本" title="错题本"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.4L22 9.5l-5 5 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5-5 6.9-1.1z"/></svg><span>错题本</span></button>
+<a href="library.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></svg>资料库</a>
+</nav><div class="top-actions"><button type="button" data-ui="search" aria-label="搜索课程内容" title="搜索课程内容"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><span>搜索课程内容</span></button><button type="button" data-ui="settings" aria-label="学习记录与设置" title="学习记录与设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 18h9m4 0h3M4 12h10m4 0h2M8 4v4m9 8v4M14 10v4"/></svg></button></div></div></header>
+<main id="main">
+<section class="scene" aria-label="自动控制原理期末复习">
+<div class="stage"><img src="media/servo.png" fetchpriority="high" width="1672" height="941" alt="逆光中的工业机械臂正在对准工作台的定位目标"><canvas aria-hidden="true"></canvas></div>
+<div class="wrap pitch">
+<div class="eyebrow">AUTOMATIC CONTROL THEORY</div>
+<h1>自动控制<br>原理<span>期末复习</span></h1>
+<p><time datetime="2026-12-21T19:00:00+08:00">12 月 21 日　19:00</time>　/　全大题</p>
+<div class="links"><a class="btn resume" href="first-order.html">开始复习</a><a class="btn" href="courses.html">全部讲义</a></div>
+</div>
+<div class="wrap scene-base"><a href="second-order.html#lab">伺服定位　/　二阶响应实验</a><button type="button" id="motion" hidden>重播动画</button></div>
+</section>
+<section id="lessons" class="wrap catalog">
+<div class="catalog-meta"><div class="eyebrow">COURSE INDEX</div><span class="catalog-stats"></span></div>
+<div class="section-header"><h2>复习讲义</h2><label><input id="find" type="search" aria-label="搜索讲义、考点或题号" placeholder="搜索考点或题号，如 3-22"></label></div>
+<div class="filter" role="group" aria-label="筛选讲义"><button aria-pressed="true" data-group="all">全部</button><button aria-pressed="false" data-group="model">第二章</button><button aria-pressed="false" data-group="time">第三章</button><button aria-pressed="false" data-group="roots">第四章</button></div>
+<ul class="entries"><li data-topic="mason"><a href="mason.html"><span class="ch">第 2 章</span><span><strong>结构图与梅森公式</strong><small>从信号方向找通路，分清负反馈、回路接触和余因子。</small></span></a><a class="work" href="mason.html#practice" aria-label="结构图与梅森公式课后题">04 卷一（1） · 习题 2-16<span>课后题</span></a></li>
+<li data-topic="first-order"><a href="first-order.html"><span class="ch">第 3 章 · 第 1 讲</span><span><strong>时域指标与一阶系统</strong><small>沿阶跃曲线读出时间常数、上升时间和调节时间。</small></span></a><a class="work" href="first-order.html#practice" aria-label="时域指标与一阶系统课后题">习题 3-1、3-2<span>课后题</span></a></li>
+<li data-topic="second-order"><a href="second-order.html"><span class="ch">第 3 章 · 第 2 讲</span><span><strong>二阶系统的时域分析</strong><small>辨认阻尼状态，正反算性能指标，比较测速反馈与比例加微分控制。</small></span></a><a class="work" href="second-order.html#practice" aria-label="二阶系统的时域分析课后题">04 卷三 · 习题 3-3 至 3-9<span>课后题</span></a></li>
+<li data-topic="routh"><a href="routh.html"><span class="ch">第 3 章 · 第 3 讲</span><span><strong>稳定性与劳斯判据</strong><small>从闭环极点开始列劳斯表，处理首项为零、全零行和临界增益。</small></span></a><a class="work" href="routh.html#practice" aria-label="稳定性与劳斯判据课后题">05 卷二（1） · 习题 3-12 至 3-19<span>课后题</span></a></li>
+<li data-topic="steady"><a href="steady.html"><span class="ch">第 3 章 · 第 4 讲</span><span><strong>系统型别与稳态误差</strong><small>比较点的差值和输出误差有何区别？从终值定理推导三种误差系数。</small></span></a><a class="work" href="steady.html#practice" aria-label="系统型别与稳态误差课后题">习题 3-20、3-21<span>课后题</span></a></li>
+<li data-topic="feedforward"><a href="feedforward.html"><span class="ch">第 3 章 · 第 5 讲</span><span><strong>提高稳态精度与复合控制</strong><small>看清扰动注入点，再设计给定补偿和扰动补偿。</small></span></a><a class="work" href="feedforward.html#practice" aria-label="提高稳态精度与复合控制课后题">05 卷四（1） · 习题 3-22、3-23<span>课后题</span></a></li>
+<li data-topic="locus"><a href="locus.html"><span class="ch">第 4 章 · 第 1 讲</span><span><strong>根轨迹方程与常规作图</strong><small>从开环零极点画到分离点、虚轴交点，分清两种增益。</small></span></a><a class="work" href="locus.html#practice" aria-label="根轨迹方程与常规作图课后题">习题 4-1 至 4-4<span>课后题</span></a></li>
+<li data-topic="parameter"><a href="parameter.html"><span class="ch">第 4 章 · 第 2 讲</span><span><strong>零度根轨迹与广义根轨迹</strong><small>比较正负反馈，把变化的零点、极点改写成等效增益。</small></span></a><a class="work" href="parameter.html#practice" aria-label="零度根轨迹与广义根轨迹课后题">05 卷三（3） · 习题 4-5 至 4-9<span>课后题</span></a></li>
+<li data-topic="performance"><a href="performance.html"><span class="ch">第 4 章 · 第 3 讲</span><span><strong>用根轨迹分析系统性能</strong><small>从阻尼角反求增益，判断稳定、无超调与衰减振荡的区间。</small></span></a><a class="work" href="performance.html#practice" aria-label="用根轨迹分析系统性能课后题">04 卷五 · 习题 4-10 至 4-17<span>课后题</span></a></li>
+</ul><p hidden id="empty" role="status">没有找到对应的讲义。试试缩短关键词，或切换到「全部」。</p>
+</section></main><footer class="footer"><div class="wrap"><a href="exam.html">考点与答题规范</a>　　 <a href="library.html">课程资料库</a></div></footer></body></html>

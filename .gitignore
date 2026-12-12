@@ -3,3 +3,5 @@ shots/
 *.tar
 *.tar.gz
 __pycache__/
+
+.review-running

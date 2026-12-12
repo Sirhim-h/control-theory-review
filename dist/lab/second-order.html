@@ -51,6 +51,7 @@
   </div>
   <div id="sor-metrics" class="readouts viz-row tabular-nums" aria-live="polite">
     <span>超调 <strong id="sor-overshoot">9.48%</strong></span>
+    <span>上升时间（首次到达） <strong id="sor-rise-time">—</strong></span>
     <span>峰值时间 <strong id="sor-peak-time">0.79 s</strong></span>
     <span>2% 调节时间（曲线读数） <strong id="sor-settling-time">—</strong></span>
   </div>
@@ -169,6 +170,7 @@
         byId('damping-value').textContent = zeta.toFixed(2);
         byId('frequency-value').textContent = naturalFrequency.toFixed(1) + ' rad/s';
         byId('overshoot').textContent = overshoot.toFixed(2) + '%';
+        byId('rise-time').textContent = dampedFrequency ? ((Math.PI-Math.acos(zeta))/dampedFrequency).toFixed(2)+' s' : '无有限值';
         byId('peak-time').textContent = firstPeak === null ? '无有限峰值' : firstPeak.toFixed(2) + ' s';
         byId('settling-time').textContent = settlingTime(decay, dampedFrequency, firstPeak).toFixed(2) + ' s';
         const real = '−' + decay.toFixed(2);

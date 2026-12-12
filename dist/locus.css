@@ -1,0 +1,13 @@
+.lesson .rlab{margin:1.6rem 0;padding:clamp(12px,2vw,22px);border:1px solid #ccd9ea;border-radius:14px;background:#f5f9ff;color:#182e4e;line-height:1.6}
+.lesson .rlab strong{color:#182e4e}
+.rlab svg{width:100%;max-width:600px;display:block;margin:12px auto;background:white;border-radius:9px}
+.rlab text{font:18px system-ui;stroke:none;fill:#445970}
+.rl-guide{font-size:.9rem;color:#34516e;text-align:center}
+.rl-guide span{color:#ac2b13;white-space:nowrap}
+.rlab label,.rl-keys{display:flex;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap}
+.rlab input{accent-color:#215ccc;flex:1;min-width:75px;cursor:pointer;height:28px}
+.rlab b{min-width:5em;text-align:right;font-variant-numeric:tabular-nums}
+.lesson .rl-keys button{font:inherit;font-size:.92rem;line-height:1.5;padding:7px 12px;color:#184d95;background:white;border:1px solid #b1c6e3;border-radius:8px;cursor:pointer}
+.lesson .rl-keys button:is(:hover,[aria-pressed=true]){background:#184d95;color:white}
+.rlab output{display:block;min-height:3.2em;font-size:.97rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:550px){.rlab text{font-size:22px}.lesson .rl-keys button{padding:6px 9px}}
