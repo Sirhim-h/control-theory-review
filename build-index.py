@@ -1,30 +1,139 @@
-"""Regenerate the local course search index and common assets after editing lessons."""
+"""Regenerate the course catalogue, full-text index and common assets after editing lessons."""
 from pathlib import Path
+from datetime import datetime, timezone
 import json, re, html
+
 base=Path(__file__).resolve().parent/'dist'
+
+
 def plain(s):
- return re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>','',s))).strip()
+    return re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>','',s))).strip()
+
+
+def unique(values):
+    return list(dict.fromkeys(value for value in values if value))
+
+
+LATEX_SYMBOLS = {
+    r'\alpha':'α', r'\beta':'β', r'\gamma':'γ', r'\delta':'δ', r'\Delta':'Δ',
+    r'\epsilon':'ε', r'\varepsilon':'ε', r'\zeta':'ζ', r'\eta':'η', r'\theta':'θ',
+    r'\lambda':'λ', r'\mu':'μ', r'\pi':'π', r'\rho':'ρ', r'\sigma':'σ',
+    r'\tau':'τ', r'\phi':'φ', r'\Phi':'Φ', r'\omega':'ω', r'\Omega':'Ω',
+    r'\infty':'∞', r'\to':'→', r'\le':'≤', r'\ge':'≥', r'\neq':'≠',
+    r'\times':'×', r'\pm':'±', r'\sqrt':'√', r'\sum':'Σ', r'\int':'∫'
+}
+
+
+def math_aliases(source):
+    expanded=source
+    for latex,symbol in LATEX_SYMBOLS.items():
+        expanded=expanded.replace(latex,symbol)
+    expanded=expanded.replace(r'\,',' ').replace(r'\;',' ')
+    expanded=re.sub(r'\\(?:mathrm|text|operatorname)\{([^{}]*)\}',r'\1',expanded)
+    expanded=expanded.replace('\\',' ')
+    return expanded
+
+
+def block_text(fragment):
+    """Return searchable plain text while keeping data-tex formula sources."""
+    fragment=re.sub(r'<(?:script|style)\b[^>]*>.*?</(?:script|style)>',' ',fragment,flags=re.S|re.I)
+    formulas=[]
+    for value in re.findall(r'\bdata-tex="([^"]*)"',fragment,re.I):
+        value=html.unescape(value)
+        formulas.append(value)
+        formulas.append(math_aliases(value))
+    display=plain(fragment)
+    search=display
+    if formulas:
+        search+=' '+ ' '.join(formulas)
+    return display,re.sub(r'\s+',' ',search).strip(),unique(formulas)
+
+
+def exercise_numbers(text):
+    found=[]
+    for chapter,number in re.findall(r'(?<!\d)([2-8])\s*[-－—]\s*(\d{1,2})(?!\d)',text):
+        found.append(f'{chapter}-{int(number)}')
+    return unique(found)
+
+
+def section_parts(sid,contents,lesson_title,section_title):
+    headings=list(re.finditer(r'<h3\b([^>]*)>(.*?)</h3>',contents,re.S|re.I))
+    ranges=[]
+    if not headings:
+        ranges=[(sid,section_title,contents)]
+    else:
+        ranges.append((sid,section_title,contents[:headings[0].start()]))
+        for i,heading in enumerate(headings):
+            attrs,title=heading.groups()
+            explicit=re.search(r'\bid="([^"]+)"',attrs,re.I)
+            part_id=explicit[1] if explicit else f'{sid}-h{i}'
+            end=headings[i+1].start() if i+1<len(headings) else len(contents)
+            ranges.append((part_id,plain(title),contents[heading.start():end]))
+
+    parts=[]
+    for part_id,part_title,body in ranges:
+        display,search,formulas=block_text(body)
+        if not display and not formulas:
+            continue
+        search=' '.join((lesson_title,section_title,part_title,search))
+        numbers=exercise_numbers(search)
+        kind='exercise' if numbers or re.search(r'习题|例题|随堂|练习|真题|级\s*A\s*卷',display,re.I) else 'lesson'
+        parts.append(dict(
+            partId=part_id,
+            partTitle=part_title,
+            sectionId=sid,
+            sectionTitle=section_title,
+            text=display,
+            search=search,
+            math=formulas,
+            kind=kind,
+            exerciseNumbers=numbers
+        ))
+    return parts
+
+
 lessons=[]
+search_documents=[]
 catalogue={2:['mason'],3:['first-order','second-order','routh','steady','feedforward'],
            4:['locus','parameter','performance']}
 for chapter,number,file in ((ch,i,f) for ch,files in catalogue.items() for i,f in enumerate(files,int(len(files)>1))):
- path=base/(file+'.html')
- if not path.exists():continue
- text=path.read_text('utf-8-sig')
- title=plain(re.search('<h1[^>]*>(.*?)</h1>',text,re.S)[1])
- index=[]
- for section in re.finditer('<section [^>]*id="([^"]+)"[^>]*>(.*?)</section>',text,re.S):
-  sid,contents=section.groups()
-  heading=re.search(r'<h2\b[^>]*>(.*?)</h2>',contents,re.S)
-  if not heading:continue
-  sub=[]
-  for i,m in enumerate(re.finditer(r'<h3\b([^>]*)>(.*?)</h3>',contents,re.S)):
-   explicit=re.search('id="([^"]+)"',m[1])
-   sub.append([explicit[1] if explicit else f'{sid}-h{i}',plain(m[2])])
-  index.append([sid,plain(heading[1]),sub])
- lessons.append(dict(file=file,n=number,ch=chapter,title=title,sections=index))
- print(file,title,len(index),sum(len(s[-1]) for s in index))
-(base/'course-index.js').write_text('window.controlCourse='+json.dumps(lessons,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+    path=base/(file+'.html')
+    if not path.exists():
+        continue
+    text=path.read_text('utf-8-sig')
+    title=plain(re.search('<h1[^>]*>(.*?)</h1>',text,re.S)[1])
+    index=[]
+    document_start=len(search_documents)
+    for section in re.finditer(r'<section\b[^>]*id="([^"]+)"[^>]*>(.*?)</section>',text,re.S):
+        sid,contents=section.groups()
+        heading=re.search(r'<h2\b[^>]*>(.*?)</h2>',contents,re.S)
+        if not heading:
+            continue
+        section_heading=plain(heading[1])
+        sub=[]
+        for i,m in enumerate(re.finditer(r'<h3\b([^>]*)>(.*?)</h3>',contents,re.S)):
+            explicit=re.search(r'\bid="([^"]+)"',m[1])
+            sub.append([explicit[1] if explicit else f'{sid}-h{i}',plain(m[2])])
+        index.append([sid,section_heading,sub])
+        for part in section_parts(sid,contents,title,section_heading):
+            part.update(file=file,n=number,ch=chapter,lessonTitle=title)
+            search_documents.append(part)
+    lessons.append(dict(file=file,n=number,ch=chapter,title=title,sections=index))
+    print(file,title,len(index),sum(len(s[-1]) for s in index),len(search_documents)-document_start,'search parts')
+
+(base/'course-index.js').write_text(
+    'window.controlCourse='+json.dumps(lessons,ensure_ascii=False,separators=(',',':'))+';\n',
+    encoding='utf-8')
+search_index=dict(
+    version=1,
+    generatedAt=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+    lessons=[{key:lesson[key] for key in ('file','n','ch','title')} for lesson in lessons],
+    documents=search_documents
+)
+(base/'search-index.js').write_text(
+    'window.controlSearch='+json.dumps(search_index,ensure_ascii=False,separators=(',',':'))+';\n',
+    encoding='utf-8')
+print('search documents',len(search_documents))
 # The course catalogue shares the cover's list but never mounts the cover artwork.
 header=(base.parent/'header.html').read_text('utf-8').strip()
 lesson_names={c['file'] for c in lessons}
@@ -45,7 +154,13 @@ def render(path,text):
  if 'src="course-index.js"' not in text:
   libs='<link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script>' if 'vendor/katex/katex.min.js' not in text else ''
   libs+='<link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script>'
-  text=text.replace('<script src="reader.js" defer></script>',libs+'<script src="reader.js" defer></script><script src="recall.js" defer></script>')
+  text=text.replace('<script src="reader.js" defer></script>',libs+'<script src="reader.js" defer></script>')
+ if '<script src="study-core.js" defer></script>' not in text:
+  text=text.replace('<script src="reader.js" defer></script>','<script src="study-core.js" defer></script><script src="reader.js" defer></script>',1)
+ if '<script src="search-index.js" defer></script>' not in text:
+  text=text.replace('<script src="study-core.js" defer></script>','<script src="search-index.js" defer></script><script src="study-core.js" defer></script>',1)
+ if '<script src="recall.js" defer></script>' not in text:
+  text=text.replace('</body>','<script src="recall.js" defer></script></body>',1)
  text=text.replace('自控复习站','Control Study').replace('index.html#lessons','courses.html')
  text=re.sub(r'<header class="header">.*?</header>',lambda _: navigation(name),text,count=1,flags=re.S)
  if name!='index':

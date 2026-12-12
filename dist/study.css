@@ -292,3 +292,107 @@ html:has(body.is-lesson){overflow-anchor:none}
 .course-directory .catalog h1{font-size:clamp(2rem,3.2vw,3.5rem);margin:.25em 0;letter-spacing:-.02em}
 .study .header{transition:none}
 @media(max-width:560px){.course-directory .wrap{width:91%}}
+
+/* Full-text search */
+.study-pop:has(#study-results){width:min(780px,96vw)}
+.search-scope{font-size:.9rem;color:var(--muted);margin:0 0 .7rem}
+.search-count{font-size:.86rem;color:var(--muted);margin:.15rem 0 .7rem}
+.search-group{margin:1.05rem 0 1.4rem}
+.search-group h3{display:flex;align-items:center;gap:.55rem;margin:.25rem 0 .35rem;padding:0 0 .5rem;border-bottom:1px solid var(--line)}
+.search-group h3 small{margin-left:auto;font-size:.78rem;font-weight:500;color:var(--muted)}
+.study-pop #study-results .search-hit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.18rem .7rem;padding:.72rem .55rem;border-bottom:1px solid var(--line);border-radius:8px}
+.study-pop #study-results .search-hit:hover{background:#f1f8f7}
+.search-hit-meta{grid-column:1;display:flex;align-items:center;gap:.55rem;min-height:1.25rem;font-size:.76rem;color:var(--muted)}
+.search-hit-meta em{font-style:normal;color:#066d73;background:#e6f4f1;padding:.08rem .42rem;border-radius:20px}
+.search-hit strong{grid-column:1;color:var(--ink);font-size:.98rem;line-height:1.5}
+.search-hit p{grid-column:1;margin:0;color:#45596d;font-size:.86rem;line-height:1.58;white-space:normal}
+.search-hit>svg{grid-column:2;grid-row:1/4;width:16px;color:#6a858f}
+.search-hit mark{background:#fff0b7;color:#2d291d;padding:0 .08em;border-radius:2px}
+.search-empty{padding:1.2rem .9rem;border:1px dashed #bdd0d4;border-radius:10px;background:#f8fbfb}
+.search-empty b{display:block;color:var(--ink);margin-bottom:.35rem}
+.search-empty p{margin:0;color:var(--muted);font-size:.9rem}
+
+/* Versioned backup import */
+.data-version{margin-top:.35rem;font-size:.82rem;color:var(--muted)}
+.import-summary{padding:.85rem 1rem;border:1px solid #c8ddda;border-radius:11px;background:#f2faf8}
+.import-summary>p{margin-bottom:.55rem}
+.import-summary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:0}
+.import-summary dl div{padding:.55rem .65rem;border-radius:8px;background:white}
+.import-summary dt{font-size:.75rem;color:var(--muted)}
+.import-summary dd{margin:.12rem 0 0;font-weight:700;color:#075f67;font-variant-numeric:tabular-nums}
+.import-warning{padding:.75rem .9rem;border-left:3px solid #d19b30;background:#fff9eb;color:#59451e!important}
+.import-actions{display:grid;gap:.5rem}
+.import-actions button{justify-content:flex-start;min-height:44px}
+.import-actions [data-import=overwrite]{color:#8a342b;border-color:#ddb9b2}
+.import-actions [data-import=cancel]{color:var(--muted)}
+
+/* Home learning cockpit */
+.learning-cockpit{padding:clamp(34px,4.5vw,64px) 0 clamp(16px,2vw,28px)}
+.cockpit-head{display:flex;align-items:end;justify-content:space-between;gap:1.5rem;margin-bottom:1rem}
+.cockpit-head .eyebrow{color:var(--blue-deep)}
+.cockpit-head h2{font-size:clamp(1.65rem,2.7vw,2.5rem);margin:.2rem 0 0}
+.cockpit-head>p{max-width:48ch;margin:0;color:var(--muted);font-size:.94rem}
+.cockpit-grid{display:grid;grid-template-columns:minmax(0,1.55fr) repeat(3,minmax(0,1fr));gap:.8rem}
+.cockpit-grid article{position:relative;min-width:0;min-height:184px;padding:1.15rem 1.25rem;display:flex;flex-direction:column;gap:.45rem;border:1px solid #d9e5e7;border-radius:15px;background:#fff;box-shadow:0 5px 22px #1736480a}
+.cockpit-grid article>span{font-size:.78rem;font-weight:650;letter-spacing:.05em;color:#60717f}
+.cockpit-grid article>strong{font-size:1.1rem;line-height:1.45;color:var(--ink)}
+.cockpit-grid article>a,.cockpit-grid article>button{margin-top:auto;align-self:flex-start;min-height:38px;padding:.3rem 0;border:0;background:none;color:#07666e;font:inherit;font-size:.88rem;font-weight:650;text-decoration:none;cursor:pointer}
+.cockpit-grid article>a:hover,.cockpit-grid article>button:hover{color:#004f56;text-decoration:underline}
+.cockpit-current{background:linear-gradient(145deg,#19324a,#1d4850)!important;border-color:#173b45!important;color:#f1f7f7}
+.cockpit-current>span{color:#a9c6cb!important}
+.cockpit-current>strong{color:#fff!important;font-size:1.22rem!important;max-width:33ch}
+.cockpit-meter{display:grid;gap:.38rem;margin:.3rem 0 .4rem;color:#bed2d5;font-size:.8rem}
+.cockpit-meter progress{width:100%;height:7px;border:0;border-radius:20px;overflow:hidden;appearance:none;background:#ffffff20}
+.cockpit-meter progress::-webkit-progress-bar{background:#ffffff20}
+.cockpit-meter progress::-webkit-progress-value{background:#66c9c1}
+.cockpit-meter progress::-moz-progress-bar{background:#66c9c1}
+.cockpit-grid .cockpit-primary{display:inline-flex;align-items:center;gap:.45rem;color:#fff!important;background:#fff!important;color:#19324a!important;padding:.52rem .9rem!important;border-radius:9px!important;text-decoration:none!important}
+.cockpit-grid .cockpit-primary:hover{background:#ffd6a8!important}
+.cockpit-step{border-top:3px solid #4b91b9!important}
+.cockpit-review{border-top:3px solid #d49f47!important}
+.cockpit-exam{border-top:3px solid #5aa48b!important}
+
+/* Exam centre live summary */
+#exam-live{margin-bottom:1.35rem}
+.exam-live-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;padding:1rem 1.15rem;border-radius:13px 13px 0 0;background:#183249;color:#f1f7f7}
+.exam-live-head .eyebrow{color:#8fd1cb}
+.exam-live-head h2{margin:.2rem 0 0;color:white;font-size:1.45rem}
+.exam-live-head h2::before{display:none}
+.exam-live-head p{display:grid;gap:.15rem;margin:0;text-align:right;font-size:.82rem;color:#c5d5dd}
+.exam-live-head p strong{font-size:1rem;color:#fff}
+.exam-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid #d7e3e6;border-top:0;border-radius:0 0 13px 13px;overflow:hidden;background:#fff}
+.exam-live-chapter{display:grid;grid-template-columns:1fr auto;gap:.18rem .6rem;min-width:0;padding:.85rem 1rem;border-right:1px solid #e4ebed;color:var(--ink);text-decoration:none}
+.exam-live-chapter:last-child{border-right:0}
+.exam-live-chapter:hover{background:#f1f8f7}
+.exam-live-chapter>span{font-weight:650;font-size:.9rem}
+.exam-live-chapter>span small{font-size:.76rem;font-weight:500;color:var(--muted)}
+.exam-live-chapter b{font-size:.82rem;font-variant-numeric:tabular-nums;color:#075f67}
+.exam-live-chapter em{font-style:normal;font-size:.76rem;color:#596d79}
+.exam-live-chapter>small{grid-column:1/-1;color:#6b5c39;font-size:.76rem}
+.exam-live-note{margin:.55rem 0 0;color:var(--muted);font-size:.8rem}
+
+@media(max-width:1020px){
+ .cockpit-grid{grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr))}
+ .cockpit-current{grid-row:span 2}
+}
+@media(max-width:740px){
+ .cockpit-head{display:block}
+ .cockpit-head>p{margin-top:.45rem}
+ .cockpit-grid{grid-template-columns:1fr 1fr}
+ .cockpit-current{grid-column:1/-1;grid-row:auto;min-height:165px}
+ .cockpit-grid article{min-height:154px}
+ .exam-live-head{display:block}
+ .exam-live-head p{margin-top:.6rem;text-align:left}
+ .exam-live-grid{grid-template-columns:1fr 1fr}
+ .exam-live-chapter:nth-child(2n){border-right:0}
+ .exam-live-chapter{border-bottom:1px solid #e4ebed}
+}
+@media(max-width:520px){
+ .learning-cockpit{padding-top:28px}
+ .cockpit-grid{grid-template-columns:1fr}
+ .cockpit-current{grid-column:auto}
+ .exam-live-grid{grid-template-columns:1fr}
+ .exam-live-chapter{border-right:0}
+ .import-summary dl{grid-template-columns:1fr}
+ .search-hit p{font-size:.84rem}
+}

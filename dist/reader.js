@@ -4,8 +4,13 @@ const one=(s,root=document)=>root.querySelector(s),all=(s,root=document)=>Array.
 const course=window.controlCourse||[],file=location.pathname.split('/').pop().replace(/\.html$/,'')||'index';
 const lesson=course.find(x=>x.file===file),home=file==='index',bar=one('.header');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-function get(key,d){try{return JSON.parse(localStorage.getItem('control-'+key))??d}catch{return d}}
-function store(key,v){try{localStorage.setItem('control-'+key,JSON.stringify(v));return true}catch{notify('当前浏览器无法保存记录，请检查可用空间。');return false}}
+const core=window.ControlStudy;
+function get(key,d){return core?core.read(key,d):d}
+function store(key,v){
+ const ok=core?core.write(key,v):false;
+ if(!ok)notify('当前浏览器无法保存记录，请检查可用空间。');
+ return ok;
+}
 const icons={
  wave:'M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8',
  book:'M12 6c-3-2-6-2-10-2v15q6-1 10 2 4-3 10-2V4q-6 0-10 2v15',
@@ -45,26 +50,44 @@ const progress=get('done',{}),marks=get('marks',{}),notes=get('notes',{}),date=g
 const itemKey=()=>file+'#'+current.id;
 const landing=()=>{const p=get('position',{});return course.some(c=>c.file===p.file)?p.file+'.html?resume=1#'+encodeURIComponent(p.id||''):'first-order.html'};
 const exercise=(title)=>/习题\s*[23]-\d|^2-16|随堂(?:计算|练习|变式)|[45] 级 A 卷/.test(title);
+function markedText(value,term){
+ const raw=String(value??''),needle=String(term||'').trim();
+ if(!needle)return esc(raw);
+ const variants=[...new Set([needle,needle.replace(/[－—–]/g,'-')])].filter(Boolean).sort((a,b)=>b.length-a.length);
+ const expression=new RegExp('('+variants.map(v=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','giu');
+ return raw.split(expression).map((part,i)=>i%2?('<mark>'+esc(part)+'</mark>'):esc(part)).join('');
+}
 function search(train=false,term=''){
- open(train?'习题训练':'搜索课程内容','<input id="study-query" type="search" placeholder="'+(train?'搜索题号或题型，如 3-5':'搜索讲义、小节、例题和题号')+'" aria-label="搜索内容"><div id="study-results"></div>');
+ open(train?'习题训练':'搜索课程内容','<p class="search-scope">'+(train?'按题号、题型或关键词查讲义中的习题、例题和随堂练习。':'检索讲义正文、公式、习题编号、题目解析和课程标题。')+'</p><input id="study-query" type="search" placeholder="'+(train?'搜索题号或题型，如 3-12、劳斯':'搜索正文、公式或题号，如 劳斯、ω、3-12')+'" aria-label="搜索内容"'+(train?' data-train="true"':'')+'><div id="study-results" aria-live="polite"></div>');
  const input=one('#study-query'),target=one('#study-results');
  function show(){
-  const simplify=s=>s.toLowerCase().replace(/\s|[·、，]/g,'').replace(/－|—/g,'-'),q=simplify(input.value);
-  let html='';
-  for(const c of course){
-   let hits='';
-   for(const [id,text,sub] of c.sections){
-    const found=simplify(text+c.title).includes(q);
-    if(!train&&found)hits+='<a href="'+addr(c.file,id)+'">'+esc(clean(text))+svg('next')+'</a>';
-    for(const [sid,name] of sub){
-     if(train&&!exercise(name))continue;
-     if(!train&&!q)continue;
-     if(found||simplify(name).includes(q))hits+='<a href="'+addr(c.file,sid)+'">'+esc(name)+svg('next')+'</a>';
-    }
-   }
-   if(hits)html+='<h3>'+label(c)+'　'+esc(c.title)+'</h3>'+hits;
+  const q=input.value.trim();
+  if(!q){
+   target.innerHTML='<div class="search-empty"><b>输入关键词开始检索</b><p>可直接输入“劳斯”“ω”“二阶”“3-12”或“稳态误差”。</p></div>';
+   return;
   }
-  target.innerHTML=html||'<p>没有匹配项。试试题号，或到<a href="library.html">资料库</a>翻阅原卷。</p>';
+  const hits=core?core.searchCourse(q,{exerciseOnly:train,limit:train?60:42}):[];
+  if(!hits.length){
+   target.innerHTML='<div class="search-empty"><b>没有找到“'+esc(q)+'”</b><p>试试缩短关键词、改用题号，或到<a href="library.html">资料库</a>翻阅原卷。</p></div>';
+   return;
+  }
+  const groups=new Map();
+  for(const hit of hits){
+   if(!groups.has(hit.file))groups.set(hit.file,[]);
+   groups.get(hit.file).push(hit);
+  }
+  let html='<p class="search-count">找到 '+hits.length+' 处相关内容</p>';
+  for(const [lessonFile,rows] of groups){
+   const c=course.find(item=>item.file===lessonFile);if(!c)continue;
+   html+='<section class="search-group"><h3>'+label(c)+'　'+esc(c.title)+'<small>'+rows.length+' 处</small></h3>';
+   for(const hit of rows){
+    const section=hit.sectionTitle&&hit.sectionTitle!==hit.partTitle?'<span>'+esc(hit.sectionTitle)+'</span>':'';
+    const exerciseNumbers=hit.exerciseNumbers?.slice(0,3).map(n=>'习题 '+n).join(' · ')||'';
+    html+='<a class="search-hit" href="'+addr(hit.file,hit.partId)+'"><span class="search-hit-meta">'+section+(exerciseNumbers?'<em>'+esc(exerciseNumbers)+'</em>':'')+'</span><strong>'+markedText(hit.partTitle||hit.sectionTitle,q)+'</strong><p>'+markedText(hit.excerpt,q)+'</p>'+svg('next')+'</a>';
+   }
+   html+='</section>';
+  }
+  target.innerHTML=html;
  }
  input.value=term;input.oninput=show;show();input.focus();
 }
@@ -84,35 +107,42 @@ function editNote(){
  field.oninput=()=>{if(field.value.trim())notes[key]=field.value;else delete notes[key];if(store('notes',notes))one('.save-tip').textContent='已在本机保存';refresh()};
 }
 function settings(){
+ const meta=get('data-meta',{});
  open('学习记录与设置','<div class="quick-actions">'+btn('notebook','note','收藏与笔记')+'<a href="exam.html">'+svg('list')+'考点与计划</a><a href="library.html">'+svg('folder')+'资料库</a></div><h3>已学小节</h3>'+
  course.map(c=>'<a class="progress-row" href="'+addr(c.file)+'">'+esc(c.title)+'<span>'+c.sections.filter(([id])=>progress[c.file+'#'+id]).length+' / '+c.sections.length+'</span></a>').join('')+
- '<h3>考试时间（北京时间）</h3><input type="datetime-local" id="exam-time" value="'+esc(get('examDate',date))+'"><h3>本机备份</h3><p>导出笔记、收藏、自测、错题和阅读进度。导入会替换备份内的同名记录。课程文件和 PDF 请单独保存。</p><div class="quick-actions"><button id="backup">导出记录</button><button id="recover">导入记录</button></div><input type="file" accept=".json" id="infile" hidden>');
+ '<h3>考试时间（北京时间）</h3><input type="datetime-local" id="exam-time" value="'+esc(get('examDate',date))+'"><h3>本机备份</h3><p>导出笔记、收藏、自测、错题、阅读位置和设置。新备份带格式版本，导入前会先显示新增与冲突数量。课程文件和 PDF 请单独保存。</p><p class="data-version">记录格式 v'+(meta.schemaVersion||core?.SCHEMA_VERSION||1)+' · 原始记录保持兼容</p><div class="quick-actions"><button id="backup">导出记录</button><button id="recover">导入记录</button></div><input type="file" accept=".json,application/json" id="infile" hidden>');
  one('#exam-time').onchange=e=>{if(e.target.value&&store('examDate',e.target.value)){applyDate(e.target.value);notify('考试时间已更新')}};
- const allowed=k=>/^control-(?:done|marks|position|notes|examDate|layout|place-[a-z-]+|recall-v1-[\w-]+)$/.test(k);
  one('#backup').onclick=()=>{
-  const data=Object.fromEntries(Object.keys(localStorage).filter(allowed).map(k=>[k,localStorage.getItem(k)]));
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,data})],{type:'application/json'}));a.download='control-study-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  if(!core){notify('统一学习数据模块未加载，暂时无法导出。');return}
+  try{
+   const payload=core.exportBackup();
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='control-study-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);notify('学习记录已导出');
+  }catch{notify('无法导出学习记录，请检查浏览器存储权限。')}
  };
  one('#recover').onclick=()=>one('#infile').click();
  one('#infile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-   if(f.size>6000000)throw Error();
-   const {version,data}=JSON.parse(await f.text());if(version!==1||!data||Array.isArray(data)||typeof data!=='object')throw Error();
-   for(const [k,v] of Object.entries(data)){
-    if(!allowed(k)||typeof v!=='string')throw Error();
-    const x=JSON.parse(v);
-    if(k.includes('recall-v1-')){if(!Array.isArray(x)||!x.every(y=>y&&typeof y==='object'))throw Error()}
-    else if(k==='control-examDate'){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x))throw Error()}
-    else if(k==='control-layout'){if(!['read','compare','focus'].includes(x))throw Error()}
-    else if(!x||Array.isArray(x)||typeof x!=='object')throw Error();
-   }
-   if(!confirm('导入这份备份并覆盖同名学习记录？'))return;
-   const old=Object.keys(data).map(k=>[k,localStorage.getItem(k)]);
-   try{for(const [k,v] of Object.entries(data))localStorage.setItem(k,v)}
-   catch(err){old.forEach(([k,v])=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v));throw err}
-   location.reload();
-  }catch{notify('无法导入，请检查备份格式和本机空间。')}
+   if(!core)throw Error('core missing');
+   if(f.size>6000000)throw Error('backup too large');
+   const payload=JSON.parse(await f.text());
+   const info=core.inspectBackup(payload);
+   open('导入学习记录','<div class="import-summary"><p><b>'+info.total+'</b> 组记录可导入</p><dl><div><dt>本机尚未存在</dt><dd>'+info.additions+'</dd></div><div><dt>与当前记录冲突</dt><dd>'+info.conflicts+'</dd></div><div><dt>备份格式</dt><dd>v'+info.version+'</dd></div></dl></div><p class="import-warning">“合并”会保留本机冲突设置，并把错题多次练习记录合并去重；“覆盖”会用备份替换同名记录。两种操作都不会改动 PDF 原件或课程文件。</p><div class="import-actions"><button type="button" data-import="merge">合并导入（保留本机冲突项）</button><button type="button" data-import="overwrite">覆盖同名记录</button><button type="button" data-import="cancel">取消</button></div>');
+   all('[data-import]',modal).forEach(button=>button.onclick=()=>{
+    const mode=button.dataset.import;
+    if(mode==='cancel'){modal.close();return}
+    try{
+     const result=core.applyBackup(payload,mode);
+     notify('已导入 '+result.written+' 组学习记录，正在刷新');
+     setTimeout(()=>location.reload(),260);
+    }catch(error){
+     notify(error?.name==='QuotaExceededError'?'本机空间不足，导入未生效。':'导入失败，原记录已保留。');
+    }
+   });
+  }catch(error){
+   if(error?.message==='core missing')notify('统一学习数据模块未加载，暂时无法导入。');
+   else notify('无法导入，请检查备份格式和本机空间。');
+  }
  };
 }
 function applyDate(d){
@@ -120,7 +150,38 @@ function applyDate(d){
  const time=one('.pitch time');if(time){time.dateTime=d+':00+08:00';time.textContent=Number(m[2])+' 月 '+Number(m[3])+' 日　'+m[4]}
  if(file==='exam')one('.page-intro .meta').textContent=m[1]+'.'+m[2]+'.'+m[3]+'　'+m[4]+' · 全大题';
 }
+function updateCockpit(){
+ const cockpit=one('.learning-cockpit');if(!cockpit||!core)return;
+ const data=core.learningSummary(course),current=data.current;
+ const set=(name,value)=>{const el=one('[data-cockpit="'+name+'"]',cockpit);if(el)el.textContent=value};
+ set('current',current?'第 '+current.lesson.ch+' 章'+(current.lesson.n?' · 第 '+current.lesson.n+' 讲':'')+' · '+current.title:'尚未保存阅读位置');
+ set('progress',data.completed+' / '+data.total+' 节 · '+data.percent+'%');
+ set('next',data.nextLabel);
+ set('review',data.recalls.pending?data.recalls.pending+' 题待复习'+(data.recalls.high?' · '+data.recalls.high+' 题高优先':''):'暂无待复习题');
+ set('exam',data.exam.label);
+ const resume=one('[data-cockpit="continue"]',cockpit);if(resume){resume.href=data.continueHref;const label=one('span',resume);if(label)label.textContent=current?'继续阅读':'开始学习'}
+ const next=one('[data-cockpit="next-link"]',cockpit);if(next)next.href=data.nextHref;
+ const meter=one('progress',cockpit);if(meter){meter.max=100;meter.value=data.percent}
+ cockpit.dataset.ready='true';
+}
+function updateExamCenter(){
+ const host=one('#exam-live');if(!host||!core)return;
+ const data=core.learningSummary(course),done=get('done',{});
+ const rows=data.chapters.map(chapter=>{
+  const lessons=course.filter(lesson=>lesson.ch===chapter.chapter);
+  const nextItem=lessons.flatMap(lesson=>lesson.sections.map(([id,title])=>({lesson,id,title}))).find(item=>!done[item.lesson.file+'#'+item.id])||
+   lessons[0]?.sections[0]&&{lesson:lessons[0],id:lessons[0].sections[0][0],title:lessons[0].sections[0][1]};
+  const status=chapter.completed===chapter.total?'已学完':chapter.completed?'进行中':'未开始';
+  return '<a class="exam-live-chapter" href="'+(nextItem?addr(nextItem.lesson.file,nextItem.id):'courses.html')+'"><span>第 '+chapter.chapter+' 章 <small>'+esc(short[chapter.chapter-1]||'')+'</small></span><b>'+chapter.completed+' / '+chapter.total+' 节</b><em>'+status+'</em><small>'+(chapter.recallPending?chapter.recallPending+' 题待复习':'暂无待复习')+'</small></a>';
+ }).join('');
+ host.innerHTML='<div class="exam-live-head"><div><span class="eyebrow">LIVE STUDY STATUS</span><h2>你的复习状态</h2></div><p><strong>'+esc(data.exam.label)+'</strong><span>已学 '+data.completed+' / '+data.total+' 节 · '+data.percent+'%</span></p></div><div class="exam-live-grid">'+(rows||'<p>课程目录尚未加载。</p>')+'</div><p class="exam-live-note">这里只汇总已建立讲义的小节与本机错题记录，不把尚未编写的章节记为“未完成”。</p>';
+ host.dataset.ready='true';
+}
 applyDate(date);
+updateCockpit();
+updateExamCenter();
+addEventListener('control-study-change',()=>{updateCockpit();updateExamCenter()});
+addEventListener('storage',()=>{updateCockpit();updateExamCenter()});
 if(home){
  all('.btn,.scene-base button').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%')}));
 }
@@ -140,7 +201,7 @@ if(one('.entries')){
   }
   if(home)one('.resume').href=landing();
  }
- updateHome();addEventListener('pageshow',updateHome);addEventListener('storage',updateHome);
+  updateHome();addEventListener('pageshow',updateHome);addEventListener('storage',updateHome);addEventListener('control-study-change',updateHome);
 }
 function drawer(){
  const rows=short.map((name,j)=>{

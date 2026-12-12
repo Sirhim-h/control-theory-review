@@ -138,6 +138,21 @@
 #recall-book .rc-book-item .rc-row { justify-content: flex-start; }
 #recall-book .rc-book-item button { flex: none; }
 #recall-book summary { color: var(--rc-accent); }
+#recall-book .rc-question-meta {
+  font-size: 11px;
+  color: var(--rc-muted);
+  padding: .28rem .5rem;
+  border-radius: 6px;
+  background: #f3f7f9;
+}
+#recall-book .rc-answer {
+  margin: 4px 0 10px;
+  border: 1px solid var(--rc-line);
+  border-radius: 8px;
+  background: #fbfcfc;
+}
+#recall-book .rc-answer summary { padding: 2px 9px; }
+#recall-book .rc-answer p { padding: 5px 10px 9px; margin: 0; }
 @media(max-width: 800px) {
   #recall .rc-card { max-height: 76svh; }
   :is(#recall,#recall-book) :is(button,select) { min-height: 42px; }

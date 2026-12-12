@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#19120c">
 <!--legacy-catalog--><script>if(location.hash==='#lessons')location.replace('courses.html')</script><!--/legacy-catalog--><title>自动控制原理 · Control Study</title><meta name="description" content="自动控制原理复习讲义、课后题分步解析、控制系统实验与课程资料。">
 <link rel="icon" href="media/icon.svg"><link rel="preload" as="image" href="media/servo.png"><link rel="stylesheet" href="site.css">
-<script src="vendor/gsap.min.js" defer></script><script src="entrance.js" defer></script><link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script></head>
+<script src="vendor/gsap.min.js" defer></script><script src="entrance.js" defer></script><link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="search-index.js" defer></script><script src="study-core.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script></head>
 <body class="home"><a class="skip-link" href="courses.html">跳到讲义</a>
 <header class="header"><div class="top-row">
 <div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
@@ -25,6 +25,32 @@
 <div class="links"><a class="btn resume" href="first-order.html">开始复习</a><a class="btn" href="courses.html">全部讲义</a></div>
 </div>
 <div class="wrap scene-base"><a href="second-order.html#lab">伺服定位　/　二阶响应实验</a><button type="button" id="motion" hidden>重播动画</button></div>
+</section>
+<section class="wrap learning-cockpit" aria-labelledby="cockpit-title">
+<div class="cockpit-head"><div><div class="eyebrow">LEARNING COCKPIT</div><h2 id="cockpit-title">从当前进度继续</h2></div><p>阅读位置、已学小节、待复习题和考试时间都取自本机真实记录。</p></div>
+<div class="cockpit-grid">
+<article class="cockpit-current">
+<span>上次读到</span>
+<strong data-cockpit="current">加载本机阅读位置…</strong>
+<div class="cockpit-meter"><span data-cockpit="progress">正在汇总学习进度…</span><progress max="100" value="0" aria-label="课程学习进度"></progress></div>
+<a class="cockpit-primary" data-cockpit="continue" href="first-order.html"><span>开始学习</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></a>
+</article>
+<article class="cockpit-step">
+<span>接下来</span>
+<strong data-cockpit="next">载入下一小节…</strong>
+<a data-cockpit="next-link" href="first-order.html">打开下一节 <span aria-hidden="true">↗</span></a>
+</article>
+<article class="cockpit-review">
+<span>复习队列</span>
+<strong data-cockpit="review">正在读取错题记录…</strong>
+<button type="button" data-ui="wrong">打开错题本 <span aria-hidden="true">↗</span></button>
+</article>
+<article class="cockpit-exam">
+<span>考试节点</span>
+<strong data-cockpit="exam">正在计算倒计时…</strong>
+<a href="exam.html">查看考点与计划 <span aria-hidden="true">↗</span></a>
+</article>
+</div>
 </section>
 <section id="lessons" class="wrap catalog">
 <div class="catalog-meta"><div class="eyebrow">COURSE INDEX</div><span class="catalog-stats"></span></div>

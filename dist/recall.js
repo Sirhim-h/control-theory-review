@@ -19,7 +19,18 @@
       const [prompt, first, second, ...steps] = expanded.trim().split('\n').map(s => s.trim());
       return { prompt, hints: [first, second], steps };
     });
-    questions.push({ lesson, id: lesson + '-' + id, topic, variants });
+    const catalog = typeof window !== 'undefined' ? window.controlCourse?.find(item => item.file === lesson) : null;
+    questions.push({
+      lesson,
+      id: lesson + '-' + id,
+      chapter: catalog?.ch || null,
+      knowledgePoint: topic,
+      topic,
+      source: '讲义自编',
+      difficulty: '未标注',
+      answer: variants.map(variant => variant.steps.at(-1) || ''),
+      variants
+    });
   }
 
   add('mason', 'negative', '负反馈的符号', String.raw`
@@ -212,11 +223,14 @@
   const records = new Map();
   let volatile = false;
   const storageKey = q => 'control-recall-v1-' + q.id;
+  const core = window.ControlStudy;
   function read(q) {
     if (volatile) return records.get(q.id) || [];
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey(q)) || '[]');
-      if (Array.isArray(saved)) return saved.filter(a => a && [0, 1].includes(a.v) && ['solo', 'help', 'wrong'].includes(a.result));
+      const saved = core
+        ? core.read('recall-v1-' + q.id, [])
+        : JSON.parse(localStorage.getItem(storageKey(q)) || '[]');
+      if (Array.isArray(saved)) return saved.filter(a => a && [0, 1].includes(a.v) && ['solo', 'help', 'wrong', 'review'].includes(a.result));
     } catch {
       volatile = true;
     }
@@ -226,12 +240,17 @@
     const history = read(q);
     history.push(entry);
     records.set(q.id, history);
-    try { localStorage.setItem(storageKey(q), JSON.stringify(history)); }
-    catch { volatile = true; }
+    const ok = core ? core.write('recall-v1-' + q.id, history) : (() => {
+      try { localStorage.setItem(storageKey(q), JSON.stringify(history)); return true; }
+      catch { return false; }
+    })();
+    if (!ok) volatile = true;
   }
   const last = q => read(q).at(-1);
-  const pending = q => !!last(q) && last(q).result !== 'solo';
+  const state = q => core?.reviewState(read(q)) || {pending:!!last(q) && last(q).result !== 'solo', score:0, label:'', priority:'new'};
+  const pending = q => state(q).pending;
   const labels = {solo: '独立答对', help: '提示后答对', wrong: '需再练习', review: '已回顾原题'};
+  const lessonLabel = q => (q.chapter ? '第 ' + q.chapter + ' 章 · ' : '') + (lessons[q.lesson] || q.lesson);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[c]);
@@ -317,6 +336,7 @@
           act => {
             if (act === 'quit') return quit();
             if (repeat && act === 'right') {
+              save(q, {v, result:'review', reason:'', hints, repeat:true, at:Date.now()});
               results.push({q, result:'review'});
               index++;
               return show();
@@ -351,24 +371,30 @@
     const content = dialog.querySelector('#recall-book-content');
 
     function book() {
-      const missed = questions.filter(q => read(q).some(a => a.result !== 'solo'));
-      const due = missed.filter(pending);
+      const missed = questions.filter(q => read(q).some(a => ['help', 'wrong'].includes(a.result)));
+      const due = missed.filter(pending).sort((a, b) => state(b).score - state(a).score);
       const recovered = missed.filter(q => !pending(q));
       function item(q) {
         const history = read(q);
-        const note = history.filter(a => a.reason).at(-1);
+        const currentState = state(q);
+        const note = currentState.lastMissed;
         const current = history.at(-1);
-        return '<div class="rc-book-item"><p class="rc-muted">' + lessons[q.lesson] + '　·　' +
-          labels[current.result] + '</p><b>' + q.topic + '</b>' +
+        const missedVariant = lastMissed(q)?.v ?? 0;
+        return '<div class="rc-book-item"><p class="rc-muted">' + lessonLabel(q) + '　·　' +
+          labels[current.result] + '　·　' + currentState.label + '</p><b>' + q.topic + '</b>' +
+          '<p class="rc-question-meta">' + q.source + '　·　难度 ' + q.difficulty + '　·　ID ' + q.id +
+          '　·　练习 ' + currentState.attempts + ' 次 / 答错 ' + currentState.wrong + ' 次</p>' +
           '<p>' + rich(q.variants[lastMissed(q).v].prompt) + '</p>' +
-          (note ? '<p class="rc-tip">上次卡点　' + esc(note.reason) + '</p>' : '') +
+          (note ? '<p class="rc-tip">上次错误原因　' + esc(note.reason) + '</p>' : '') +
+          '<details class="rc-answer"><summary>标准答案</summary><p>' + rich(q.answer[missedVariant]) + '</p></details>' +
           row(button('same-' + q.id,'回顾原题'),button('new-' + q.id,'换题重练',true)) + '</div>';
       }
-      draw(content, heading(due.length ? '待复习 · ' + due.length + ' 题' : '暂无待复习的题') +
-        (due.length ? row(button('all','依次练习变式',true)) + due.map(item).join('') :
+      const high = due.filter(q => state(q).priority === 'high').length;
+      draw(content, heading(due.length ? '待复习 · ' + due.length + ' 题' + (high ? ' · 高优先 ' + high : '') : '暂无待复习的题') +
+        (due.length ? row(button('all','按优先级依次练习',true)) + due.map(item).join('') :
           '<p>在随堂检查中将题目标为需再练习，或使用提示后答对，就会记在这里。</p>') +
-        (recovered.length ? '<details><summary>变式已独立答对 · ' + recovered.length + ' 题</summary>' + recovered.map(item).join('') + '</details>' : '') +
-        '<p class="rc-muted">讲义自编题。自评与错因保存在本机当前浏览器。</p>',
+        (recovered.length ? '<details><summary>已降低复习优先级 · ' + recovered.length + ' 题</summary>' + recovered.map(item).join('') + '</details>' : '') +
+        '<p class="rc-muted">复习优先级按最近练习透明计算：答错提高，提示后答对小幅提高，独立答对降低。多次练习结果、上次错误原因和标准答案均保存在本机。</p>',
         act => {
           if (act === 'all') return practice(content,due,book);
           const q = missed.find(item => act.endsWith('-' + item.id));
@@ -394,7 +420,8 @@
     function scope(focus = true) {
       const topics = own.map(q => {
         const entry = last(q);
-        const status = entry ? labels[entry.result] : '';
+        const review = state(q);
+        const status = entry ? labels[entry.result] + (review.pending ? ' · ' + review.label : '') : '';
         return '<label class="rc-topic"><input type="checkbox" value="' + q.id + '" ' +
           (selected.has(q.id) ? 'checked' : '') + '><span>' + q.topic + '</span>' +
           (status ? '<small>' + status + '</small>' : '') + '</label>';
@@ -402,7 +429,7 @@
       draw(host, heading('选择已学范围') + '<p class="rc-muted">只勾选已学的内容。每次一题，做完再对照解析自评。</p>' +
         topics + '<div class="rc-start">' + button('start','已学，开始自测',true) + '</div>' +
         '<p class="rc-muted">本讲自编练习 · 记录仅保存在本机</p>', () => {
-          const queue = own.filter(q => selected.has(q.id)).sort((a,b) => Number(pending(b))-Number(pending(a)));
+          const queue = own.filter(q => selected.has(q.id)).sort((a,b) => state(b).score-state(a).score);
           if (queue.length) practice(host,queue,scope);
         },focus);
       const start = host.querySelector('[data-act="start"]');

@@ -5,11 +5,13 @@
  const extras={locus:'4-1 4-2 4-3 4-4 180度 根轨迹增益 实轴段',parameter:'4-5 4-6 4-7 4-8 4-9 0度 正反馈 负反馈',performance:'4-10 4-11 4-12 4-13 4-14 4-15 4-16 4-17 阻尼比 临界稳定 临界阻尼',mason:'信号流程图 传递函数', 'first-order':'一阶系统 斜坡 加速度 3-1 3-2',steady:'3-20 3-21 静态误差 系统型别 动态误差 终值定理 加速度',feedforward:'3-22 3-23 给定补偿 扰动补偿 前馈 积分 复合控制', 'second-order':'3-5 3-6 速度反馈 阻尼比 超调量 PD',routh:'routh 劳斯表'};
  let group='all';
  function show(){
-   const term=query.value.toLowerCase().replace(/\s/g,'');
+   const term=query.value.trim();
+   const fullTextFiles=new Set(window.ControlStudy?.searchCourse(term,{limit:80}).map(hit=>hit.file)||[]);
    for(const row of rows){
      const k=row.dataset.topic;
      const topics=window.controlCourse?.find(c=>c.file===k)?.sections.flat(3).join('')||'';
-     row.hidden=(group!=='all'&&!groups[group].split(' ').includes(k))||!(row.textContent+topics+(extras[k]||'')).toLowerCase().replace(/\s/g,'').includes(term)
+     const fallback=(row.textContent+topics+(extras[k]||'')).toLowerCase().replace(/\s/g,'').includes(term.toLowerCase().replace(/\s/g,''));
+     row.hidden=(group!=='all'&&!groups[group].split(' ').includes(k))||(term&&!fullTextFiles.has(k)&&!fallback)
    }
    $('#empty').hidden=rows.some(el=>!el.hidden);
  }
