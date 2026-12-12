@@ -34,7 +34,7 @@
 笔记每一行的左图画复平面，横轴是实部，纵轴是虚部，叉号代表分母的根，也叫闭环极点。右图横轴换成时间，纵轴是单位阶跃响应 $h(t)$，即从零状态突然把指令设为 1 时的输出。本讲用 $c(t)$ 代表输出，在单位阶跃下 $c(t)=h(t)$。
 把分母记作 $D(s)$。令它为零并配方，根的性质完全由根号中的正负决定。
 =\begin{aligned}D(s)&=s^2+2\zeta\omega_ns+\omega_n^2,\\ (s+\zeta\omega_n)^2&=(\zeta^2-1)\omega_n^2,\\ s_{1,2}&=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}.\end{aligned}
-为什么横坐标能看出是否衰减？一个简单极点 $p$ 对应自然响应中的 $e^{pt}$。如果 $p=-a+jb$，其中 $j^2=-1$，则 $e^{pt}=e^{-at}(\cos bt+j\sin bt)$。共轭的两项相加，留下实数的正弦和余弦。横坐标决定外面的指数，纵坐标决定里面的快慢。
+为什么横坐标能看出是否衰减？一个简单极点 $p$ 对应自然响应中的 $e^{pt}$。为了给实部和虚部明确命名，记 $p=-\alpha+j\omega$，其中 $\alpha>0$ 是衰减系数、$\omega>0$ 是振荡角频率，$j^2=-1$。于是 $e^{pt}=e^{-\alpha t}(\cos\omega t+j\sin\omega t)$。共轭的两项相加，留下实数的正弦和余弦。横坐标决定外面的指数，纵坐标决定里面的快慢。
 |阻尼情况|极点在哪里|典型无零点系统的单位阶跃
 |$\zeta=0$，无阻尼|虚轴上 $\pm j\omega_n$|等幅振荡，不收敛
 |$0<\zeta<1$，欠阻尼|左半平面的一对共轭复根|冲过目标，振幅逐渐减小
@@ -43,9 +43,23 @@
 |$\zeta<0$，负阻尼|右半平面的根|不稳定。$-1<\zeta<0$ 时振荡发散，$\zeta\le-1$ 时沿实指数发散
 ##读极点三角形，分清两种角频率
 %beta 手写笔记第 21 页 · 从负实轴量取夹角 β
-欠阻尼时取上半平面的极点，把它向实轴作垂线。图上横边长度 $a=\zeta\omega_n$ 为正数，极点的实部是 $-a$。竖边 $b=\omega_d=\omega_n\sqrt{1-\zeta^2}$ 叫<b>阻尼振荡角频率</b>。斜边是原点到极点的距离。由勾股定理和余弦定义
-=\begin{aligned} a^2+b^2&=\zeta^2\omega_n^2+(1-\zeta^2)\omega_n^2=\omega_n^2,\\ \omega_n&=\sqrt{a^2+b^2},\\ \cos\beta&=\frac a{\omega_n}=\zeta,\qquad \sin\beta=\frac b{\omega_n}.\end{aligned}
-注意 $\beta$ 从<b>负实轴</b>量起。算时间时角度用弧度。笔记中极点的实部有时写作 $\sigma$，它带负号，而超调量 $\sigma\%$ 是另一个量。
+<b>所谓极点三角形，指复平面上的三个点围成的直角三角形。</b>取原点 $O$，取上半平面的欠阻尼极点 $P$，再从 $P$ 向实轴作垂线，垂足记为 $A$。$O,A,P$ 三点连起来就是极点三角形。它把极点的横坐标、纵坐标和原点到极点的距离放在同一个直角三角形里。
+
+先给三条边和两个坐标起有含义的名字。欠阻尼闭环极点是
+=s_{1,2}=-\alpha\pm j\omega_d.
+其中正数
+=\alpha=\zeta\omega_n,\qquad \omega_d=\omega_n\sqrt{1-\zeta^2}.
+$\alpha$ 叫<b>衰减系数</b>，等于极点实部的绝对值。$\omega_d$ 叫<b>阻尼振荡角频率</b>。用这两个量表示极点，就不必再借助没有说明含义的简写。
+@diagram second-order-pole-triangle.svg|欠阻尼极点三角形。水平边是 $\alpha$，竖直边是 $\omega_d$，斜边是 $\omega_n$，角 $\beta$ 从负实轴量起。
+三角形三条直角边与斜边满足
+=\begin{aligned} OA&=\alpha=\zeta\omega_n,\\ AP&=\omega_d=\omega_n\sqrt{1-\zeta^2},\\ OP&=\omega_n.\end{aligned}
+再由勾股定理和三角函数的定义得到
+=\begin{aligned} \alpha^2+\omega_d^2&=\zeta^2\omega_n^2+(1-\zeta^2)\omega_n^2=\omega_n^2,\\ \omega_n&=\sqrt{\alpha^2+\omega_d^2},\\ \tan\beta&=\frac{\omega_d}{\alpha},\qquad \cos\beta=\frac{\alpha}{\omega_n}=\zeta,\qquad \sin\beta=\frac{\omega_d}{\omega_n}.\end{aligned}
+|三角形的边|符号与长度|它主要控制什么
+|水平直角边 $OA$|$\alpha=\zeta\omega_n$|指数项 $e^{-\alpha t}$ 的衰减速度。$\alpha$ 越大，极点越靠左，振荡消失得越快。
+|竖直直角边 $AP$|$\omega_d=\omega_n\sqrt{1-\zeta^2}$|正余弦项的振荡速度。振荡周期是 $T_d=2\pi/\omega_d$，$\omega_d$ 越大，振荡越快。
+|斜边 $OP$|$\omega_n=\sqrt{\alpha^2+\omega_d^2}$|系统自身的自然角频率。沿同一条从原点出发的射线移动时，$\omega_d/\alpha$ 不变，因此 $\beta$ 和阻尼比 $\zeta$ 也不变。
+注意 $\beta$ 从<b>负实轴</b>量起。算时间时角度用弧度。若 $\alpha$ 增大而 $\omega_d$ 不变，极点向左移动，衰减变快但振荡周期不变。若 $\omega_d$ 增大而 $\alpha$ 不变，极点向上移动，衰减速度不变但振荡变快。笔记中极点的实部有时写作 $\sigma=-\alpha$，它带负号，而超调量 $\sigma\%$ 是另一个量。
 ##课件例题　不许超调，k 该怎么选
 %slide35 第 3 章课件第 35 页 · 单位反馈系统的无超调条件
 <b>已知</b>　$G(s)=k/[s(s+2)]$，要求阶跃输出能稳定跟到目标、途中不超过它。图中无附加零点，先写闭环，检查能否用阻尼分类。
@@ -56,21 +70,21 @@
 %step 手写笔记第 21 页下半页 · 先凑出常数项，再配方
 %slide23 第 3 章课件第 23 页 · 余弦与正弦怎样合成一个正弦
 ##欠阻尼时，最后的 1 和振荡项从哪里来
-笔记第一行乘的 $1/s$ 来自单位阶跃输入。课件蓝框左边是变换域里的 $C(s)$，下面是反变换得到的 $c(t)$。为了看清每一步，继续记 $a=\zeta\omega_n$、$b=\omega_d$。本段先取 $0<\zeta<1$，所以 $b>0$。
-<b>第一步，把稳态和暂态分开。</b>先写 $D(s)=s^2+2as+\omega_n^2$。分子恰好等于 $D(s)-s(s+2a)$，这是能拆出 $1/s$ 的原因。
-=\begin{aligned}C(s)&=\Phi(s)R(s)=\frac{\omega_n^2}{sD(s)}\\&=\frac{D(s)-s(s+2a)}{sD(s)}\\&=\frac1s-\frac{s+2a}{D(s)}.\end{aligned}
-<b>第二步，凑成变换表的分子。</b>分母加减 $a^2$ 得 $D(s)=(s+a)^2+b^2$，分子拆成 $(s+a)+a$。第二个分式再乘除 $b$。
-=\begin{aligned}C(s)=\frac1s&-\frac{s+a}{(s+a)^2+b^2}\\ &-\frac ab\frac b{(s+a)^2+b^2}.\end{aligned}
-由 $\mathcal L\{\cos bt\}=s/(s^2+b^2)$、$\mathcal L\{\sin bt\}=b/(s^2+b^2)$ 和移位性质，将 $s$ 换成 $s+a$ 等于给原函数乘 $e^{-at}$。于是
-=c(t)=1-e^{-at}\left(\cos bt+\frac ab\sin bt\right).
-<b>第三步，读课件中间的角度代换。</b>括号里提取 $\omega_n/b$，余下的两个系数正是极点三角形的正弦和余弦。
-=\begin{aligned} \cos bt+\frac ab\sin bt&=\frac{\omega_n}{b}\left(\sin\beta\cos bt+\cos\beta\sin bt\right)\\&=\frac{\sin(bt+\beta)}{\sqrt{1-\zeta^2}},\\ c(t)&=1-\frac{e^{-at}}{\sqrt{1-\zeta^2}}\sin(bt+\beta).\end{aligned}
-<b>验算。</b>代 $t=0$，正弦正好抵去分母，输出为 0。让 $t$ 变大，指数趋零，输出趋近 1。单位负反馈下 $e(t)=1-c(t)$ 就是刚才被减掉的那一项。若 $\zeta=0$，则 $a=0$，直接得 $c(t)=1-\cos\omega_n t$，始终在 0 与 2 之间摆动，不能说它有稳态值 1。
+笔记第一行乘的 $1/s$ 来自单位阶跃输入。课件蓝框左边是变换域里的 $C(s)$，下面是反变换得到的 $c(t)$。为了看清每一步，沿用上一节定义的两个量，衰减系数 $\alpha=\zeta\omega_n$、阻尼振荡角频率 $\omega_d=\omega_n\sqrt{1-\zeta^2}$。本段先取 $0<\zeta<1$，所以 $\omega_d>0$。
+<b>第一步，把稳态和暂态分开。</b>先写 $D(s)=s^2+2\alpha s+\omega_n^2$。分子恰好等于 $D(s)-s(s+2\alpha)$，这是能拆出 $1/s$ 的原因。
+=\begin{aligned}C(s)&=\Phi(s)R(s)=\frac{\omega_n^2}{sD(s)}\\&=\frac{D(s)-s(s+2\alpha)}{sD(s)}\\&=\frac1s-\frac{s+2\alpha}{D(s)}.\end{aligned}
+<b>第二步，凑成变换表的分子。</b>分母加减 $\alpha^2$ 得 $D(s)=(s+\alpha)^2+\omega_d^2$，分子拆成 $(s+\alpha)+\alpha$。第二个分式再乘除 $\omega_d$。
+=\begin{aligned}C(s)=\frac1s&-\frac{s+\alpha}{(s+\alpha)^2+\omega_d^2}\\ &-\frac{\alpha}{\omega_d}\frac{\omega_d}{(s+\alpha)^2+\omega_d^2}.\end{aligned}
+由 $\mathcal L\{\cos(\omega_d t)\}=s/(s^2+\omega_d^2)$、$\mathcal L\{\sin(\omega_d t)\}=\omega_d/(s^2+\omega_d^2)$ 和移位性质，将 $s$ 换成 $s+\alpha$ 等于给原函数乘 $e^{-\alpha t}$。于是
+=c(t)=1-e^{-\alpha t}\left(\cos(\omega_d t)+\frac{\alpha}{\omega_d}\sin(\omega_d t)\right).
+<b>第三步，读课件中间的角度代换。</b>括号里提取 $\omega_n/\omega_d$，余下的两个系数正是极点三角形的正弦和余弦。
+=\begin{aligned} \cos(\omega_d t)+\frac{\alpha}{\omega_d}\sin(\omega_d t)&=\frac{\omega_n}{\omega_d}\left(\sin\beta\cos(\omega_d t)+\cos\beta\sin(\omega_d t)\right)\\&=\frac{\sin(\omega_d t+\beta)}{\sqrt{1-\zeta^2}},\\ c(t)&=1-\frac{e^{-\alpha t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t+\beta).\end{aligned}
+<b>验算。</b>代 $t=0$，正弦正好抵去分母，输出为 0。让 $t$ 变大，指数趋零，输出趋近 1。单位负反馈下 $e(t)=1-c(t)$ 就是刚才被减掉的那一项。若 $\zeta=0$，则 $\alpha=0$，直接得 $c(t)=1-\cos\omega_n t$，始终在 0 与 2 之间摆动，不能说它有稳态值 1。
 ##没有振荡，怎样求曲线
 %t1 手写笔记第 19 页下部 · 两个实极点对应两个时间常数
 %slide33 第 3 章课件第 33 页 · 同一自然频率下的阶跃曲线
 课件横坐标标的是 $\omega_n t$，同一条曲线的横坐标除以 $\omega_n$ 才是秒。蓝色临界曲线和绿色过阻尼曲线都从零斜率起步。把它们与上一讲有初始斜率的一阶曲线对照，更容易认出二阶系统。
-<b>临界阻尼。</b>此时 $b=0$，不能再除以 $b$。直接用重根分解。
+<b>临界阻尼。</b>此时 $\omega_d=0$，不能再除以 $\omega_d$。直接用重根分解。
 =\begin{aligned}C(s)&=\frac{\omega_n^2}{s(s+\omega_n)^2}\\&=\frac1s-\frac{s+2\omega_n}{(s+\omega_n)^2}\\&=\frac1s-\frac1{s+\omega_n}-\frac{\omega_n}{(s+\omega_n)^2},\\ c(t)&=1-(1+\omega_n t)e^{-\omega_n t}.\end{aligned}
 求导得到 $c'(t)=\omega_n^2te^{-\omega_nt}\ge0$。取 5% 误差带，令 $x=\omega_nt$，解 $(1+x)e^{-x}=0.05$ 得 $x\approx4.744$，所以笔记中写作 $t_s\approx4.75/\omega_n$。它没有有限的首峰。
 <b>过阻尼。</b>两根记成 $-1/T_1$、$-1/T_2$，其中 $T_1>T_2>0$。从根式取倒数可得 $T_{1,2}=1/[\omega_n(\zeta\mp\sqrt{\zeta^2-1})]$。两个一阶环节串联，代入阶跃后拆分式。

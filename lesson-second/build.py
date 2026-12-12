@@ -87,6 +87,16 @@ for path in sorted(root.glob('[0-9]*.txt')):
             article.append(formula(line[1:],'div'))
         elif line.startswith('!'):
             article.append('<p class="note">'+inline(line[1:])+'</p>')
+        elif line.startswith('@diagram '):
+            filename, caption = line[len('@diagram '):].split('|', 1)
+            path = f'media/{filename.strip()}'
+            assert (dist / path).is_file(), path
+            article.append(
+                f'<figure class="lesson-diagram"><a href="{path}">'
+                f'<img loading="lazy" src="{path}" alt="{escape(caption.strip())}" '
+                f'width="820" height="390"></a>'
+                f'<figcaption>{inline(caption.strip())}</figcaption></figure>'
+            )
         elif line.startswith('%'):
             article.append(illustration(line[1:]))
         elif line.startswith('|'):

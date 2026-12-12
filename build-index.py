@@ -1,7 +1,6 @@
 """Regenerate the course catalogue, full-text index and common assets after editing lessons."""
 from pathlib import Path
-from datetime import datetime, timezone
-import json, re, html
+import hashlib, json, re, html
 
 base=Path(__file__).resolve().parent/'dist'
 
@@ -124,12 +123,13 @@ for chapter,number,file in ((ch,i,f) for ch,files in catalogue.items() for i,f i
 (base/'course-index.js').write_text(
     'window.controlCourse='+json.dumps(lessons,ensure_ascii=False,separators=(',',':'))+';\n',
     encoding='utf-8')
-search_index=dict(
+payload=dict(
     version=1,
-    generatedAt=datetime.now(timezone.utc).isoformat(timespec='seconds'),
     lessons=[{key:lesson[key] for key in ('file','n','ch','title')} for lesson in lessons],
     documents=search_documents
 )
+payload_bytes=json.dumps(payload,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+search_index=dict(contentHash=hashlib.sha256(payload_bytes).hexdigest()[:16],**payload)
 (base/'search-index.js').write_text(
     'window.controlSearch='+json.dumps(search_index,ensure_ascii=False,separators=(',',':'))+';\n',
     encoding='utf-8')

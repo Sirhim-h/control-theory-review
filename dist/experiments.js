@@ -191,13 +191,20 @@
   readings([['响应类型',stateName],['稳态终值',undamped?'不存在':'1',undamped],['超调量',undamped?'无定义':fmt(overshoot)+'%'],['首次峰值时刻',isFinite(tp)?fmt(tp,3)+' s':'无峰值'],['振荡角频率',z<1?rad(w*Math.sqrt(1-z*z)):'无振荡'],['上升时间（首次到达）',isFinite(rise)?fmt(rise)+' s':undamped?'无终值':'无有限值'],['调节时间 ±'+(100*band)+'%',isFinite(settling)?fmt(settling)+' s':'不收敛'],['闭环极点 / s⁻¹',roots]],
    undamped?'没有耗散，响应一直在 0 和 2 之间振荡。它会经过给定值许多次，却没有稳态终值。':z<1?'浅色区域表示给定值的 ±'+(band*100)+'%。在阻尼比不变时提高自然角频率，峰值会提前，超调量保持不变。'+(tp>8?'当前首次峰值超出图示 8 秒。':''):z===1?'临界阻尼的两个极点重合。此时输出单调升高，刚好进入无超调的范围。':'两个极点都是负实数。保持自然角频率不变并继续增大阻尼比，靠近原点的极点衰减更慢，最后一段会拖长。');
  }
- // The real root of x^3 - x = K on [1,∞) determines the other two roots.
+  // Solve x^3 - x + K = 0 after shifting s = x - 2.
+  // The trigonometric branch covers three real roots before the breakaway,
+  // and the hyperbolic branch covers one real plus one conjugate pair after it.
  function poles(k){
-  const t=k/split;
-  const x=k===split?2/Math.sqrt(3):2/Math.sqrt(3)*(t<=1?Math.cos(Math.acos(t)/3):Math.cosh(Math.acosh(t)/3));
-  const disc=k===split?0:4-3*x*x;
-  const a=Math.sqrt(Math.max(0,disc))/2,b=Math.sqrt(Math.max(0,-disc))/2;
-  return [[-2-x,0],[-2+x/2+a,b],[-2+x/2-a,-b]];
+   k=Math.max(0,k);
+   const scaled=3*Math.sqrt(3)*k/2;
+   if(k<=split){
+    const theta=Math.acos(Math.max(-1,Math.min(1,-scaled)))/3;
+    return [0,1,2].map(i=>[2/Math.sqrt(3)*Math.cos(theta-2*pi*i/3)-2,0])
+      .sort((a,b)=>a[0]-b[0]);
+   }
+   const real=-2/Math.sqrt(3)*Math.cosh(Math.acosh(scaled)/3);
+   const pair=-real/2-2,imag=Math.sqrt(Math.max(0,3*real*real-4))/2;
+   return [[real-2,0],[pair,imag],[pair,-imag]];
  }
  const tracks=sample(0,1,1200,v=>poles(360*v**3));
  const splitIndex=tracks.findIndex(roots=>roots[1][1]>0);

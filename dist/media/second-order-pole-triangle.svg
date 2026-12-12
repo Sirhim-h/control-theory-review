@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" role="img" aria-labelledby="title desc">
+  <title id="title">欠阻尼二阶系统的极点三角形</title>
+  <desc id="desc">负实轴上的水平边为 alpha，竖边为阻尼振荡角频率 omega d，原点到极点的斜边为自然角频率 omega n。</desc>
+  <defs>
+    <marker id="axis-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#5f7183"/>
+    </marker>
+    <style>
+      .axis{stroke:#5f7183;stroke-width:1.6;fill:none}
+      .grid{stroke:#d9e4e7;stroke-width:1;stroke-dasharray:5 6}
+      .triangle{fill:#dff3f0;stroke:#178b8e;stroke-width:2.5;stroke-linejoin:round}
+      .pole{stroke:#d14f46;stroke-width:5;stroke-linecap:round}
+      .label{font-family:"Segoe UI","Microsoft YaHei",sans-serif;fill:#173249}
+      .math{font-family:"Cambria Math","Times New Roman",serif;fill:#0c6d72;font-weight:700}
+      .small{font-size:15px}
+      .math-label{font-size:21px}
+      .note{font-family:"Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;fill:#526779}
+    </style>
+  </defs>
+
+  <rect width="820" height="390" rx="10" fill="#f7fbfa"/>
+  <path class="axis" d="M72 300H750" marker-end="url(#axis-arrow)"/>
+  <path class="axis" d="M440 344V48" marker-end="url(#axis-arrow)"/>
+  <text class="label small" x="735" y="326">实轴 Re</text>
+  <text class="label small" x="454" y="60">虚轴 Im</text>
+
+  <path class="grid" d="M310 300V120H440"/>
+  <path class="triangle" d="M440 300L310 300L310 120Z"/>
+  <path d="M440 300L310 120" stroke="#247f82" stroke-width="2.5"/>
+
+  <circle cx="440" cy="300" r="4" fill="#173249"/>
+  <circle cx="310" cy="300" r="3.5" fill="#247f82"/>
+  <path class="pole" d="M300 110L320 130M320 110L300 130"/>
+
+  <path d="M405 300A38 38 0 0 0 416.7 269.6" fill="none" stroke="#c27b25" stroke-width="2.2"/>
+  <text class="math math-label" x="380" y="277">β</text>
+
+  <text class="label small" x="426" y="323">O</text>
+  <text class="label small" x="296" y="327">A</text>
+  <text class="label math math-label" x="240" y="105">P = −α + jω<tspan baseline-shift="sub" font-size="14">d</tspan></text>
+  <text class="math math-label" x="350" y="293">α</text>
+  <text class="math math-label" x="322" y="215">ω<tspan baseline-shift="sub" font-size="14">d</tspan></text>
+  <text class="math math-label" x="347" y="181">ω<tspan baseline-shift="sub" font-size="14">n</tspan></text>
+
+  <line x1="486" y1="255" x2="536" y2="255" stroke="#178b8e" stroke-width="3"/>
+  <text class="math math-label" x="552" y="262">α = ζω<tspan baseline-shift="sub" font-size="14">n</tspan></text>
+  <text class="note" x="552" y="284">水平边，控制衰减快慢</text>
+
+  <line x1="486" y1="310" x2="536" y2="310" stroke="#178b8e" stroke-width="3"/>
+  <text class="math math-label" x="552" y="317">ω<tspan baseline-shift="sub" font-size="14">d</tspan> = ω<tspan baseline-shift="sub" font-size="14">n</tspan>√(1−ζ²)</text>
+  <text class="note" x="552" y="339">竖直边，控制振荡快慢</text>
+
+  <line x1="658" y1="255" x2="708" y2="255" stroke="#247f82" stroke-width="3"/>
+  <text class="math math-label" x="724" y="262">ω<tspan baseline-shift="sub" font-size="14">n</tspan></text>
+  <text class="note" x="640" y="224">斜边，同时受阻尼比与振荡频率影响</text>
+
+  <text class="note" x="72" y="373">三边满足 ωₙ² = α² + ω_d²</text>
+</svg>

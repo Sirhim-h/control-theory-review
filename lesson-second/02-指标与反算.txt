@@ -6,49 +6,49 @@
 <b>延迟时间</b> $t_d$ 是第一次到达稳态值一半的时刻。<b>上升时间</b> $t_r$ 在本课件的欠阻尼题中从起点量到第一次达到稳态值。<b>峰值时间</b> $t_p$ 量到第一个最高点。<b>调节时间</b> $t_s$ 从起点量到最后一次进入误差带且此后一直留在带内。
 笔记把曲线夹在上下两条虚线之间。虚线表示振动可能达到的外边界，叫<b>包络线</b>。课件的灰带宽度固定，包络线随时间收紧。它们的交点可以估算调节时间。
 ##为什么上升时间和峰值时间差一个角
-先取单位稳态值、无零点、零初态且 $0<\zeta<1$。沿用 $a=\zeta\omega_n$、$b=\omega_d$。到达稳态值要 $c(t_r)=1$，所以被减掉的那一项必须为 0。指数始终为正，只需考虑正弦。
-=\begin{aligned}\sin(bt_r+\beta)&=0,\\bt_r+\beta&=\pi\quad(0<\beta<\pi/2),\\t_r&=\frac{\pi-\beta}b.\end{aligned}
-找最高点就要看斜率。把上节式子写成 $c(t)=1-e^{-at}q(t)$，其中 $q(t)=\cos bt+(a/b)\sin bt$。对乘积逐项求导。
-=\begin{aligned}q'(t)&=-b\sin bt+a\cos bt,\\c'(t)&=e^{-at}[a q(t)-q'(t)]\\&=e^{-at}\left(\frac{a^2}b+b\right)\sin bt\\&=\frac{\omega_n^2}{b}e^{-at}\sin bt.\end{aligned}
-导数为零时 $bt=0,\pi,2\pi,\ldots$。零时刻是起点。$bt$ 经过 $\pi$ 时正弦由正转负，曲线由升转降，所以第一个峰在 $t_p=\pi/b$。由此 $t_p-t_r=\beta/b$。
+先取单位稳态值、无零点、零初态且 $0<\zeta<1$。沿用极点三角形的记号，衰减系数 $\alpha=\zeta\omega_n$，阻尼振荡角频率 $\omega_d=\omega_n\sqrt{1-\zeta^2}$。到达稳态值要 $c(t_r)=1$，所以被减掉的那一项必须为 0。指数始终为正，只需考虑正弦。
+=\begin{aligned}\sin(\omega_d t_r+\beta)&=0,\\\omega_d t_r+\beta&=\pi\quad(0<\beta<\pi/2),\\t_r&=\frac{\pi-\beta}{\omega_d}.\end{aligned}
+找最高点就要看斜率。把上节式子写成 $c(t)=1-e^{-\alpha t}q(t)$，其中 $q(t)=\cos(\omega_d t)+(\alpha/\omega_d)\sin(\omega_d t)$。对乘积逐项求导。
+=\begin{aligned}q'(t)&=-\omega_d\sin(\omega_d t)+\alpha\cos(\omega_d t),\\c'(t)&=e^{-\alpha t}[\alpha q(t)-q'(t)]\\&=e^{-\alpha t}\left(\frac{\alpha^2}{\omega_d}+\omega_d\right)\sin(\omega_d t)\\&=\frac{\omega_n^2}{\omega_d}e^{-\alpha t}\sin(\omega_d t).\end{aligned}
+导数为零时 $\omega_d t=0,\pi,2\pi,\ldots$。零时刻是起点。$\omega_d t$ 经过 $\pi$ 时正弦由正转负，曲线由升转降，所以第一个峰在 $t_p=\pi/\omega_d$。由此 $t_p-t_r=\beta/\omega_d$。
 ##为什么超调只看阻尼比
 超调要看“多走了多少”占“最终走了多少”的比例。在零起点、正终值下，超调比例 $M_p=[c(t_p)-c(\infty)]/c(\infty)$，写成百分数就是 $\sigma\%=M_p\times100\%$。
-在首峰处，$\cos(bt_p)=-1$、$\sin(bt_p)=0$，代回响应式。
-=\begin{aligned}c(t_p)&=1-e^{-at_p}(-1+0)=1+e^{-at_p},\\M_p&=e^{-at_p}=e^{-\pi a/b}\\&=\exp\!\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right).\end{aligned}
-$a$ 和 $b$ 都带 $\omega_n$，相除时约掉了。若整个曲线乘正数，例如稳态值变成 10，峰值也乘 10，比例仍相同。只有标准无零点系统才能直接用这一结论。
+在首峰处，$\cos(\omega_dt_p)=-1$、$\sin(\omega_dt_p)=0$，代回响应式。
+=\begin{aligned}c(t_p)&=1-e^{-\alpha t_p}(-1+0)=1+e^{-\alpha t_p},\\M_p&=e^{-\alpha t_p}=e^{-\pi\alpha/\omega_d}\\&=\exp\!\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right).\end{aligned}
+衰减系数 $\alpha$ 与阻尼振荡角频率 $\omega_d$ 都按 $\omega_n$ 成比例变化，相除时 $\omega_n$ 约掉了。若整个曲线乘正数，例如稳态值变成 10，峰值也乘 10，比例仍相同。只有标准无零点系统才能直接用这一结论。
 ##调节时间为什么有 3、3.5、4 三个数
 %slide38 第 3 章课件第 38 页 · 误差带、振荡周期和振荡次数
-允许相对偏差记作 $\Delta$。单位稳态值下要 $|1-c(t)|\le\Delta$。由 $|\sin(bt+\beta)|\le1$，即使把振荡项按最大可能值计算，也有
-=\begin{aligned}|1-c(t)|&\le\frac{e^{-at}}{\sqrt{1-\zeta^2}},\\e^{-at_{\rm env}}&=\Delta\sqrt{1-\zeta^2},\\t_{\rm env}&=\frac{-\ln(\Delta\sqrt{1-\zeta^2})}{a}.\end{aligned}
-这里 $\ln$ 是自然对数。$t_{\rm env}$ 是包络保证进带的时间，实际曲线可以更早停稳。课件简算忽略根号修正，取 $-\ln0.05=2.996\approx3$、$-\ln0.02=3.912\approx4$。手写笔记在常用阻尼范围按较保守的 5% 包络估算，取 $3.5/a$。
+允许相对偏差记作 $\Delta$。单位稳态值下要 $|1-c(t)|\le\Delta$。由 $|\sin(\omega_d t+\beta)|\le1$，即使把振荡项按最大可能值计算，也有
+=\begin{aligned}|1-c(t)|&\le\frac{e^{-\alpha t}}{\sqrt{1-\zeta^2}},\\e^{-\alpha t_{\rm env}}&=\Delta\sqrt{1-\zeta^2},\\t_{\rm env}&=\frac{-\ln(\Delta\sqrt{1-\zeta^2})}{\alpha}.\end{aligned}
+这里 $\ln$ 是自然对数。$t_{\rm env}$ 是包络保证进带的时间，实际曲线可以更早停稳。课件简算忽略根号修正，取 $-\ln0.05=2.996\approx3$、$-\ln0.02=3.912\approx4$。手写笔记在常用阻尼范围按较保守的 5% 包络估算，取 $3.5/\alpha$。
 |题目给的条件|卷面写法
-|2% 带，按课件近似|$t_s\approx4/a$
-|5% 带，按课件近似|$t_s\approx3/a$
-|5% 带，按笔记常用估算|$t_s\approx3.5/a$，笔记标注约 $0.2<\zeta<0.8$
+|2% 带，按课件近似|$t_s\approx4/\alpha$
+|5% 带，按课件近似|$t_s\approx3/\alpha$
+|5% 带，按笔记常用估算|$t_s\approx3.5/\alpha$，笔记标注约 $0.2<\zeta<0.8$
 |题目问实际调节时间|求响应与两条边界的最后交点，再验证以后不出带
-课件最后两行的 $T_d$ 是一个完整振荡的周期，注意大写 $T$。正弦相位走过 $2\pi$，故 $T_d=2\pi/b=2t_p$。振荡次数 $N\approx t_s/T_d$。例如 2% 时 $N\approx(4/a)/(2\pi/b)=2b/(\pi a)$，5% 时按课件为 $1.5b/(\pi a)$，这是折算的周期数。
+课件最后两行的 $T_d$ 是一个完整振荡的周期，注意大写 $T$。正弦相位走过 $2\pi$，故 $T_d=2\pi/\omega_d=2t_p$。振荡次数 $N\approx t_s/T_d$。例如 2% 时 $N\approx(4/\alpha)/(2\pi/\omega_d)=2\omega_d/(\pi\alpha)$，5% 时按课件为 $1.5\omega_d/(\pi\alpha)$，这是折算的周期数。
 ##gain-metrics|接着算笔记第 23 页的增益题
 <a href="#model">回看原图与前两步</a>。已知 $K=10$ 时 $\omega_n=10\,\mathrm{rad/s}$，$\zeta=0.5$。现在求单位阶跃动态指标。分子为常数且欠阻尼，可以用上面刚推的公式。
-=\begin{aligned}a&=0.5\times10=5\ \mathrm{s^{-1}},\\b&=\sqrt{10^2-5^2}=5\sqrt3\ \mathrm{rad/s},\\\beta&=\arccos(0.5)=\pi/3,\\t_r&=\frac{\pi-\pi/3}{5\sqrt3}\approx0.242\ \mathrm{s},\\t_p&=\frac{\pi}{5\sqrt3}\approx0.363\ \mathrm{s},\\\sigma\%&=e^{-\pi/\sqrt3}\times100\%\approx16.30\%,\\t_s&\approx\frac{3.5}{5}=0.70\ \mathrm{s}\quad(5\%,\ \text{笔记}).\end{aligned}
+=\begin{aligned}\alpha&=0.5\times10=5\ \mathrm{s^{-1}},\\\omega_d&=\sqrt{10^2-5^2}=5\sqrt3\ \mathrm{rad/s},\\\beta&=\arccos(0.5)=\pi/3,\\t_r&=\frac{\pi-\pi/3}{5\sqrt3}\approx0.242\ \mathrm{s},\\t_p&=\frac{\pi}{5\sqrt3}\approx0.363\ \mathrm{s},\\\sigma\%&=e^{-5\pi/(5\sqrt3)}\times100\%=e^{-\pi/\sqrt3}\times100\%\approx16.30\%,\\t_s&\approx\frac{3.5}{5}=0.70\ \mathrm{s}\quad(5\%,\ \text{笔记}).\end{aligned}
 于是目标为 100 mm 时第一次最高约 116.3 mm，首峰比第一次经过目标晚约 0.121 s。若按课件的 5% 简式则是 $3/5=0.60\,\mathrm{s}$，请在结果旁写清采用哪一种。
 !小结　先找终值再量超出部分。题目写“20%”时，代入对数的数是 0.20。求时间要辨认 $t_p$ 和 $t_s$，前者由振荡快慢决定，后者的常用估算主要看衰减快慢。
 #lab 极点与阶跃实验|移动极点，观察曲线怎样变化
 %move 手写笔记第 24 页 · 向左移动、向上移动与沿射线移动
 %slide33 第 3 章课件第 33 页 · 先找出阻尼比增大后峰值较低的曲线
-看笔记左下角的两组箭头。横向向左代表 $a$ 变大，竖直向上代表 $b$ 变大。沿着同一条从原点发出的射线移动，横竖边按比例一起变，$\beta$ 和 $\zeta$ 不变。用实验把这个几何关系和阶跃曲线对照。
+看笔记左下角的两组箭头。横向向左代表衰减系数 $\alpha$ 变大，竖直向上代表阻尼振荡角频率 $\omega_d$ 变大。沿着同一条从原点发出的射线移动，横竖边按比例一起变，$\beta$ 和 $\zeta$ 不变。用实验把这个几何关系和阶跃曲线对照。
 @lab
 <a href="lab/second-order.html">单独打开实验</a>
 ##随堂计算　核对实验初值的读数
 <b>已知与所求</b>　把实验设为 $\omega_n=5$、$\zeta=0.60$，对应 $\Phi(s)=25/(s^2+6s+25)$。先在纸上算一遍四个指标和单位阶跃稳态误差，再和图上比较。
-<b>第一步。</b>由 $\omega_n^2=25$ 得 $\omega_n=5\,\mathrm{rad/s}$。由 $2\zeta\omega_n=6$ 得 $\zeta=6/(2\times5)=0.60$。因此 $a=3\,\mathrm{s^{-1}}$，$b=\sqrt{25-9}=4\,\mathrm{rad/s}$，两极点为 $-3\pm j4$，$\beta=\arccos(0.6)=0.9273\,\mathrm{rad}$。
+<b>第一步。</b>由 $\omega_n^2=25$ 得 $\omega_n=5\,\mathrm{rad/s}$。由 $2\zeta\omega_n=6$ 得 $\zeta=6/(2\times5)=0.60$。因此衰减系数 $\alpha=3\,\mathrm{s^{-1}}$，阻尼振荡角频率 $\omega_d=\sqrt{25-9}=4\,\mathrm{rad/s}$，两极点为 $-3\pm j4$，$\beta=\arccos(0.6)=0.9273\,\mathrm{rad}$。
 <b>第二步。</b>用标准欠阻尼公式，2% 带按课件简算。
 =\begin{aligned} t_r&=\frac{\pi-0.9273}{4}\approx0.554\,\mathrm{s},\\t_p&=\frac\pi4\approx0.785\,\mathrm{s},\\\sigma\%&=e^{-3\pi/4}\times100\%\approx9.48\%,\\t_s&\approx\frac43\approx1.33\,\mathrm{s}.\end{aligned}
 <b>第三步。</b>两极点都在左半平面，单位阶跃终值 $c(\infty)=\lim_{s\to0}s\Phi(s)/s=25/25=1$，故 $e_{\rm ss}=1-1=0$。图中首峰约 1.095。实验中调节时间按曲线实际最后进带读数，与 $4/3$ 可以不同。
-<b>再动两次滑块。</b>固定 $\omega_n=5$，将 $\zeta$ 从 0.60 改为 0.80，$a$ 从 3 变为 4，$b$ 从 4 变为 3。超调降到 $e^{-4\pi/3}\times100\%\approx1.52\%$，首峰却推迟到 $\pi/3\approx1.05\,\mathrm{s}$。再恢复 $\zeta=0.60$，把 $\omega_n$ 从 5 改为 8，时间都乘 $5/8$，超调不变。
+<b>再动两次滑块。</b>固定 $\omega_n=5$，将 $\zeta$ 从 0.60 改为 0.80，$\alpha$ 从 3 变为 4，$\omega_d$ 从 4 变为 3。超调降到 $e^{-4\pi/3}\times100\%\approx1.52\%$，首峰却推迟到 $\pi/3\approx1.05\,\mathrm{s}$。再恢复 $\zeta=0.60$，把 $\omega_n$ 从 5 改为 8，时间都乘 $5/8$，超调不变。
 ##笔记例题　把超调要求画到复平面上
 %sector 手写笔记第 25 页上题 · 用角度和半径圈出允许极点区域
 <b>已知与所求</b>　$5\%\le\sigma\%\le16.3\%$，$2<\omega_n\le5$，求满足条件的极点区域。先将超调约束换成角度，再用自然频率画圆弧。
-由 $M_p=e^{-\pi a/b}$ 可知 $-\ln M_p=\pi a/b$，又 $b/a=\tan\beta$，故 $\beta=\arctan[\pi/(-\ln M_p)]$。代入 0.05 和 0.163 得 $46.36^\circ\le\beta\le60.00^\circ$，阻尼比约 $0.5000\le\zeta\le0.6901$。
+由 $M_p=e^{-\pi\alpha/\omega_d}$ 可知 $-\ln M_p=\pi\alpha/\omega_d$，又 $\omega_d/\alpha=\tan\beta$，故 $\beta=\arctan[\pi/(-\ln M_p)]$。代入 0.05 和 0.163 得 $46.36^\circ\le\beta\le60.00^\circ$，阻尼比约 $0.5000\le\zeta\le0.6901$。
 以原点为圆心，画半径 2 的虚线圆和半径 5 的实线圆。在负实轴上、下各量出这两条角度边界，取环形区域内两块互为镜像的扇形。笔记将 5% 粗配成 $45^\circ$，该角精算是 $e^{-\pi}\approx4.32\%$，精确画界时应按对数反算。
 !小结　同一射线超调相同，同一水平线峰值时间相同，同一竖线按课件简式估出的调节时间相同。后两条以欠阻尼共轭极点的上半平面点来比较。
 #exam-example 指标反算与两年旧卷|拿到曲线和指标，怎样反求参数
@@ -56,22 +56,22 @@ $a$ 和 $b$ 都带 $\omega_n$，相除时约掉了。若整个曲线乘正数，
 %slide39 第 3 章课件第 39 页 · 例 3-1，给超调量与峰值时间求反馈参数
 ##两个回路的增益放在哪里
 笔记图里 $K_1$ 在比较点左边。沿反馈箭头走一圈不会经过它，所以它只放大指令。课件图的 $K$ 在闭环里面，反馈又带 $1+\tau s$，所以它会参与决定分母。<b>先认清位置，再决定哪些参数应该出现在特征方程里。</b>
-<b>第一种入口，给首峰时间。</b>由 $t_p=\pi/b$ 和 $M_p=e^{-at_p}$ 得 $b=\pi/t_p$，$\ln M_p=-at_p$，即 $a=-\ln M_p/t_p$。有了这两条直角边就能求 $\omega_n$ 和 $\zeta$。
-<b>第二种入口，给调节时间。</b>2% 带按课件用 $a\approx4/t_s$，再从超调求 $\zeta$。记 $L=-\ln M_p>0$，两边平方并移项。
-=\begin{aligned}L&=\frac{\pi\zeta}{\sqrt{1-\zeta^2}},\\ L^2(1-\zeta^2)&=\pi^2\zeta^2,\\L^2&=(\pi^2+L^2)\zeta^2,\\\zeta&=\frac L{\sqrt{\pi^2+L^2}},\qquad \omega_n=\frac a\zeta.\end{aligned}
+<b>第一种入口，给首峰时间。</b>由 $t_p=\pi/\omega_d$ 和 $M_p=e^{-\alpha t_p}$ 得 $\omega_d=\pi/t_p$，$\ln M_p=-\alpha t_p$，即 $\alpha=-\ln M_p/t_p$。有了极点三角形的两条直角边就能求 $\omega_n$ 和 $\zeta$。
+<b>第二种入口，给调节时间。</b>2% 带按课件用 $\alpha\approx4/t_s$，再从超调求 $\zeta$。记 $L=-\ln M_p>0$，两边平方并移项。
+=\begin{aligned}L&=\frac{\pi\zeta}{\sqrt{1-\zeta^2}},\\ L^2(1-\zeta^2)&=\pi^2\zeta^2,\\L^2&=(\pi^2+L^2)\zeta^2,\\\zeta&=\frac L{\sqrt{\pi^2+L^2}},\qquad \omega_n=\frac \alpha\zeta.\end{aligned}
 ##笔记原题　为什么终值能直接确定 K₁
-<b>已知与所求</b>　按上面的笔记图，由单位阶跃响应反求 $K_1,K_2,a$。为免和图中的系数 $a$ 混淆，本题把极点的衰减率暂写作 $\alpha$。
-<b>第一步，写出闭环。</b>比较点输入是 $K_1R-C$，所以 $s(s+a)C=K_2(K_1R-C)$。把右侧的 $-K_2C$ 移过来，有
-=\begin{aligned}\Phi(s)&=\frac{K_1K_2}{s^2+as+K_2},\\ c(\infty)&=\Phi(0)=K_1=2.\end{aligned}
+<b>已知与所求</b>　按上面的笔记图，由单位阶跃响应反求 $K_1,K_2,a_{\rm obj}$。这里 $a_{\rm obj}$ 是原图中被控对象自身的一次项参数，与极点三角形的衰减系数 $\alpha$ 分开命名。
+<b>第一步，写出闭环。</b>比较点输入是 $K_1R-C$，所以 $s(s+a_{\rm obj})C=K_2(K_1R-C)$。把右侧的 $-K_2C$ 移过来，有
+=\begin{aligned}\Phi(s)&=\frac{K_1K_2}{s^2+a_{\rm obj}s+K_2},\\ c(\infty)&=\Phi(0)=K_1=2.\end{aligned}
 <b>第二步，按真实终值归一化。</b>从图读得 $t_p=0.75\,\mathrm{s}$，$M_p=(2.18-2)/2=0.09$。
-=\begin{aligned}\alpha&=-\frac{\ln0.09}{0.75}=3.2106\ \mathrm{s^{-1}},\\ b&=\frac{\pi}{0.75}=4.1888\ \mathrm{rad/s},\\ K_2&=\alpha^2+b^2\approx27.854,\qquad a=2\alpha\approx6.421.\end{aligned}
+=\begin{aligned}\alpha&=-\frac{\ln0.09}{0.75}=3.2106\ \mathrm{s^{-1}},\\ \omega_d&=\frac{\pi}{0.75}=4.1888\ \mathrm{rad/s},\\ K_2&=\alpha^2+\omega_d^2\approx27.854,\qquad a_{\rm obj}=2\alpha\approx6.421.\end{aligned}
 由 $\omega_n=\sqrt{K_2}=5.278\,\mathrm{rad/s}$、$\zeta=\alpha/\omega_n\approx0.608$，可验算为欠阻尼。若误把超出的 0.18 直接当超调比例，后面的参数都会错。
 ##课件例 3-1　同样给首峰时间，反馈里多了微分
 <b>读题。</b>原图给 $M_p=0.20$、$t_p=1\,\mathrm{s}$。求 $K,\tau$ 及 $t_s,t_d,t_r,N$。设前向块 $P=K/[s(s+1)]$，反馈块 $H=1+\tau s$。代入非单位负反馈公式 $\Phi=P/(1+PH)$。
-=\begin{aligned}\Phi(s)&=\frac K{s(s+1)+K(1+\tau s)}\\&=\frac K{s^2+(1+K\tau)s+K},\\a&=-\frac{\ln0.20}1=1.6094\ \mathrm{s^{-1}},\quad b=\pi\ \mathrm{rad/s},\\ K&=a^2+b^2\approx12.460,\\ 1+K\tau&=2a\Rightarrow\tau=\frac{2a-1}K\approx0.1781\,\mathrm{s}.\end{aligned}
-接着求 $\omega_n=\sqrt{12.460}\approx3.530\,\mathrm{rad/s}$、$\zeta=a/\omega_n\approx0.456$。$t_r=(\pi-\arccos0.456)/\pi\approx0.651\,\mathrm{s}$，$T_d=2\pi/\pi=2\,\mathrm{s}$。误差带未指定，按课件分列。
+=\begin{aligned}\Phi(s)&=\frac K{s(s+1)+K(1+\tau s)}\\&=\frac K{s^2+(1+K\tau)s+K},\\\alpha&=-\frac{\ln0.20}1=1.6094\ \mathrm{s^{-1}},\quad \omega_d=\pi\ \mathrm{rad/s},\\ K&=\alpha^2+\omega_d^2\approx12.460,\\ 1+K\tau&=2\alpha\Rightarrow\tau=\frac{2\alpha-1}K\approx0.1781\,\mathrm{s}.\end{aligned}
+接着求 $\omega_n=\sqrt{12.460}\approx3.530\,\mathrm{rad/s}$、$\zeta=\alpha/\omega_n\approx0.456$。$t_r=(\pi-\arccos0.456)/\pi\approx0.651\,\mathrm{s}$，$T_d=2\pi/\pi=2\,\mathrm{s}$。误差带未指定，按课件分列。
 =\begin{aligned}2\%:\quad t_s&\approx4/1.6094=2.485\,\mathrm{s},\quad N\approx2.485/2=1.243,\\5\%:\quad t_s&\approx3/1.6094=1.864\,\mathrm{s},\quad N\approx1.864/2=0.932.\end{aligned}
-$t_d$ 用第一次到达一半求。把已算的 $a,b$ 代入 $c(t)=1-e^{-at}[\cos bt+(a/b)\sin bt]$，得到 $c(0.35)\approx0.4817$、$c(0.36)\approx0.5018$。在两者之间逐次折半得 $t_d\approx0.359\,\mathrm{s}$。顺序 $t_d<t_r<t_p$ 合理。
+$t_d$ 用第一次到达一半求。把已算的 $\alpha,\omega_d$ 代入 $c(t)=1-e^{-\alpha t}[\cos(\omega_d t)+(\alpha/\omega_d)\sin(\omega_d t)]$，得到 $c(0.35)\approx0.4817$、$c(0.36)\approx0.5018$。在两者之间逐次折半得 $t_d\approx0.359\,\mathrm{s}$。顺序 $t_d<t_r<t_p$ 合理。
 ##04 级 A 卷第三题　16 分的随动系统
 %second-order-exam 04 级 A 卷第 3 页 · 先按 2% 带设计，再求斜坡误差
 <b>已知与所求</b>　超调 20%，调节时间为 1 s，误差带 2%。求 $K_1,K_2$，并求 $r(t)=t$ 时的稳态误差。注意这次的 1 s 是调节时间！而且 $K_1$ 在外环内、测速内环外。
@@ -91,7 +91,7 @@ $t_d$ 用第一次到达一半求。把已算的 $a,b$ 代入 $c(t)=1-e^{-at}[\c
 ##05 级 A 卷第三题第 1 问　看清最后一行的输入
 %exam2005a 05 级 A 卷第 3 页 · 图给单位阶跃响应，题干要求 r(t) 为单位阶跃时的稳态误差
 <b>读图与识别。</b>已知终值 1、首峰 1.3、峰值时间 0.1 s，求单位负反馈的开环传递函数和稳态误差。按本题所采用的标准无零点二阶模型，先反求闭环分母，再还原开环。如果允许未知附加零点，仅凭这三个读数一般不能唯一确定模型。
-=\begin{aligned}M_p&=\frac{1.3-1}{1}=0.30,\qquad L=-\ln0.30=1.20397,\\\zeta&=\frac L{\sqrt{\pi^2+L^2}}\approx0.35786,\\b&=\frac\pi{0.1}=31.4159\,\mathrm{rad/s},\\\omega_n&=\frac b{\sqrt{1-\zeta^2}}\approx33.644\,\mathrm{rad/s}.\end{aligned}
+=\begin{aligned}M_p&=\frac{1.3-1}{1}=0.30,\qquad L=-\ln0.30=1.20397,\\\zeta&=\frac L{\sqrt{\pi^2+L^2}}\approx0.35786,\\\omega_d&=\frac\pi{0.1}=31.4159\,\mathrm{rad/s},\\\omega_n&=\frac{\omega_d}{\sqrt{1-\zeta^2}}\approx33.644\,\mathrm{rad/s}.\end{aligned}
 于是 $\omega_n^2\approx1131.92$，$2\zeta\omega_n\approx24.08$。取终值为 1，分子等于分母常数项。由 $\Phi(1+G)=G$，移项得到 $G(1-\Phi)=\Phi$。
 =\begin{aligned}D(s)&=s^2+24.08s+1131.92,\\ G(s)&\approx\frac{1131.92/D(s)}{1-1131.92/D(s)}\\ &=\frac{1131.92}{s(s+24.08)}.\end{aligned}
 对题面 $r(t)=1(t)$，$R(s)=1/s$。闭环稳定，$e_{\rm ss}=\lim_{s\to0}1/[1+G(s)]=0$。也可以直接从图读 $1-1=0$。
