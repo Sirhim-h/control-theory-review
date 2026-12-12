@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="站内查阅课堂课件、笔记、板书、习题与真题。"><title>资料库 · Control Study</title><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="pdf-tools.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script type="module" src="library.js"></script><link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<body class="study">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="top-row">
+<div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
+
+<a class="cover-link" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg>返回封面</a></div>
+<nav aria-label="学习导航">
+<a href="courses.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v15q6-1 10 2 4-3 10-2V4q-6 0-10 2v15"/></svg>课程学习</a>
+<a href="experiments.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>交互实验</a>
+<button type="button" data-ui="train" aria-label="习题训练" title="习题训练"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M2 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/></svg><span>习题训练</span></button>
+<button type="button" data-ui="wrong" aria-label="错题本" title="错题本"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.4L22 9.5l-5 5 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5-5 6.9-1.1z"/></svg><span>错题本</span></button>
+<a href="library.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></svg>资料库</a>
+</nav><div class="top-actions"><button type="button" data-ui="search" aria-label="搜索课程内容" title="搜索课程内容"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><span>搜索课程内容</span></button><button type="button" data-ui="settings" aria-label="学习记录与设置" title="学习记录与设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 18h9m4 0h3M4 12h10m4 0h2M8 4v4m9 8v4M14 10v4"/></svg></button></div></div></header>
+<main id="main" class="pdf-library">
+  <div class="wrap library-top">
+    <div><h1>资料库</h1><p>整页导出，或框选一道题。PNG 文件名会保留资料名和页码。</p></div>
+    <div class="import-box">
+      <button class="btn" type="button" id="choose-local">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM9 14h6m-3-3v6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        导入本地 PDF
+      </button>
+      <input id="select-pdfs" type="file" accept=".pdf,application/pdf" hidden multiple>
+      <small>只保存在当前浏览器，也可拖入文件</small>
+    </div>
+    <p id="import-status" role="status" hidden></p>
+  </div>
+  <div class="wrap library">
+    <aside class="library-sidebar" aria-label="资料目录" id="file-shelf">
+      <label for="resource-search">搜索文件</label>
+      <input id="resource-search" type="search" placeholder="课件、笔记、习题或试卷">
+      <p id="file-count" class="meta" role="status"></p>
+      <div id="resource-list"></div>
+    </aside>
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="preview-header">
+        <h2 id="preview-title" tabindex="-1">文件预览</h2>
+        <div class="hero-links preview-links">
+          <a class="phone-list" href="#file-shelf">资料目录</a>
+          <a id="open-preview" hidden target="_blank" rel="noopener">单独打开</a>
+          <a id="download-original" hidden download>下载原文件</a>
+          <button type="button" id="remove-local" hidden>移除副本</button>
+        </div>
+      </div>
+      <p id="resource-path" class="meta" hidden></p>
+      <div id="pdf-toolbar" hidden>
+        <div class="pdf-controls">
+          <div class="pdf-pager">
+            <button id="pdf-prev" type="button" class="btn" aria-label="上一页" title="上一页">‹</button>
+            <label class="page-jump" for="pdf-page"><input id="pdf-page" type="number" min="1" aria-label="PDF 页码" value="1"><span id="pdf-total"></span></label>
+            <button id="pdf-next" type="button" class="btn" aria-label="下一页" title="下一页">›</button>
+            <button class="btn" type="button" id="show-pages" aria-expanded="false" aria-controls="pdf-pages">缩略图</button>
+          </div>
+          <div class="pdf-actions">
+            <button class="btn" type="button" id="pdf-crop" aria-pressed="false" aria-controls="crop-coordinates">框选局部</button>
+            <button class="btn" type="button" id="pdf-export">预览整页 PNG</button>
+          </div>
+        </div>
+        <div id="pdf-pages" hidden>
+          <div class="thumb-heading">
+            <button id="thumb-prev" type="button">上一组</button>
+            <span id="thumb-range"></span>
+            <button id="thumb-next" type="button">下一组</button>
+          </div>
+          <div id="thumb-grid" aria-label="PDF 页面缩略图"></div>
+        </div>
+        <div id="crop-coordinates" hidden>
+          <p>在下方页面拖出选区，或按页面宽高的百分比调整。重新拖动即可改选。</p>
+          <div class="crop-fields">
+            <label>左 <input type="number" step="0.1" min="0" max="99" value="10" id="crop-x">%</label>
+            <label>上 <input type="number" step="0.1" min="0" max="99" value="10" id="crop-y">%</label>
+            <label>宽 <input type="number" step="0.1" min="1" max="100" value="80" id="crop-w">%</label>
+            <label>高 <input type="number" step="0.1" min="1" max="100" value="40" id="crop-h">%</label>
+          </div>
+        </div>
+      </div>
+      <p id="resource-status" class="library-start" role="status">从资料目录选择文件，或从这里开始。</p>
+      <div id="pdf-surface" class="pdf-surface" hidden>
+        <div id="pdf-paper"><canvas id="pdf-canvas" aria-label="当前 PDF 页面"></canvas><div id="crop-mark" hidden></div></div>
+      </div>
+      <div id="preview-content"></div>
+    </section>
+  </div>
+  <dialog id="png-preview" aria-labelledby="png-title">
+    <div class="png-head"><h2 id="png-title">导出 PNG</h2><button class="btn" id="png-close" type="button" autofocus>关闭</button></div>
+    <p id="png-source"></p>
+    <div id="png-screen"><img id="png-image" alt="导出图片预览" hidden></div>
+    <div class="png-head"><span id="png-size" role="status"></span><a class="btn" id="png-download" hidden download>下载 PNG</a></div>
+  </dialog>
+</main>
+<footer class="footer"><div class="wrap"><p>文件按本地原目录归类。大尺寸扫描件与 RAW 板书以适合屏幕阅读的版本预览。</p></div></footer>
+</body>
+</html>

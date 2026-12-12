@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="调节阻尼比、增益或 PID 参数，对照阶跃响应、闭环根轨迹、Bode 图和奈奎斯特曲线。">
+  <title>交互实验 · Control Study</title>
+  <link rel="icon" href="media/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="experiments.css">
+  <script src="vendor/katex/katex.min.js" defer></script>
+  <script src="math.js" defer></script>
+  <link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script>
+  <script src="experiments.js" defer></script>
+<meta name="theme-color" content="#192a42"></head>
+<body class="lab-page study">
+<a class="skip-link" href="#main">跳到实验</a>
+<header class="header"><div class="top-row">
+<div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
+
+<a class="cover-link" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg>返回封面</a></div>
+<nav aria-label="学习导航">
+<a href="courses.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v15q6-1 10 2 4-3 10-2V4q-6 0-10 2v15"/></svg>课程学习</a>
+<a href="experiments.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>交互实验</a>
+<button type="button" data-ui="train" aria-label="习题训练" title="习题训练"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M2 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/></svg><span>习题训练</span></button>
+<button type="button" data-ui="wrong" aria-label="错题本" title="错题本"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.4L22 9.5l-5 5 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5-5 6.9-1.1z"/></svg><span>错题本</span></button>
+<a href="library.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></svg>资料库</a>
+</nav><div class="top-actions"><button type="button" data-ui="search" aria-label="搜索课程内容" title="搜索课程内容"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><span>搜索课程内容</span></button><button type="button" data-ui="settings" aria-label="学习记录与设置" title="学习记录与设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 18h9m4 0h3M4 12h10m4 0h2M8 4v4m9 8v4M14 10v4"/></svg></button></div></div></header>
+<main id="main" class="lab-shell">
+  <aside class="lab-index">
+    <h2><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>实验目录</h2>
+    <nav class="lab-modes" aria-label="切换实验">
+      <h3>第 3 章　时域分析</h3>
+      <a href="#time" aria-current="location">二阶阶跃响应</a>
+      <h3>补充实验</h3>
+      <a href="#root">闭环根轨迹</a>
+      <a href="#bode">Bode 图</a>
+      <a href="#nyquist">奈奎斯特曲线</a>
+      <a href="#pid">PID 校正前后</a>
+    </nav>
+    <nav class="lab-jump" aria-label="第三章讲义中的实验">
+      <h3>第三章讲义中的实验</h3>
+      <a href="first-order.html#step">一阶时间常数</a>
+      <a href="second-order.html#lab">二阶响应与极点</a>
+      <a href="routh.html#motion-demo">极点与自由响应</a>
+      <a href="routh.html#gain">劳斯表与增益</a>
+      <a href="steady.html#type">系统型别与误差</a>
+      <a href="feedforward.html#reference">给定补偿与误差</a>
+    </nav>
+  </aside>
+  <section class="lab-study" aria-label="交互实验内容">
+    <div class="lab-crumb"><a href="courses.html">自动控制原理</a>　/　交互实验　/　<span id="lab-topic">第 3 章</span></div>
+    <h1 id="lab-heading">二阶阶跃响应</h1>
+    <p id="lab-intro">保持自然角频率不变，从欠阻尼调到过阻尼，观察超调从何时消失。</p>
+    <noscript>交互曲线需要浏览器启用 JavaScript。可以通过实验目录直接打开第三章讲义。</noscript>
+    <div class="lab-work">
+      <article class="lab-graph">
+        <div class="lab-equation" data-model="time"><span data-tex="\Phi(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}">标准二阶闭环传递函数</span></div>
+        <div class="lab-equation" data-model="loop" hidden><span data-tex="L(s)=\frac{K}{(s+1)(s+2)(s+3)}">开环传递函数</span></div>
+        <div class="lab-equation" data-model="pid" hidden><span data-tex="G(s)=\frac{1}{(s+1)(s+2)}">二阶对象</span><span data-tex="C(s)=K_p+\frac{K_i}{s}+K_ds">理想并联 PID</span></div>
+        <figure class="lab-figure">
+          <figcaption id="lab-legend"></figcaption>
+          <canvas id="lab-chart" role="img" aria-label="单位阶跃响应曲线" aria-describedby="lab-readout lab-takeaway">曲线的主要数值列在参数区。</canvas>
+        </figure>
+      </article>
+      <div class="lab-settings">
+        <div class="lab-control-title"><h2>调节参数</h2><button type="button" id="lab-reset">恢复初值</button></div>
+        <div class="lab-control" data-param="zeta"><label for="lab-zeta">阻尼比 ζ</label><output for="lab-zeta"></output><input id="lab-zeta" type="range" min="0" max="2" step="0.01" value="0.5"></div>
+        <div class="lab-control" data-param="wn"><label for="lab-wn">自然角频率 ωₙ</label><output for="lab-wn"></output><input id="lab-wn" type="range" min="1" max="8" step="0.1" value="4"></div>
+        <div class="lab-control" data-param="gain" hidden><label for="lab-gain">开环增益 K</label><output for="lab-gain"></output><input id="lab-gain" type="range" min="0.01" max="120" step="0.01" value="24"></div>
+        <div class="lab-control" data-param="freq" hidden><label for="lab-freq">观察频率 ω</label><output for="lab-freq"></output><input id="lab-freq" type="range" min="-2" max="2" step="0.001" value="0" aria-describedby="lab-log-note"></div>
+        <small id="lab-log-note" hidden>频率按对数刻度变化，单位为 rad/s。</small>
+        <div class="lab-control" data-param="kp" hidden><label for="lab-kp">比例 K<sub>p</sub></label><output for="lab-kp"></output><input id="lab-kp" type="range" min="1" max="12" step="0.1" value="4"></div>
+        <div class="lab-control" data-param="ki" hidden><label for="lab-ki">积分 K<sub>i</sub></label><output for="lab-ki"></output><input id="lab-ki" type="range" min="0" max="6" step="0.1" value="3"></div>
+        <div class="lab-control" data-param="kd" hidden><label for="lab-kd">微分 K<sub>d</sub></label><output for="lab-kd"></output><input id="lab-kd" type="range" min="0" max="5" step="0.1" value="1"></div>
+        <div class="lab-presets" role="group" aria-label="实验预设"></div>
+        <button id="lab-zoom" type="button" hidden aria-pressed="false">放大临界点附近</button>
+        <h2 class="lab-result-title">当前读数</h2>
+        <dl id="lab-readout" aria-live="polite" aria-atomic="true"></dl>
+      </div>
+      <section class="lab-guide" aria-labelledby="lab-see">
+        <h2 id="lab-see">读图提示</h2><p id="lab-takeaway"></p>
+        <details><summary>查看计算方法与适用条件</summary>
+          <div data-model="time">
+            <p>零初始条件，单位阶跃输入。图中输出取自标准二阶无零点模型的解析解。虚线为给定值 1，浅色带可选 ±2% 或 ±5%。上升时间按首次到达终值定义，调节时间从最后一次越出误差带的极值向后求交点，计算可超出 8 秒视窗。</p>
+            <p>当 <span data-tex="0&lt;\zeta&lt;1">欠阻尼</span> 时，<span data-tex="\omega_d=\omega_n\sqrt{1-\zeta^2}">阻尼振荡角频率</span>。令响应导数为零得到首次峰值时刻 <span data-tex="t_p=\pi/\omega_d">峰值时间</span>，代回可得超调比 <span data-tex="e^{-\pi\zeta/\sqrt{1-\zeta^2}}">超调比</span>。</p>
+            <p>阻尼比为 0 时等幅振荡，不存在稳态终值。阻尼比等于或大于 1 时，响应单调，峰值时间不适用。曲线只显示前 8 秒，峰值时间按完整解析解计算。</p>
+          </div>
+          <div data-model="loop" hidden>
+            <p>三个实验共用同一单位负反馈系统。切换时保留增益，频率图还会保留观察频率。闭环特征方程为</p>
+            <div class="math" data-tex="s^3+6s^2+11s+6+K=0.">三阶特征方程</div>
+            <p>劳斯表首列为 <span data-tex="1,\ 6,\ (60-K)/6,\ 6+K">首列</span>。在本实验的正增益范围内，稳定要求 K 小于 60。取 60 时特征式可分解为 <span data-tex="(s+6)(s^2+11)">临界值分解</span>，产生一对纯虚根。</p>
+            <p>根轨迹令 <span data-tex="z=s+2">换元</span>，得到 <span data-tex="z^3-z+K=0">降次后的三次式</span>。取满足 <span data-tex="x^3-x=K,\ x\ge1">非负解</span> 的 x，分解为 <span data-tex="(z+x)(z^2-xz+x^2-1)=0">二次与一次因子</span>。三根随 K 的变化给出图中三条分支，箭头标出增益增大的方向。增益滑块到 120，三条分支延伸到绘图区边界后分别趋向无穷远，渐近线的交点为 −2，角度为 60°、180°、300°。</p>
+            <p>令 <span data-tex="s=j\omega">正弦稳态</span>，开环分母的实部为 <span data-tex="A=6-6\omega^2">实部</span>，虚部为 <span data-tex="B=11\omega-\omega^3">虚部</span>。于是</p>
+            <div class="math" data-tex="L(j\omega)=\frac{K(A-jB)}{A^2+B^2}.">频率响应</div>
+            <p>Bode 图幅值为 <span data-tex="20\log_{10}|L|">幅值</span>，相角取三个惯性环节相角之和，连续展开到 −270°。渐近幅频线从 <span data-tex="20\log_{10}(K/6)">低频值</span> 起，在 1、2、3 rad/s 处各减少 20 dB/dec 的斜率。</p>
+            <p>幅值严格递减。K 大于 6 时用二分法求正的 0 dB 穿越频率，计算相角裕度。K 等于 6 时只在零频达到 0 dB，K 小于 6 时没有交点。相位达到 −180° 时 <span data-tex="\omega_\pi=\sqrt{11}">相位交越频率</span>，此处实轴交点为 <span data-tex="-K/60">负实轴交点</span>，幅值裕度倍数为 <span data-tex="60/K">裕度</span>。</p>
+            <p>奈奎斯特曲线包括正、负频率。开环无右半平面极点，按频率从负无穷到正无穷的方向，绕临界点顺时针圈数等于闭环右根数。穿过临界点时单独判断临界稳定。图中以高频极限原点收尾。</p>
+          </div>
+          <div data-model="pid" hidden>
+            <p>单位负反馈、零初值、单位阶跃。校正前取 C = 1，校正后用理想并联 PID。传递函数从给定到输出，微分作用于误差信号，未计微分滤波、执行器限幅或噪声。</p>
+            <div class="math" data-tex="\Phi(s)=\frac{K_d s^2+K_p s+K_i}{s^3+(3+K_d)s^2+(2+K_p)s+K_i}.">校正后的闭环传递函数</div>
+            <p>积分系数为零时约去公共因子 s，终值为 <span data-tex="K_p/(2+K_p)">终值</span>。积分系数为正时，控件范围保证 <span data-tex="(3+K_d)(2+K_p)&gt;K_i">三阶稳定</span>，由终值定理得终值为 1。超调按各自终值计算，只统计图示 12 秒内的最大超出比例。</p>
+            <p>曲线用四阶 Runge–Kutta 法积分，步长 0.002 s。辅助变量 q 满足下式，初值全零。这样可直接计算输出，不必对阶跃输入做数值微分。</p>
+            <div class="math" data-tex="\begin{aligned}q''' +(3+K_d)q''+(2+K_p)q'+K_iq&amp;=1\\ y&amp;=K_d q''+K_p q'+K_i q.\end{aligned}">状态方程</div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </section>
+</main>
+</body>
+</html>

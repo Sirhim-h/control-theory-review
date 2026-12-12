@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="二阶系统阻尼比识别、参数与指标正反算、速度反馈、交互实验和课后题解析。"><title>二阶系统的时域分析 · Control Study</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<body class="study is-lesson">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="header"><div class="top-row">
+<div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
+
+<a class="cover-link" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-8 9 8M5 9v11h5v-6h4v6h5V9"/></svg>返回封面</a></div>
+<nav aria-label="学习导航">
+<a href="courses.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-10-2v15q6-1 10 2 4-3 10-2V4q-6 0-10 2v15"/></svg>课程学习</a>
+<a href="experiments.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8"/></svg>交互实验</a>
+<button type="button" data-ui="train" aria-label="习题训练" title="习题训练"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M2 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/></svg><span>习题训练</span></button>
+<button type="button" data-ui="wrong" aria-label="错题本" title="错题本"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.4L22 9.5l-5 5 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5-5 6.9-1.1z"/></svg><span>错题本</span></button>
+<a href="library.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></svg>资料库</a>
+</nav><div class="top-actions"><button type="button" data-ui="search" aria-label="搜索课程内容" title="搜索课程内容"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><span>搜索课程内容</span></button><button type="button" data-ui="settings" aria-label="学习记录与设置" title="学习记录与设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 18h9m4 0h3M4 12h10m4 0h2M8 4v4m9 8v4M14 10v4"/></svg></button></div></div></header>
+<main id="main">
+  <div class="page-intro"><div class="wrap"><span class="meta">第 3 章 · 第 2 讲</span><h1>二阶系统的时域分析</h1><p>机械臂已经到达指定位置，为什么还会继续往前走？从上一讲的一阶响应出发，看看速度怎样影响位置，再学会根据曲线调整系统参数。</p></div></div>
+  <div class="wrap reader">
+    <nav class="toc" aria-label="本讲目录"><h2>本讲目录</h2><ul><li><a href="#model">从一阶到二阶</a></li><li><a href="#poles">极点与阻尼类型</a></li><li><a href="#response">阶跃响应推导</a></li><li><a href="#metrics">阶跃曲线与指标正算</a></li><li><a href="#lab">极点与阶跃实验</a></li><li><a href="#exam-example">指标反算与两年旧卷</a></li><li><a href="#impulse">脉冲和初始条件</a></li><li><a href="#improve">测速反馈与 PD</a></li><li><a href="#practice">习题 3-3 至 3-9</a></li><li><a href="#summary">本讲总复习</a></li></ul></nav>
+    <article class="lesson">
+      <section id="model">
+      <h2>为什么多了一阶，就可能冲过目标？</h2>
+      <a class="source-image" href="media/second3-standard.png"><img loading="lazy" src="media/second3-standard.png" alt="手写笔记第 18 页 · 一阶系统下面的二阶结构" width="1141" height="263"></a><p><small>手写笔记第 18 页 · 一阶系统下面的二阶结构</small></p>
+      <a class="source-image" href="media/second-order-model.png"><img loading="lazy" src="media/second-order-model.png" alt="第 3 章课件第 20 页 · 典型二阶系统的框图和闭环传递函数" width="1100" height="614"></a><p><small>第 3 章课件第 20 页 · 典型二阶系统的框图和闭环传递函数</small></p>
+      <h3>先从图里的回路走一遍</h3>
+      <p>上一讲的一阶惯性环节接到阶跃指令后，越靠近目标，爬升越慢。现在想一想，机械臂到达目标位置时，如果它还有向前的速度，会在哪里停下？它会先冲过去，再被拉回来。描述这段运动，只知道当前位置还不够，还要知道速度。</p>
+      <p>笔记下方的橙色线与课件下方的黑色线是同一个回路。左端 <span data-tex="r(t)">r(t)</span> 是希望机械臂到达的位置，右端 <span data-tex="c(t)">c(t)</span> 是实际位置。大写 <span data-tex="R(s)">R(s)</span>、<span data-tex="C(s)">C(s)</span> 表示把它们作拉普拉斯变换，<span data-tex="s">s</span> 是变换后的复变量。沿下方箭头把输出原样送回，经过减号，所以叫<b>单位负反馈</b>。</p>
+      <p>把方框内的前向传递函数记作 <span data-tex="G(s)">G(s)</span>。比较点作减法，方框作乘法。假定系统从静止的零状态出发，依次写出</p>
+      <div class="math" data-tex="\begin{aligned}E(s)&amp;=R(s)-C(s),\\ C(s)&amp;=G(s)E(s)\\&amp;=G(s)R(s)-G(s)C(s),\\ [1+G(s)]C(s)&amp;=G(s)R(s).\end{aligned}">\begin{aligned}E(s)&amp;=R(s)-C(s),\\ C(s)&amp;=G(s)E(s)\\&amp;=G(s)R(s)-G(s)C(s),\\ [1+G(s)]C(s)&amp;=G(s)R(s).\end{aligned}</div>
+      <p>因此整张图从输入到输出的传递函数是 <span data-tex="\Phi(s)=C(s)/R(s)=G(s)/[1+G(s)]">\Phi(s)=C(s)/R(s)=G(s)/[1+G(s)]</span>。把图里的分式代入，上下同乘 <span data-tex="s(s+2\zeta\omega_n)">s(s+2\zeta\omega_n)</span>，展开乘积。</p>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{\dfrac{\omega_n^2}{s(s+2\zeta\omega_n)}}{1+\dfrac{\omega_n^2}{s(s+2\zeta\omega_n)}}\\ &amp;=\frac{\omega_n^2}{s(s+2\zeta\omega_n)+\omega_n^2}\\ &amp;=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{\dfrac{\omega_n^2}{s(s+2\zeta\omega_n)}}{1+\dfrac{\omega_n^2}{s(s+2\zeta\omega_n)}}\\ &amp;=\frac{\omega_n^2}{s(s+2\zeta\omega_n)+\omega_n^2}\\ &amp;=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}.\end{aligned}</div>
+      <p>为什么叫二阶？把没有公共因子的分子分母写出来，闭环分母最高次为 2。为什么叫<b>典型二阶</b>？这里分子是常数，分母首项系数为 1，且分子等于分母常数项，所以 <span data-tex="\Phi(0)=1">\Phi(0)=1</span>。若分子换成常数 <span data-tex="B">B</span>，稳态增益变为 <span data-tex="B/\omega_n^2">B/\omega_n^2</span>。若分子还含 <span data-tex="s">s</span>，就可能多出零点，后面的标准超调公式要重新检查。</p>
+      <h3>阻尼比到底在比什么</h3>
+      <a class="source-image" href="media/second3-hw7fig.png"><img loading="lazy" src="media/second3-hw7fig.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 图 3-54，弹簧、质量块与阻尼器" width="999" height="659"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 图 3-54，弹簧、质量块与阻尼器</small></p>
+      <p>从静平衡位置向下量位移 <span data-tex="x">x</span>，正方向沿图中的箭头。质量 <span data-tex="m">m</span> 体现惯性，弹簧伸长 <span data-tex="x">x</span> 便产生反向力 <span data-tex="-kx">-kx</span>，阻尼器随速度产生反向力 <span data-tex="-f\dot x">-f\dot x</span>。其中一点表示对时间求一次导数，两点表示加速度。用牛顿第二定律写外力 <span data-tex="F(t)">F(t)</span> 与运动的关系。</p>
+      <div class="math" data-tex="\begin{aligned}m\ddot x&amp;=F(t)-f\dot x-kx,\\ \ddot x+\frac f m\dot x+\frac k m x&amp;=\frac{F(t)}m,\\ \frac{X(s)}{F(s)}&amp;=\frac{1/m}{s^2+(f/m)s+k/m}.\end{aligned}">\begin{aligned}m\ddot x&amp;=F(t)-f\dot x-kx,\\ \ddot x+\frac f m\dot x+\frac k m x&amp;=\frac{F(t)}m,\\ \frac{X(s)}{F(s)}&amp;=\frac{1/m}{s^2+(f/m)s+k/m}.\end{aligned}</div>
+      <p>先把阻尼拿掉、松手让它自由振动。代入 <span data-tex="x=A\cos(\omega t)">x=A\cos(\omega t)</span>，有 <span data-tex="\ddot x=-\omega^2 x">\ddot x=-\omega^2 x</span>，所以 <span data-tex="(-m\omega^2+k)x=0">(-m\omega^2+k)x=0</span>。振动幅度不为零时，振动的角频率就是<b>无阻尼自然角频率</b> <span data-tex="\omega_n=\sqrt{k/m}">\omega_n=\sqrt{k/m}</span>，单位为 rad/s。它描述系统本身的时间尺度。</p>
+      <p>再装上阻尼器。自由运动中试取 <span data-tex="x=Ae^{st}">x=Ae^{st}</span>，代回得到 <span data-tex="ms^2+fs+k=0">ms^2+fs+k=0</span>。二次方程的判别式 <span data-tex="f^2-4mk">f^2-4mk</span> 刚好等于零时，两根重合。这个分界对应的正阻尼系数 <span data-tex="f_c=2\sqrt{mk}">f_c=2\sqrt{mk}</span> 叫<b>临界阻尼系数</b>。</p>
+      <div class="math" data-tex="\begin{aligned}\zeta&amp;=\frac{\text{实际阻尼}}{\text{临界阻尼}}=\frac f{2\sqrt{mk}},\\2\zeta\omega_n&amp;=2\frac f{2\sqrt{mk}}\sqrt{\frac k m}=\frac fm.\end{aligned}">\begin{aligned}\zeta&amp;=\frac{\text{实际阻尼}}{\text{临界阻尼}}=\frac f{2\sqrt{mk}},\\2\zeta\omega_n&amp;=2\frac f{2\sqrt{mk}}\sqrt{\frac k m}=\frac fm.\end{aligned}</div>
+      <p>所以 <span data-tex="\zeta">\zeta</span> 读作“泽塔”，没有单位。<span data-tex="\zeta=0.6">\zeta=0.6</span> 表示阻尼系数为临界值的 60%。与电路、机械臂的具体零件无关，只要闭环分母形式相同，就能用这一对参数描述极点。</p>
+      <h3>笔记例题　看到开环增益 K，怎样认出阻尼比</h3>
+      <a class="source-image" href="media/second3-gain.png"><img loading="lazy" src="media/second3-gain.png" alt="手写笔记第 23 页上题 · 单位负反馈，先求指标，再指定阻尼比求增益" width="1141" height="221"></a><p><small>手写笔记第 23 页上题 · 单位负反馈，先求指标，再指定阻尼比求增益</small></p>
+      <p><b>已知与所求</b>　图上 <span data-tex="G(s)=K/[s(0.1s+1)]">G(s)=K/[s(0.1s+1)]</span>。先辨认 <span data-tex="K=10">K=10</span> 时的两个参数，再求使 <span data-tex="\zeta=0.707">\zeta=0.707</span> 的 <span data-tex="K">K</span>。第一问还要求动态指标，学完定义后会在<a href="#gain-metrics">这里接着算</a>。</p>
+      <p><b>第一步，辨别开闭环。</b>题目给的是比较点之后的方框，所以要先闭环。</p>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{K}{s(0.1s+1)+K}\\&amp;=\frac{K}{0.1s^2+s+K}\\&amp;=\frac{10K}{s^2+10s+10K}.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{K}{s(0.1s+1)+K}\\&amp;=\frac{K}{0.1s^2+s+K}\\&amp;=\frac{10K}{s^2+10s+10K}.\end{aligned}</div>
+      <p><b>第二步，先常数、后一次项。</b>当 <span data-tex="K=10">K=10</span>，比较的是 <span data-tex="s^2+10s+100">s^2+10s+100</span> 与标准闭环分母。</p>
+      <div class="math" data-tex="\begin{aligned}\omega_n^2&amp;=100\Rightarrow\omega_n=10\ \mathrm{rad/s},\\2\zeta\omega_n&amp;=10\Rightarrow\zeta=\frac{10}{2\times10}=0.5.\end{aligned}">\begin{aligned}\omega_n^2&amp;=100\Rightarrow\omega_n=10\ \mathrm{rad/s},\\2\zeta\omega_n&amp;=10\Rightarrow\zeta=\frac{10}{2\times10}=0.5.\end{aligned}</div>
+      <p><b>第三步，反过来设计。</b>现在 <span data-tex="K">K</span> 未知，一次项系数仍是 10。由 <span data-tex="\omega_n^2=10K">\omega_n^2=10K</span> 消去 <span data-tex="\omega_n">\omega_n</span>。</p>
+      <div class="math" data-tex="\begin{aligned}2(0.707)\sqrt{10K}&amp;=10,\\10K&amp;=\left(\frac{10}{2\times0.707}\right)^2,\\K&amp;=\frac{10}{4(0.707)^2}\approx5.00.\end{aligned}">\begin{aligned}2(0.707)\sqrt{10K}&amp;=10,\\10K&amp;=\left(\frac{10}{2\times0.707}\right)^2,\\K&amp;=\frac{10}{4(0.707)^2}\approx5.00.\end{aligned}</div>
+      <p class="note">小结　保留“先闭环、分子分母同除首项系数、比较两项”三行。这个对象调小增益会增大阻尼比，也会降低自然频率。二者不能随意独立指定。</p>
+      </section>
+      <section id="poles">
+      <h2>极点画在哪里，曲线就怎样运动？</h2>
+      <a class="source-image" href="media/second-order-poles.png"><img loading="lazy" src="media/second-order-poles.png" alt="手写笔记第 19 页 · 四类极点和单位阶跃曲线" width="951" height="754"></a><p><small>手写笔记第 19 页 · 四类极点和单位阶跃曲线</small></p>
+      <a class="source-image" href="media/second3-slide21.png"><img loading="lazy" src="media/second3-slide21.png" alt="第 3 章课件第 21 页 · 虚轴两侧的六种极点位置" width="1051" height="704"></a><p><small>第 3 章课件第 21 页 · 虚轴两侧的六种极点位置</small></p>
+      <h3>先弄清两张图各自的坐标</h3>
+      <p>笔记每一行的左图画复平面，横轴是实部，纵轴是虚部，叉号代表分母的根，也叫闭环极点。右图横轴换成时间，纵轴是单位阶跃响应 <span data-tex="h(t)">h(t)</span>，即从零状态突然把指令设为 1 时的输出。本讲用 <span data-tex="c(t)">c(t)</span> 代表输出，在单位阶跃下 <span data-tex="c(t)=h(t)">c(t)=h(t)</span>。</p>
+      <p>把分母记作 <span data-tex="D(s)">D(s)</span>。令它为零并配方，根的性质完全由根号中的正负决定。</p>
+      <div class="math" data-tex="\begin{aligned}D(s)&amp;=s^2+2\zeta\omega_ns+\omega_n^2,\\ (s+\zeta\omega_n)^2&amp;=(\zeta^2-1)\omega_n^2,\\ s_{1,2}&amp;=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}.\end{aligned}">\begin{aligned}D(s)&amp;=s^2+2\zeta\omega_ns+\omega_n^2,\\ (s+\zeta\omega_n)^2&amp;=(\zeta^2-1)\omega_n^2,\\ s_{1,2}&amp;=-\zeta\omega_n\pm\omega_n\sqrt{\zeta^2-1}.\end{aligned}</div>
+      <p>为什么横坐标能看出是否衰减？一个简单极点 <span data-tex="p">p</span> 对应自然响应中的 <span data-tex="e^{pt}">e^{pt}</span>。如果 <span data-tex="p=-a+jb">p=-a+jb</span>，其中 <span data-tex="j^2=-1">j^2=-1</span>，则 <span data-tex="e^{pt}=e^{-at}(\cos bt+j\sin bt)">e^{pt}=e^{-at}(\cos bt+j\sin bt)</span>。共轭的两项相加，留下实数的正弦和余弦。横坐标决定外面的指数，纵坐标决定里面的快慢。</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">阻尼情况</th><th scope="col">极点在哪里</th><th scope="col">典型无零点系统的单位阶跃</th></tr></thead><tbody>
+      <tr><th scope="row"><span data-tex="\zeta=0">\zeta=0</span>，无阻尼</th><td>虚轴上 <span data-tex="\pm j\omega_n">\pm j\omega_n</span></td><td>等幅振荡，不收敛</td></tr>
+      <tr><th scope="row"><span data-tex="0&lt;\zeta&lt;1">0&lt;\zeta&lt;1</span>，欠阻尼</th><td>左半平面的一对共轭复根</td><td>冲过目标，振幅逐渐减小</td></tr>
+      <tr><th scope="row"><span data-tex="\zeta=1">\zeta=1</span>，临界阻尼</th><td>负实轴上重根 <span data-tex="-\omega_n">-\omega_n</span></td><td>单调趋近，无超调</td></tr>
+      <tr><th scope="row"><span data-tex="\zeta&gt;1">\zeta&gt;1</span>，过阻尼</th><td>两个不同负实根</td><td>单调趋近，慢的那一项拖长尾部</td></tr>
+      <tr><th scope="row"><span data-tex="\zeta&lt;0">\zeta&lt;0</span>，负阻尼</th><td>右半平面的根</td><td>不稳定。<span data-tex="-1&lt;\zeta&lt;0">-1&lt;\zeta&lt;0</span> 时振荡发散，<span data-tex="\zeta\le-1">\zeta\le-1</span> 时沿实指数发散</td></tr>
+      </tbody></table></div>
+      <h3>读极点三角形，分清两种角频率</h3>
+      <a class="source-image" href="media/second3-beta.png"><img loading="lazy" src="media/second3-beta.png" alt="手写笔记第 21 页 · 从负实轴量取夹角 β" width="1141" height="253"></a><p><small>手写笔记第 21 页 · 从负实轴量取夹角 β</small></p>
+      <p>欠阻尼时取上半平面的极点，把它向实轴作垂线。图上横边长度 <span data-tex="a=\zeta\omega_n">a=\zeta\omega_n</span> 为正数，极点的实部是 <span data-tex="-a">-a</span>。竖边 <span data-tex="b=\omega_d=\omega_n\sqrt{1-\zeta^2}">b=\omega_d=\omega_n\sqrt{1-\zeta^2}</span> 叫<b>阻尼振荡角频率</b>。斜边是原点到极点的距离。由勾股定理和余弦定义</p>
+      <div class="math" data-tex="\begin{aligned} a^2+b^2&amp;=\zeta^2\omega_n^2+(1-\zeta^2)\omega_n^2=\omega_n^2,\\ \omega_n&amp;=\sqrt{a^2+b^2},\\ \cos\beta&amp;=\frac a{\omega_n}=\zeta,\qquad \sin\beta=\frac b{\omega_n}.\end{aligned}">\begin{aligned} a^2+b^2&amp;=\zeta^2\omega_n^2+(1-\zeta^2)\omega_n^2=\omega_n^2,\\ \omega_n&amp;=\sqrt{a^2+b^2},\\ \cos\beta&amp;=\frac a{\omega_n}=\zeta,\qquad \sin\beta=\frac b{\omega_n}.\end{aligned}</div>
+      <p>注意 <span data-tex="\beta">\beta</span> 从<b>负实轴</b>量起。算时间时角度用弧度。笔记中极点的实部有时写作 <span data-tex="\sigma">\sigma</span>，它带负号，而超调量 <span data-tex="\sigma\%">\sigma\%</span> 是另一个量。</p>
+      <h3>课件例题　不许超调，k 该怎么选</h3>
+      <a class="source-image" href="media/second3-slide35.png"><img loading="lazy" src="media/second3-slide35.png" alt="第 3 章课件第 35 页 · 单位反馈系统的无超调条件" width="1051" height="656"></a><p><small>第 3 章课件第 35 页 · 单位反馈系统的无超调条件</small></p>
+      <p><b>已知</b>　<span data-tex="G(s)=k/[s(s+2)]">G(s)=k/[s(s+2)]</span>，要求阶跃输出能稳定跟到目标、途中不超过它。图中无附加零点，先写闭环，检查能否用阻尼分类。</p>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{k}{s(s+2)+k}=\frac{k}{s^2+2s+k},\\ \omega_n^2&amp;=k,\qquad 2\zeta\omega_n=2,\\ \omega_n&amp;=\sqrt k,\qquad \zeta=\frac1{\sqrt k}.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{k}{s(s+2)+k}=\frac{k}{s^2+2s+k},\\ \omega_n^2&amp;=k,\qquad 2\zeta\omega_n=2,\\ \omega_n&amp;=\sqrt k,\qquad \zeta=\frac1{\sqrt k}.\end{aligned}</div>
+      <p>稳定跟踪要求 <span data-tex="k&gt;0">k&gt;0</span>。由图中临界和过阻尼两行，无超调要 <span data-tex="\zeta\ge1">\zeta\ge1</span>。在 <span data-tex="k&gt;0">k&gt;0</span> 下两边乘 <span data-tex="\sqrt k">\sqrt k</span>，得 <span data-tex="1\ge\sqrt k">1\ge\sqrt k</span>，平方即 <span data-tex="\boxed{0&lt;k\le1}">\boxed{0&lt;k\le1}</span>。代入边界 <span data-tex="k=1">k=1</span>，分母恰为 <span data-tex="(s+1)^2">(s+1)^2</span>。</p>
+      <p class="note">小结　<span data-tex="k=0">k=0</span> 时输出不会跟到目标，不能把它算进去。写出闭环、稳定前提、无超调条件和边界检查，才能看出区间端点为什么一个开一个闭。</p>
+      </section>
+      <section id="response">
+      <h2>从传递函数还原每一条阶跃曲线</h2>
+      <a class="source-image" href="media/second3-step.png"><img loading="lazy" src="media/second3-step.png" alt="手写笔记第 21 页下半页 · 先凑出常数项，再配方" width="1141" height="556"></a><p><small>手写笔记第 21 页下半页 · 先凑出常数项，再配方</small></p>
+      <a class="source-image" href="media/second3-slide23.png"><img loading="lazy" src="media/second3-slide23.png" alt="第 3 章课件第 23 页 · 余弦与正弦怎样合成一个正弦" width="1051" height="781"></a><p><small>第 3 章课件第 23 页 · 余弦与正弦怎样合成一个正弦</small></p>
+      <h3>欠阻尼时，最后的 1 和振荡项从哪里来</h3>
+      <p>笔记第一行乘的 <span data-tex="1/s">1/s</span> 来自单位阶跃输入。课件蓝框左边是变换域里的 <span data-tex="C(s)">C(s)</span>，下面是反变换得到的 <span data-tex="c(t)">c(t)</span>。为了看清每一步，继续记 <span data-tex="a=\zeta\omega_n">a=\zeta\omega_n</span>、<span data-tex="b=\omega_d">b=\omega_d</span>。本段先取 <span data-tex="0&lt;\zeta&lt;1">0&lt;\zeta&lt;1</span>，所以 <span data-tex="b&gt;0">b&gt;0</span>。</p>
+      <p><b>第一步，把稳态和暂态分开。</b>先写 <span data-tex="D(s)=s^2+2as+\omega_n^2">D(s)=s^2+2as+\omega_n^2</span>。分子恰好等于 <span data-tex="D(s)-s(s+2a)">D(s)-s(s+2a)</span>，这是能拆出 <span data-tex="1/s">1/s</span> 的原因。</p>
+      <div class="math" data-tex="\begin{aligned}C(s)&amp;=\Phi(s)R(s)=\frac{\omega_n^2}{sD(s)}\\&amp;=\frac{D(s)-s(s+2a)}{sD(s)}\\&amp;=\frac1s-\frac{s+2a}{D(s)}.\end{aligned}">\begin{aligned}C(s)&amp;=\Phi(s)R(s)=\frac{\omega_n^2}{sD(s)}\\&amp;=\frac{D(s)-s(s+2a)}{sD(s)}\\&amp;=\frac1s-\frac{s+2a}{D(s)}.\end{aligned}</div>
+      <p><b>第二步，凑成变换表的分子。</b>分母加减 <span data-tex="a^2">a^2</span> 得 <span data-tex="D(s)=(s+a)^2+b^2">D(s)=(s+a)^2+b^2</span>，分子拆成 <span data-tex="(s+a)+a">(s+a)+a</span>。第二个分式再乘除 <span data-tex="b">b</span>。</p>
+      <div class="math" data-tex="\begin{aligned}C(s)=\frac1s&amp;-\frac{s+a}{(s+a)^2+b^2}\\ &amp;-\frac ab\frac b{(s+a)^2+b^2}.\end{aligned}">\begin{aligned}C(s)=\frac1s&amp;-\frac{s+a}{(s+a)^2+b^2}\\ &amp;-\frac ab\frac b{(s+a)^2+b^2}.\end{aligned}</div>
+      <p>由 <span data-tex="\mathcal L\{\cos bt\}=s/(s^2+b^2)">\mathcal L\{\cos bt\}=s/(s^2+b^2)</span>、<span data-tex="\mathcal L\{\sin bt\}=b/(s^2+b^2)">\mathcal L\{\sin bt\}=b/(s^2+b^2)</span> 和移位性质，将 <span data-tex="s">s</span> 换成 <span data-tex="s+a">s+a</span> 等于给原函数乘 <span data-tex="e^{-at}">e^{-at}</span>。于是</p>
+      <div class="math" data-tex="c(t)=1-e^{-at}\left(\cos bt+\frac ab\sin bt\right).">c(t)=1-e^{-at}\left(\cos bt+\frac ab\sin bt\right).</div>
+      <p><b>第三步，读课件中间的角度代换。</b>括号里提取 <span data-tex="\omega_n/b">\omega_n/b</span>，余下的两个系数正是极点三角形的正弦和余弦。</p>
+      <div class="math" data-tex="\begin{aligned} \cos bt+\frac ab\sin bt&amp;=\frac{\omega_n}{b}\left(\sin\beta\cos bt+\cos\beta\sin bt\right)\\&amp;=\frac{\sin(bt+\beta)}{\sqrt{1-\zeta^2}},\\ c(t)&amp;=1-\frac{e^{-at}}{\sqrt{1-\zeta^2}}\sin(bt+\beta).\end{aligned}">\begin{aligned} \cos bt+\frac ab\sin bt&amp;=\frac{\omega_n}{b}\left(\sin\beta\cos bt+\cos\beta\sin bt\right)\\&amp;=\frac{\sin(bt+\beta)}{\sqrt{1-\zeta^2}},\\ c(t)&amp;=1-\frac{e^{-at}}{\sqrt{1-\zeta^2}}\sin(bt+\beta).\end{aligned}</div>
+      <p><b>验算。</b>代 <span data-tex="t=0">t=0</span>，正弦正好抵去分母，输出为 0。让 <span data-tex="t">t</span> 变大，指数趋零，输出趋近 1。单位负反馈下 <span data-tex="e(t)=1-c(t)">e(t)=1-c(t)</span> 就是刚才被减掉的那一项。若 <span data-tex="\zeta=0">\zeta=0</span>，则 <span data-tex="a=0">a=0</span>，直接得 <span data-tex="c(t)=1-\cos\omega_n t">c(t)=1-\cos\omega_n t</span>，始终在 0 与 2 之间摆动，不能说它有稳态值 1。</p>
+      <h3>没有振荡，怎样求曲线</h3>
+      <a class="source-image" href="media/second3-t1.png"><img loading="lazy" src="media/second3-t1.png" alt="手写笔记第 19 页下部 · 两个实极点对应两个时间常数" width="1141" height="597"></a><p><small>手写笔记第 19 页下部 · 两个实极点对应两个时间常数</small></p>
+      <a class="source-image" href="media/second3-slide33.png"><img loading="lazy" src="media/second3-slide33.png" alt="第 3 章课件第 33 页 · 同一自然频率下的阶跃曲线" width="1051" height="691"></a><p><small>第 3 章课件第 33 页 · 同一自然频率下的阶跃曲线</small></p>
+      <p>课件横坐标标的是 <span data-tex="\omega_n t">\omega_n t</span>，同一条曲线的横坐标除以 <span data-tex="\omega_n">\omega_n</span> 才是秒。蓝色临界曲线和绿色过阻尼曲线都从零斜率起步。把它们与上一讲有初始斜率的一阶曲线对照，更容易认出二阶系统。</p>
+      <p><b>临界阻尼。</b>此时 <span data-tex="b=0">b=0</span>，不能再除以 <span data-tex="b">b</span>。直接用重根分解。</p>
+      <div class="math" data-tex="\begin{aligned}C(s)&amp;=\frac{\omega_n^2}{s(s+\omega_n)^2}\\&amp;=\frac1s-\frac{s+2\omega_n}{(s+\omega_n)^2}\\&amp;=\frac1s-\frac1{s+\omega_n}-\frac{\omega_n}{(s+\omega_n)^2},\\ c(t)&amp;=1-(1+\omega_n t)e^{-\omega_n t}.\end{aligned}">\begin{aligned}C(s)&amp;=\frac{\omega_n^2}{s(s+\omega_n)^2}\\&amp;=\frac1s-\frac{s+2\omega_n}{(s+\omega_n)^2}\\&amp;=\frac1s-\frac1{s+\omega_n}-\frac{\omega_n}{(s+\omega_n)^2},\\ c(t)&amp;=1-(1+\omega_n t)e^{-\omega_n t}.\end{aligned}</div>
+      <p>求导得到 <span data-tex="c&#x27;(t)=\omega_n^2te^{-\omega_nt}\ge0">c&#x27;(t)=\omega_n^2te^{-\omega_nt}\ge0</span>。取 5% 误差带，令 <span data-tex="x=\omega_nt">x=\omega_nt</span>，解 <span data-tex="(1+x)e^{-x}=0.05">(1+x)e^{-x}=0.05</span> 得 <span data-tex="x\approx4.744">x\approx4.744</span>，所以笔记中写作 <span data-tex="t_s\approx4.75/\omega_n">t_s\approx4.75/\omega_n</span>。它没有有限的首峰。</p>
+      <p><b>过阻尼。</b>两根记成 <span data-tex="-1/T_1">-1/T_1</span>、<span data-tex="-1/T_2">-1/T_2</span>，其中 <span data-tex="T_1&gt;T_2&gt;0">T_1&gt;T_2&gt;0</span>。从根式取倒数可得 <span data-tex="T_{1,2}=1/[\omega_n(\zeta\mp\sqrt{\zeta^2-1})]">T_{1,2}=1/[\omega_n(\zeta\mp\sqrt{\zeta^2-1})]</span>。两个一阶环节串联，代入阶跃后拆分式。</p>
+      <div class="math" data-tex="\begin{aligned}C(s)&amp;=\frac1{s(T_1s+1)(T_2s+1)}\\&amp;=\frac1s+\frac A{s+1/T_1}+\frac B{s+1/T_2}.\end{aligned}">\begin{aligned}C(s)&amp;=\frac1{s(T_1s+1)(T_2s+1)}\\&amp;=\frac1s+\frac A{s+1/T_1}+\frac B{s+1/T_2}.\end{aligned}</div>
+      <p>两边乘 <span data-tex="s+1/T_1">s+1/T_1</span> 再令 <span data-tex="s=-1/T_1">s=-1/T_1</span>，得 <span data-tex="A=-T_1/(T_1-T_2)">A=-T_1/(T_1-T_2)</span>。同理 <span data-tex="B=T_2/(T_1-T_2)">B=T_2/(T_1-T_2)</span>。于是</p>
+      <div class="math" data-tex="\begin{aligned}c(t)&amp;=1-\frac{T_1e^{-t/T_1}-T_2e^{-t/T_2}}{T_1-T_2},\\ c&#x27;(t)&amp;=\frac{e^{-t/T_1}-e^{-t/T_2}}{T_1-T_2}\ge0.\end{aligned}">\begin{aligned}c(t)&amp;=1-\frac{T_1e^{-t/T_1}-T_2e^{-t/T_2}}{T_1-T_2},\\ c&#x27;(t)&amp;=\frac{e^{-t/T_1}-e^{-t/T_2}}{T_1-T_2}\ge0.\end{aligned}</div>
+      <h3>笔记例题　为什么一个极点靠近原点，系统就会慢</h3>
+      <a class="source-image" href="media/second3-slow.png"><img loading="lazy" src="media/second3-slow.png" alt="手写笔记第 20 页 · 增益为 0.09，求系统动态指标" width="1141" height="184"></a><p><small>手写笔记第 20 页 · 增益为 0.09，求系统动态指标</small></p>
+      <p><b>识别。</b>已知 <span data-tex="G(s)=0.09/[s(s+1)]">G(s)=0.09/[s(s+1)]</span>，单位负反馈。先判断是否有峰值，再用 5% 带求调节时间。</p>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{0.09}{s^2+s+0.09}=\frac{0.09}{(s+0.1)(s+0.9)},\\ \omega_n&amp;=\sqrt{0.09}=0.3\ \mathrm{rad/s},\\ \zeta&amp;=\frac{1}{2\times0.3}=1.667&gt;1.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{0.09}{s^2+s+0.09}=\frac{0.09}{(s+0.1)(s+0.9)},\\ \omega_n&amp;=\sqrt{0.09}=0.3\ \mathrm{rad/s},\\ \zeta&amp;=\frac{1}{2\times0.3}=1.667&gt;1.\end{aligned}</div>
+      <p><b>代入。</b>从极点读出 <span data-tex="T_1=1/0.1=10\,\mathrm{s}">T_1=1/0.1=10\,\mathrm{s}</span>、<span data-tex="T_2=1/0.9\approx1.111\,\mathrm{s}">T_2=1/0.9\approx1.111\,\mathrm{s}</span>。两项的系数分别为 <span data-tex="10/(10-1.111)\approx1.125">10/(10-1.111)\approx1.125</span> 和 <span data-tex="1.111/(10-1.111)\approx0.125">1.111/(10-1.111)\approx0.125</span>。</p>
+      <div class="math" data-tex="\begin{aligned}c(t)&amp;=1-1.125e^{-0.1t}+0.125e^{-0.9t},\\1-c(t_s)&amp;=1.125e^{-0.1t_s}-0.125e^{-0.9t_s}=0.05.\end{aligned}">\begin{aligned}c(t)&amp;=1-1.125e^{-0.1t}+0.125e^{-0.9t},\\1-c(t_s)&amp;=1.125e^{-0.1t_s}-0.125e^{-0.9t_s}=0.05.\end{aligned}</div>
+      <p>到 30 s 左右，快项已小于 <span data-tex="10^{-12}">10^{-12}</span>。忽略它得 <span data-tex="e^{-0.1t_s}\approx0.05/1.125">e^{-0.1t_s}\approx0.05/1.125</span>，两边取自然对数，<span data-tex="t_s\approx10\ln(22.5)=31.14\,\mathrm{s}">t_s\approx10\ln(22.5)=31.14\,\mathrm{s}</span>。与笔记查图得到约 31 s 一致。超调为 0，无有限峰值时间。</p>
+      <p class="note">小结　不同实根拆指数，重根会有时间乘指数，共轭复根凑正余弦。单调曲线若题目要求上升时间，先看是否规定为 10% 到 90%，分别解两个时刻再作差。不能把欠阻尼的首次到达公式搬过来。</p>
+      </section>
+      <section id="metrics">
+      <h2>怎样从曲线上读出快慢和超调</h2>
+      <a class="source-image" href="media/second-order-metrics.png"><img loading="lazy" src="media/second-order-metrics.png" alt="手写笔记第 22 页 · 峰值、超调和调节时间的推导" width="951" height="1252"></a><p><small>手写笔记第 22 页 · 峰值、超调和调节时间的推导</small></p>
+      <a class="source-image" href="media/second3-slide37.png"><img loading="lazy" src="media/second3-slide37.png" alt="第 3 章课件第 37 页 · 延迟、上升、峰值和最后进带的时刻" width="1051" height="623"></a><p><small>第 3 章课件第 37 页 · 延迟、上升、峰值和最后进带的时刻</small></p>
+      <h3>按时间顺序看图</h3>
+      <p>读课件时沿横轴从左向右走。目标线在 1，灰色条带是允许的偏差。把机械臂从 0 移到 100 mm，按 2% 允许偏差，它需要最终停在 98 到 102 mm 内。途中第一次经过 100 mm 和真正停稳是两回事。</p>
+      <p><b>延迟时间</b> <span data-tex="t_d">t_d</span> 是第一次到达稳态值一半的时刻。<b>上升时间</b> <span data-tex="t_r">t_r</span> 在本课件的欠阻尼题中从起点量到第一次达到稳态值。<b>峰值时间</b> <span data-tex="t_p">t_p</span> 量到第一个最高点。<b>调节时间</b> <span data-tex="t_s">t_s</span> 从起点量到最后一次进入误差带且此后一直留在带内。</p>
+      <p>笔记把曲线夹在上下两条虚线之间。虚线表示振动可能达到的外边界，叫<b>包络线</b>。课件的灰带宽度固定，包络线随时间收紧。它们的交点可以估算调节时间。</p>
+      <h3>为什么上升时间和峰值时间差一个角</h3>
+      <p>先取单位稳态值、无零点、零初态且 <span data-tex="0&lt;\zeta&lt;1">0&lt;\zeta&lt;1</span>。沿用 <span data-tex="a=\zeta\omega_n">a=\zeta\omega_n</span>、<span data-tex="b=\omega_d">b=\omega_d</span>。到达稳态值要 <span data-tex="c(t_r)=1">c(t_r)=1</span>，所以被减掉的那一项必须为 0。指数始终为正，只需考虑正弦。</p>
+      <div class="math" data-tex="\begin{aligned}\sin(bt_r+\beta)&amp;=0,\\bt_r+\beta&amp;=\pi\quad(0&lt;\beta&lt;\pi/2),\\t_r&amp;=\frac{\pi-\beta}b.\end{aligned}">\begin{aligned}\sin(bt_r+\beta)&amp;=0,\\bt_r+\beta&amp;=\pi\quad(0&lt;\beta&lt;\pi/2),\\t_r&amp;=\frac{\pi-\beta}b.\end{aligned}</div>
+      <p>找最高点就要看斜率。把上节式子写成 <span data-tex="c(t)=1-e^{-at}q(t)">c(t)=1-e^{-at}q(t)</span>，其中 <span data-tex="q(t)=\cos bt+(a/b)\sin bt">q(t)=\cos bt+(a/b)\sin bt</span>。对乘积逐项求导。</p>
+      <div class="math" data-tex="\begin{aligned}q&#x27;(t)&amp;=-b\sin bt+a\cos bt,\\c&#x27;(t)&amp;=e^{-at}[a q(t)-q&#x27;(t)]\\&amp;=e^{-at}\left(\frac{a^2}b+b\right)\sin bt\\&amp;=\frac{\omega_n^2}{b}e^{-at}\sin bt.\end{aligned}">\begin{aligned}q&#x27;(t)&amp;=-b\sin bt+a\cos bt,\\c&#x27;(t)&amp;=e^{-at}[a q(t)-q&#x27;(t)]\\&amp;=e^{-at}\left(\frac{a^2}b+b\right)\sin bt\\&amp;=\frac{\omega_n^2}{b}e^{-at}\sin bt.\end{aligned}</div>
+      <p>导数为零时 <span data-tex="bt=0,\pi,2\pi,\ldots">bt=0,\pi,2\pi,\ldots</span>。零时刻是起点。<span data-tex="bt">bt</span> 经过 <span data-tex="\pi">\pi</span> 时正弦由正转负，曲线由升转降，所以第一个峰在 <span data-tex="t_p=\pi/b">t_p=\pi/b</span>。由此 <span data-tex="t_p-t_r=\beta/b">t_p-t_r=\beta/b</span>。</p>
+      <h3>为什么超调只看阻尼比</h3>
+      <p>超调要看“多走了多少”占“最终走了多少”的比例。在零起点、正终值下，超调比例 <span data-tex="M_p=[c(t_p)-c(\infty)]/c(\infty)">M_p=[c(t_p)-c(\infty)]/c(\infty)</span>，写成百分数就是 <span data-tex="\sigma\%=M_p\times100\%">\sigma\%=M_p\times100\%</span>。</p>
+      <p>在首峰处，<span data-tex="\cos(bt_p)=-1">\cos(bt_p)=-1</span>、<span data-tex="\sin(bt_p)=0">\sin(bt_p)=0</span>，代回响应式。</p>
+      <div class="math" data-tex="\begin{aligned}c(t_p)&amp;=1-e^{-at_p}(-1+0)=1+e^{-at_p},\\M_p&amp;=e^{-at_p}=e^{-\pi a/b}\\&amp;=\exp\!\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right).\end{aligned}">\begin{aligned}c(t_p)&amp;=1-e^{-at_p}(-1+0)=1+e^{-at_p},\\M_p&amp;=e^{-at_p}=e^{-\pi a/b}\\&amp;=\exp\!\left(-\frac{\pi\zeta}{\sqrt{1-\zeta^2}}\right).\end{aligned}</div>
+      <p><span data-tex="a">a</span> 和 <span data-tex="b">b</span> 都带 <span data-tex="\omega_n">\omega_n</span>，相除时约掉了。若整个曲线乘正数，例如稳态值变成 10，峰值也乘 10，比例仍相同。只有标准无零点系统才能直接用这一结论。</p>
+      <h3>调节时间为什么有 3、3.5、4 三个数</h3>
+      <a class="source-image" href="media/second3-slide38.png"><img loading="lazy" src="media/second3-slide38.png" alt="第 3 章课件第 38 页 · 误差带、振荡周期和振荡次数" width="1051" height="743"></a><p><small>第 3 章课件第 38 页 · 误差带、振荡周期和振荡次数</small></p>
+      <p>允许相对偏差记作 <span data-tex="\Delta">\Delta</span>。单位稳态值下要 <span data-tex="|1-c(t)|\le\Delta">|1-c(t)|\le\Delta</span>。由 <span data-tex="|\sin(bt+\beta)|\le1">|\sin(bt+\beta)|\le1</span>，即使把振荡项按最大可能值计算，也有</p>
+      <div class="math" data-tex="\begin{aligned}|1-c(t)|&amp;\le\frac{e^{-at}}{\sqrt{1-\zeta^2}},\\e^{-at_{\rm env}}&amp;=\Delta\sqrt{1-\zeta^2},\\t_{\rm env}&amp;=\frac{-\ln(\Delta\sqrt{1-\zeta^2})}{a}.\end{aligned}">\begin{aligned}|1-c(t)|&amp;\le\frac{e^{-at}}{\sqrt{1-\zeta^2}},\\e^{-at_{\rm env}}&amp;=\Delta\sqrt{1-\zeta^2},\\t_{\rm env}&amp;=\frac{-\ln(\Delta\sqrt{1-\zeta^2})}{a}.\end{aligned}</div>
+      <p>这里 <span data-tex="\ln">\ln</span> 是自然对数。<span data-tex="t_{\rm env}">t_{\rm env}</span> 是包络保证进带的时间，实际曲线可以更早停稳。课件简算忽略根号修正，取 <span data-tex="-\ln0.05=2.996\approx3">-\ln0.05=2.996\approx3</span>、<span data-tex="-\ln0.02=3.912\approx4">-\ln0.02=3.912\approx4</span>。手写笔记在常用阻尼范围按较保守的 5% 包络估算，取 <span data-tex="3.5/a">3.5/a</span>。</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">题目给的条件</th><th scope="col">卷面写法</th></tr></thead><tbody>
+      <tr><th scope="row">2% 带，按课件近似</th><td><span data-tex="t_s\approx4/a">t_s\approx4/a</span></td></tr>
+      <tr><th scope="row">5% 带，按课件近似</th><td><span data-tex="t_s\approx3/a">t_s\approx3/a</span></td></tr>
+      <tr><th scope="row">5% 带，按笔记常用估算</th><td><span data-tex="t_s\approx3.5/a">t_s\approx3.5/a</span>，笔记标注约 <span data-tex="0.2&lt;\zeta&lt;0.8">0.2&lt;\zeta&lt;0.8</span></td></tr>
+      <tr><th scope="row">题目问实际调节时间</th><td>求响应与两条边界的最后交点，再验证以后不出带</td></tr>
+      </tbody></table></div>
+      <p>课件最后两行的 <span data-tex="T_d">T_d</span> 是一个完整振荡的周期，注意大写 <span data-tex="T">T</span>。正弦相位走过 <span data-tex="2\pi">2\pi</span>，故 <span data-tex="T_d=2\pi/b=2t_p">T_d=2\pi/b=2t_p</span>。振荡次数 <span data-tex="N\approx t_s/T_d">N\approx t_s/T_d</span>。例如 2% 时 <span data-tex="N\approx(4/a)/(2\pi/b)=2b/(\pi a)">N\approx(4/a)/(2\pi/b)=2b/(\pi a)</span>，5% 时按课件为 <span data-tex="1.5b/(\pi a)">1.5b/(\pi a)</span>，这是折算的周期数。</p>
+      <h3 id="gain-metrics">接着算笔记第 23 页的增益题</h3>
+      <p><a href="#model">回看原图与前两步</a>。已知 <span data-tex="K=10">K=10</span> 时 <span data-tex="\omega_n=10\,\mathrm{rad/s}">\omega_n=10\,\mathrm{rad/s}</span>，<span data-tex="\zeta=0.5">\zeta=0.5</span>。现在求单位阶跃动态指标。分子为常数且欠阻尼，可以用上面刚推的公式。</p>
+      <div class="math" data-tex="\begin{aligned}a&amp;=0.5\times10=5\ \mathrm{s^{-1}},\\b&amp;=\sqrt{10^2-5^2}=5\sqrt3\ \mathrm{rad/s},\\\beta&amp;=\arccos(0.5)=\pi/3,\\t_r&amp;=\frac{\pi-\pi/3}{5\sqrt3}\approx0.242\ \mathrm{s},\\t_p&amp;=\frac{\pi}{5\sqrt3}\approx0.363\ \mathrm{s},\\\sigma\%&amp;=e^{-\pi/\sqrt3}\times100\%\approx16.30\%,\\t_s&amp;\approx\frac{3.5}{5}=0.70\ \mathrm{s}\quad(5\%,\ \text{笔记}).\end{aligned}">\begin{aligned}a&amp;=0.5\times10=5\ \mathrm{s^{-1}},\\b&amp;=\sqrt{10^2-5^2}=5\sqrt3\ \mathrm{rad/s},\\\beta&amp;=\arccos(0.5)=\pi/3,\\t_r&amp;=\frac{\pi-\pi/3}{5\sqrt3}\approx0.242\ \mathrm{s},\\t_p&amp;=\frac{\pi}{5\sqrt3}\approx0.363\ \mathrm{s},\\\sigma\%&amp;=e^{-\pi/\sqrt3}\times100\%\approx16.30\%,\\t_s&amp;\approx\frac{3.5}{5}=0.70\ \mathrm{s}\quad(5\%,\ \text{笔记}).\end{aligned}</div>
+      <p>于是目标为 100 mm 时第一次最高约 116.3 mm，首峰比第一次经过目标晚约 0.121 s。若按课件的 5% 简式则是 <span data-tex="3/5=0.60\,\mathrm{s}">3/5=0.60\,\mathrm{s}</span>，请在结果旁写清采用哪一种。</p>
+      <p class="note">小结　先找终值再量超出部分。题目写“20%”时，代入对数的数是 0.20。求时间要辨认 <span data-tex="t_p">t_p</span> 和 <span data-tex="t_s">t_s</span>，前者由振荡快慢决定，后者的常用估算主要看衰减快慢。</p>
+      </section>
+      <section id="lab">
+      <h2>移动极点，观察曲线怎样变化</h2>
+      <a class="source-image" href="media/second3-move.png"><img loading="lazy" src="media/second3-move.png" alt="手写笔记第 24 页 · 向左移动、向上移动与沿射线移动" width="1141" height="587"></a><p><small>手写笔记第 24 页 · 向左移动、向上移动与沿射线移动</small></p>
+      <a class="source-image" href="media/second3-slide33.png"><img loading="lazy" src="media/second3-slide33.png" alt="第 3 章课件第 33 页 · 先找出阻尼比增大后峰值较低的曲线" width="1051" height="691"></a><p><small>第 3 章课件第 33 页 · 先找出阻尼比增大后峰值较低的曲线</small></p>
+      <p>看笔记左下角的两组箭头。横向向左代表 <span data-tex="a">a</span> 变大，竖直向上代表 <span data-tex="b">b</span> 变大。沿着同一条从原点发出的射线移动，横竖边按比例一起变，<span data-tex="\beta">\beta</span> 和 <span data-tex="\zeta">\zeta</span> 不变。用实验把这个几何关系和阶跃曲线对照。</p>
+      <iframe class="lab-frame" src="lab/second-order.html" title="二阶系统阶跃响应和闭环极点联动实验" loading="lazy"></iframe>
+      <p><a href="lab/second-order.html">单独打开实验</a></p>
+      <h3>随堂计算　核对实验初值的读数</h3>
+      <p><b>已知与所求</b>　把实验设为 <span data-tex="\omega_n=5">\omega_n=5</span>、<span data-tex="\zeta=0.60">\zeta=0.60</span>，对应 <span data-tex="\Phi(s)=25/(s^2+6s+25)">\Phi(s)=25/(s^2+6s+25)</span>。先在纸上算一遍四个指标和单位阶跃稳态误差，再和图上比较。</p>
+      <p><b>第一步。</b>由 <span data-tex="\omega_n^2=25">\omega_n^2=25</span> 得 <span data-tex="\omega_n=5\,\mathrm{rad/s}">\omega_n=5\,\mathrm{rad/s}</span>。由 <span data-tex="2\zeta\omega_n=6">2\zeta\omega_n=6</span> 得 <span data-tex="\zeta=6/(2\times5)=0.60">\zeta=6/(2\times5)=0.60</span>。因此 <span data-tex="a=3\,\mathrm{s^{-1}}">a=3\,\mathrm{s^{-1}}</span>，<span data-tex="b=\sqrt{25-9}=4\,\mathrm{rad/s}">b=\sqrt{25-9}=4\,\mathrm{rad/s}</span>，两极点为 <span data-tex="-3\pm j4">-3\pm j4</span>，<span data-tex="\beta=\arccos(0.6)=0.9273\,\mathrm{rad}">\beta=\arccos(0.6)=0.9273\,\mathrm{rad}</span>。</p>
+      <p><b>第二步。</b>用标准欠阻尼公式，2% 带按课件简算。</p>
+      <div class="math" data-tex="\begin{aligned} t_r&amp;=\frac{\pi-0.9273}{4}\approx0.554\,\mathrm{s},\\t_p&amp;=\frac\pi4\approx0.785\,\mathrm{s},\\\sigma\%&amp;=e^{-3\pi/4}\times100\%\approx9.48\%,\\t_s&amp;\approx\frac43\approx1.33\,\mathrm{s}.\end{aligned}">\begin{aligned} t_r&amp;=\frac{\pi-0.9273}{4}\approx0.554\,\mathrm{s},\\t_p&amp;=\frac\pi4\approx0.785\,\mathrm{s},\\\sigma\%&amp;=e^{-3\pi/4}\times100\%\approx9.48\%,\\t_s&amp;\approx\frac43\approx1.33\,\mathrm{s}.\end{aligned}</div>
+      <p><b>第三步。</b>两极点都在左半平面，单位阶跃终值 <span data-tex="c(\infty)=\lim_{s\to0}s\Phi(s)/s=25/25=1">c(\infty)=\lim_{s\to0}s\Phi(s)/s=25/25=1</span>，故 <span data-tex="e_{\rm ss}=1-1=0">e_{\rm ss}=1-1=0</span>。图中首峰约 1.095。实验中调节时间按曲线实际最后进带读数，与 <span data-tex="4/3">4/3</span> 可以不同。</p>
+      <p><b>再动两次滑块。</b>固定 <span data-tex="\omega_n=5">\omega_n=5</span>，将 <span data-tex="\zeta">\zeta</span> 从 0.60 改为 0.80，<span data-tex="a">a</span> 从 3 变为 4，<span data-tex="b">b</span> 从 4 变为 3。超调降到 <span data-tex="e^{-4\pi/3}\times100\%\approx1.52\%">e^{-4\pi/3}\times100\%\approx1.52\%</span>，首峰却推迟到 <span data-tex="\pi/3\approx1.05\,\mathrm{s}">\pi/3\approx1.05\,\mathrm{s}</span>。再恢复 <span data-tex="\zeta=0.60">\zeta=0.60</span>，把 <span data-tex="\omega_n">\omega_n</span> 从 5 改为 8，时间都乘 <span data-tex="5/8">5/8</span>，超调不变。</p>
+      <h3>笔记例题　把超调要求画到复平面上</h3>
+      <a class="source-image" href="media/second3-sector.png"><img loading="lazy" src="media/second3-sector.png" alt="手写笔记第 25 页上题 · 用角度和半径圈出允许极点区域" width="1141" height="370"></a><p><small>手写笔记第 25 页上题 · 用角度和半径圈出允许极点区域</small></p>
+      <p><b>已知与所求</b>　<span data-tex="5\%\le\sigma\%\le16.3\%">5\%\le\sigma\%\le16.3\%</span>，<span data-tex="2&lt;\omega_n\le5">2&lt;\omega_n\le5</span>，求满足条件的极点区域。先将超调约束换成角度，再用自然频率画圆弧。</p>
+      <p>由 <span data-tex="M_p=e^{-\pi a/b}">M_p=e^{-\pi a/b}</span> 可知 <span data-tex="-\ln M_p=\pi a/b">-\ln M_p=\pi a/b</span>，又 <span data-tex="b/a=\tan\beta">b/a=\tan\beta</span>，故 <span data-tex="\beta=\arctan[\pi/(-\ln M_p)]">\beta=\arctan[\pi/(-\ln M_p)]</span>。代入 0.05 和 0.163 得 <span data-tex="46.36^\circ\le\beta\le60.00^\circ">46.36^\circ\le\beta\le60.00^\circ</span>，阻尼比约 <span data-tex="0.5000\le\zeta\le0.6901">0.5000\le\zeta\le0.6901</span>。</p>
+      <p>以原点为圆心，画半径 2 的虚线圆和半径 5 的实线圆。在负实轴上、下各量出这两条角度边界，取环形区域内两块互为镜像的扇形。笔记将 5% 粗配成 <span data-tex="45^\circ">45^\circ</span>，该角精算是 <span data-tex="e^{-\pi}\approx4.32\%">e^{-\pi}\approx4.32\%</span>，精确画界时应按对数反算。</p>
+      <p class="note">小结　同一射线超调相同，同一水平线峰值时间相同，同一竖线按课件简式估出的调节时间相同。后两条以欠阻尼共轭极点的上半平面点来比较。</p>
+      </section>
+      <section id="exam-example">
+      <h2>拿到曲线和指标，怎样反求参数</h2>
+      <a class="source-image" href="media/second3-inverse.png"><img loading="lazy" src="media/second3-inverse.png" alt="手写笔记第 23 页下题 · 终值为 2，峰值为 2.18" width="1141" height="201"></a><p><small>手写笔记第 23 页下题 · 终值为 2，峰值为 2.18</small></p>
+      <a class="source-image" href="media/second3-slide39.png"><img loading="lazy" src="media/second3-slide39.png" alt="第 3 章课件第 39 页 · 例 3-1，给超调量与峰值时间求反馈参数" width="1051" height="310"></a><p><small>第 3 章课件第 39 页 · 例 3-1，给超调量与峰值时间求反馈参数</small></p>
+      <h3>两个回路的增益放在哪里</h3>
+      <p>笔记图里 <span data-tex="K_1">K_1</span> 在比较点左边。沿反馈箭头走一圈不会经过它，所以它只放大指令。课件图的 <span data-tex="K">K</span> 在闭环里面，反馈又带 <span data-tex="1+\tau s">1+\tau s</span>，所以它会参与决定分母。<b>先认清位置，再决定哪些参数应该出现在特征方程里。</b></p>
+      <p><b>第一种入口，给首峰时间。</b>由 <span data-tex="t_p=\pi/b">t_p=\pi/b</span> 和 <span data-tex="M_p=e^{-at_p}">M_p=e^{-at_p}</span> 得 <span data-tex="b=\pi/t_p">b=\pi/t_p</span>，<span data-tex="\ln M_p=-at_p">\ln M_p=-at_p</span>，即 <span data-tex="a=-\ln M_p/t_p">a=-\ln M_p/t_p</span>。有了这两条直角边就能求 <span data-tex="\omega_n">\omega_n</span> 和 <span data-tex="\zeta">\zeta</span>。</p>
+      <p><b>第二种入口，给调节时间。</b>2% 带按课件用 <span data-tex="a\approx4/t_s">a\approx4/t_s</span>，再从超调求 <span data-tex="\zeta">\zeta</span>。记 <span data-tex="L=-\ln M_p&gt;0">L=-\ln M_p&gt;0</span>，两边平方并移项。</p>
+      <div class="math" data-tex="\begin{aligned}L&amp;=\frac{\pi\zeta}{\sqrt{1-\zeta^2}},\\ L^2(1-\zeta^2)&amp;=\pi^2\zeta^2,\\L^2&amp;=(\pi^2+L^2)\zeta^2,\\\zeta&amp;=\frac L{\sqrt{\pi^2+L^2}},\qquad \omega_n=\frac a\zeta.\end{aligned}">\begin{aligned}L&amp;=\frac{\pi\zeta}{\sqrt{1-\zeta^2}},\\ L^2(1-\zeta^2)&amp;=\pi^2\zeta^2,\\L^2&amp;=(\pi^2+L^2)\zeta^2,\\\zeta&amp;=\frac L{\sqrt{\pi^2+L^2}},\qquad \omega_n=\frac a\zeta.\end{aligned}</div>
+      <h3>笔记原题　为什么终值能直接确定 K₁</h3>
+      <p><b>已知与所求</b>　按上面的笔记图，由单位阶跃响应反求 <span data-tex="K_1,K_2,a">K_1,K_2,a</span>。为免和图中的系数 <span data-tex="a">a</span> 混淆，本题把极点的衰减率暂写作 <span data-tex="\alpha">\alpha</span>。</p>
+      <p><b>第一步，写出闭环。</b>比较点输入是 <span data-tex="K_1R-C">K_1R-C</span>，所以 <span data-tex="s(s+a)C=K_2(K_1R-C)">s(s+a)C=K_2(K_1R-C)</span>。把右侧的 <span data-tex="-K_2C">-K_2C</span> 移过来，有</p>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{K_1K_2}{s^2+as+K_2},\\ c(\infty)&amp;=\Phi(0)=K_1=2.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{K_1K_2}{s^2+as+K_2},\\ c(\infty)&amp;=\Phi(0)=K_1=2.\end{aligned}</div>
+      <p><b>第二步，按真实终值归一化。</b>从图读得 <span data-tex="t_p=0.75\,\mathrm{s}">t_p=0.75\,\mathrm{s}</span>，<span data-tex="M_p=(2.18-2)/2=0.09">M_p=(2.18-2)/2=0.09</span>。</p>
+      <div class="math" data-tex="\begin{aligned}\alpha&amp;=-\frac{\ln0.09}{0.75}=3.2106\ \mathrm{s^{-1}},\\ b&amp;=\frac{\pi}{0.75}=4.1888\ \mathrm{rad/s},\\ K_2&amp;=\alpha^2+b^2\approx27.854,\qquad a=2\alpha\approx6.421.\end{aligned}">\begin{aligned}\alpha&amp;=-\frac{\ln0.09}{0.75}=3.2106\ \mathrm{s^{-1}},\\ b&amp;=\frac{\pi}{0.75}=4.1888\ \mathrm{rad/s},\\ K_2&amp;=\alpha^2+b^2\approx27.854,\qquad a=2\alpha\approx6.421.\end{aligned}</div>
+      <p>由 <span data-tex="\omega_n=\sqrt{K_2}=5.278\,\mathrm{rad/s}">\omega_n=\sqrt{K_2}=5.278\,\mathrm{rad/s}</span>、<span data-tex="\zeta=\alpha/\omega_n\approx0.608">\zeta=\alpha/\omega_n\approx0.608</span>，可验算为欠阻尼。若误把超出的 0.18 直接当超调比例，后面的参数都会错。</p>
+      <h3>课件例 3-1　同样给首峰时间，反馈里多了微分</h3>
+      <p><b>读题。</b>原图给 <span data-tex="M_p=0.20">M_p=0.20</span>、<span data-tex="t_p=1\,\mathrm{s}">t_p=1\,\mathrm{s}</span>。求 <span data-tex="K,\tau">K,\tau</span> 及 <span data-tex="t_s,t_d,t_r,N">t_s,t_d,t_r,N</span>。设前向块 <span data-tex="P=K/[s(s+1)]">P=K/[s(s+1)]</span>，反馈块 <span data-tex="H=1+\tau s">H=1+\tau s</span>。代入非单位负反馈公式 <span data-tex="\Phi=P/(1+PH)">\Phi=P/(1+PH)</span>。</p>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac K{s(s+1)+K(1+\tau s)}\\&amp;=\frac K{s^2+(1+K\tau)s+K},\\a&amp;=-\frac{\ln0.20}1=1.6094\ \mathrm{s^{-1}},\quad b=\pi\ \mathrm{rad/s},\\ K&amp;=a^2+b^2\approx12.460,\\ 1+K\tau&amp;=2a\Rightarrow\tau=\frac{2a-1}K\approx0.1781\,\mathrm{s}.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac K{s(s+1)+K(1+\tau s)}\\&amp;=\frac K{s^2+(1+K\tau)s+K},\\a&amp;=-\frac{\ln0.20}1=1.6094\ \mathrm{s^{-1}},\quad b=\pi\ \mathrm{rad/s},\\ K&amp;=a^2+b^2\approx12.460,\\ 1+K\tau&amp;=2a\Rightarrow\tau=\frac{2a-1}K\approx0.1781\,\mathrm{s}.\end{aligned}</div>
+      <p>接着求 <span data-tex="\omega_n=\sqrt{12.460}\approx3.530\,\mathrm{rad/s}">\omega_n=\sqrt{12.460}\approx3.530\,\mathrm{rad/s}</span>、<span data-tex="\zeta=a/\omega_n\approx0.456">\zeta=a/\omega_n\approx0.456</span>。<span data-tex="t_r=(\pi-\arccos0.456)/\pi\approx0.651\,\mathrm{s}">t_r=(\pi-\arccos0.456)/\pi\approx0.651\,\mathrm{s}</span>，<span data-tex="T_d=2\pi/\pi=2\,\mathrm{s}">T_d=2\pi/\pi=2\,\mathrm{s}</span>。误差带未指定，按课件分列。</p>
+      <div class="math" data-tex="\begin{aligned}2\%:\quad t_s&amp;\approx4/1.6094=2.485\,\mathrm{s},\quad N\approx2.485/2=1.243,\\5\%:\quad t_s&amp;\approx3/1.6094=1.864\,\mathrm{s},\quad N\approx1.864/2=0.932.\end{aligned}">\begin{aligned}2\%:\quad t_s&amp;\approx4/1.6094=2.485\,\mathrm{s},\quad N\approx2.485/2=1.243,\\5\%:\quad t_s&amp;\approx3/1.6094=1.864\,\mathrm{s},\quad N\approx1.864/2=0.932.\end{aligned}</div>
+      <p><span data-tex="t_d">t_d</span> 用第一次到达一半求。把已算的 <span data-tex="a,b">a,b</span> 代入 <span data-tex="c(t)=1-e^{-at}[\cos bt+(a/b)\sin bt]">c(t)=1-e^{-at}[\cos bt+(a/b)\sin bt]</span>，得到 <span data-tex="c(0.35)\approx0.4817">c(0.35)\approx0.4817</span>、<span data-tex="c(0.36)\approx0.5018">c(0.36)\approx0.5018</span>。在两者之间逐次折半得 <span data-tex="t_d\approx0.359\,\mathrm{s}">t_d\approx0.359\,\mathrm{s}</span>。顺序 <span data-tex="t_d&lt;t_r&lt;t_p">t_d&lt;t_r&lt;t_p</span> 合理。</p>
+      <h3>04 级 A 卷第三题　16 分的随动系统</h3>
+      <a class="source-image" href="media/second-order-exam.png"><img loading="lazy" src="media/second-order-exam.png" alt="04 级 A 卷第 3 页 · 先按 2% 带设计，再求斜坡误差" width="1100" height="222"></a><p><small>04 级 A 卷第 3 页 · 先按 2% 带设计，再求斜坡误差</small></p>
+      <p><b>已知与所求</b>　超调 20%，调节时间为 1 s，误差带 2%。求 <span data-tex="K_1,K_2">K_1,K_2</span>，并求 <span data-tex="r(t)=t">r(t)=t</span> 时的稳态误差。注意这次的 1 s 是调节时间！而且 <span data-tex="K_1">K_1</span> 在外环内、测速内环外。</p>
+      <h4>第一步　从内到外化简</h4>
+      <p>对象为 <span data-tex="5/[s(s+1)]">5/[s(s+1)]</span>，内反馈为 <span data-tex="K_2s">K_2s</span>。相乘时分母里的 <span data-tex="s">s</span> 被约掉，得到 <span data-tex="5K_2/(s+1)">5K_2/(s+1)</span>。先闭内环，用 <span data-tex="s(s+1)">s(s+1)</span> 清掉复合分式，再乘外面的 <span data-tex="K_1">K_1</span>。</p>
+      <div class="math" data-tex="\begin{aligned}G_{\rm in}(s)&amp;=\frac{\dfrac{5}{s(s+1)}}{1+\dfrac{5K_2}{s+1}}\\&amp;=\frac5{s(s+1)+5K_2s}\\&amp;=\frac5{s(s+1+5K_2)},\\G(s)&amp;=K_1G_{\rm in}(s)=\frac{5K_1}{s(s+1+5K_2)}.\end{aligned}">\begin{aligned}G_{\rm in}(s)&amp;=\frac{\dfrac{5}{s(s+1)}}{1+\dfrac{5K_2}{s+1}}\\&amp;=\frac5{s(s+1)+5K_2s}\\&amp;=\frac5{s(s+1+5K_2)},\\G(s)&amp;=K_1G_{\rm in}(s)=\frac{5K_1}{s(s+1+5K_2)}.\end{aligned}</div>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac G{1+G}=\frac{5K_1}{s(s+1+5K_2)+5K_1}\\&amp;=\frac{5K_1}{s^2+(1+5K_2)s+5K_1},\\\omega_n^2&amp;=5K_1,\qquad 2\zeta\omega_n=1+5K_2.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac G{1+G}=\frac{5K_1}{s(s+1+5K_2)+5K_1}\\&amp;=\frac{5K_1}{s^2+(1+5K_2)s+5K_1},\\\omega_n^2&amp;=5K_1,\qquad 2\zeta\omega_n=1+5K_2.\end{aligned}</div>
+      <h4>第二步　调节时间先确定 K₂</h4>
+      <div class="math" data-tex="\begin{aligned}t_s&amp;\approx\frac4{\zeta\omega_n}=\frac8{1+5K_2}=1\,\mathrm{s},\\1+5K_2&amp;=8\Rightarrow K_2=\frac{8-1}5=1.40.\end{aligned}">\begin{aligned}t_s&amp;\approx\frac4{\zeta\omega_n}=\frac8{1+5K_2}=1\,\mathrm{s},\\1+5K_2&amp;=8\Rightarrow K_2=\frac{8-1}5=1.40.\end{aligned}</div>
+      <h4>第三步　用超调反求阻尼比和 K₁</h4>
+      <div class="math" data-tex="\begin{aligned} L&amp;=-\ln0.20=1.60944,\\\zeta&amp;=\frac{1.60944}{\sqrt{\pi^2+1.60944^2}}\approx0.45595,\\\omega_n&amp;\approx4/0.45595=8.7729\,\mathrm{rad/s},\\K_1&amp;=\omega_n^2/5\approx15.39.\end{aligned}">\begin{aligned} L&amp;=-\ln0.20=1.60944,\\\zeta&amp;=\frac{1.60944}{\sqrt{\pi^2+1.60944^2}}\approx0.45595,\\\omega_n&amp;\approx4/0.45595=8.7729\,\mathrm{rad/s},\\K_1&amp;=\omega_n^2/5\approx15.39.\end{aligned}</div>
+      <h4>第四步　换输入，再算误差</h4>
+      <p>分母两根实部为 <span data-tex="-4">-4</span>，闭环稳定。单位负反馈有 <span data-tex="E=R-C=R/(1+G)">E=R-C=R/(1+G)</span>。单位斜坡 <span data-tex="R(s)=1/s^2">R(s)=1/s^2</span>。当 <span data-tex="sE(s)">sE(s)</span> 的极点都在左半平面，用终值定理求最终落后量。</p>
+      <div class="math" data-tex="\begin{aligned} e_{\rm ss}&amp;=\lim_{s\to0}s\frac{1/s^2}{1+5K_1/[s(s+8)]}\\&amp;=\lim_{s\to0}\frac{s+8}{s(s+8)+5K_1}\\&amp;=\frac8{5K_1}\approx0.10395.\end{aligned}">\begin{aligned} e_{\rm ss}&amp;=\lim_{s\to0}s\frac{1/s^2}{1+5K_1/[s(s+8)]}\\&amp;=\lim_{s\to0}\frac{s+8}{s(s+8)+5K_1}\\&amp;=\frac8{5K_1}\approx0.10395.\end{aligned}</div>
+      <a class="source-image" href="media/second3-exam2004akey.png"><img loading="lazy" src="media/second3-exam2004akey.png" alt="04 级 A 卷评分细则第 2 页 · 第三题的四个步骤各 4 分" width="1251" height="591"></a><p><small>04 级 A 卷评分细则第 2 页 · 第三题的四个步骤各 4 分</small></p>
+      <p><b>对照细则。</b>原答案把 <span data-tex="\zeta^2\approx0.20789">\zeta^2\approx0.20789</span> 先取成 0.2，所以算出 <span data-tex="K_1=16">K_1=16</span>、<span data-tex="e_{\rm ss}=0.1">e_{\rm ss}=0.1</span>。上面同样使用课件的调节时间近似，反算时多保留几位。两种取法的误差保留两位小数均为 0.10。答卷上要保留结构化简、时间条件、超调条件、换输入后求误差这四段。</p>
+      <h3>05 级 A 卷第三题第 1 问　看清最后一行的输入</h3>
+      <a class="source-image" href="media/second3-exam2005a.png"><img loading="lazy" src="media/second3-exam2005a.png" alt="05 级 A 卷第 3 页 · 图给单位阶跃响应，题干要求 r(t) 为单位阶跃时的稳态误差" width="1251" height="268"></a><p><small>05 级 A 卷第 3 页 · 图给单位阶跃响应，题干要求 r(t) 为单位阶跃时的稳态误差</small></p>
+      <p><b>读图与识别。</b>已知终值 1、首峰 1.3、峰值时间 0.1 s，求单位负反馈的开环传递函数和稳态误差。按本题所采用的标准无零点二阶模型，先反求闭环分母，再还原开环。如果允许未知附加零点，仅凭这三个读数一般不能唯一确定模型。</p>
+      <div class="math" data-tex="\begin{aligned}M_p&amp;=\frac{1.3-1}{1}=0.30,\qquad L=-\ln0.30=1.20397,\\\zeta&amp;=\frac L{\sqrt{\pi^2+L^2}}\approx0.35786,\\b&amp;=\frac\pi{0.1}=31.4159\,\mathrm{rad/s},\\\omega_n&amp;=\frac b{\sqrt{1-\zeta^2}}\approx33.644\,\mathrm{rad/s}.\end{aligned}">\begin{aligned}M_p&amp;=\frac{1.3-1}{1}=0.30,\qquad L=-\ln0.30=1.20397,\\\zeta&amp;=\frac L{\sqrt{\pi^2+L^2}}\approx0.35786,\\b&amp;=\frac\pi{0.1}=31.4159\,\mathrm{rad/s},\\\omega_n&amp;=\frac b{\sqrt{1-\zeta^2}}\approx33.644\,\mathrm{rad/s}.\end{aligned}</div>
+      <p>于是 <span data-tex="\omega_n^2\approx1131.92">\omega_n^2\approx1131.92</span>，<span data-tex="2\zeta\omega_n\approx24.08">2\zeta\omega_n\approx24.08</span>。取终值为 1，分子等于分母常数项。由 <span data-tex="\Phi(1+G)=G">\Phi(1+G)=G</span>，移项得到 <span data-tex="G(1-\Phi)=\Phi">G(1-\Phi)=\Phi</span>。</p>
+      <div class="math" data-tex="\begin{aligned}D(s)&amp;=s^2+24.08s+1131.92,\\ G(s)&amp;\approx\frac{1131.92/D(s)}{1-1131.92/D(s)}\\ &amp;=\frac{1131.92}{s(s+24.08)}.\end{aligned}">\begin{aligned}D(s)&amp;=s^2+24.08s+1131.92,\\ G(s)&amp;\approx\frac{1131.92/D(s)}{1-1131.92/D(s)}\\ &amp;=\frac{1131.92}{s(s+24.08)}.\end{aligned}</div>
+      <p>对题面 <span data-tex="r(t)=1(t)">r(t)=1(t)</span>，<span data-tex="R(s)=1/s">R(s)=1/s</span>。闭环稳定，<span data-tex="e_{\rm ss}=\lim_{s\to0}1/[1+G(s)]=0">e_{\rm ss}=\lim_{s\to0}1/[1+G(s)]=0</span>。也可以直接从图读 <span data-tex="1-1=0">1-1=0</span>。</p>
+      <a class="source-image" href="media/second3-exam2005akey.png"><img loading="lazy" src="media/second3-exam2005akey.png" alt="05 级 A 卷评分细则第 2 页 · 最后一行写的是单位斜坡" width="1251" height="447"></a><p><small>05 级 A 卷评分细则第 2 页 · 最后一行写的是单位斜坡</small></p>
+      <p><b>题面与细则有差异。</b>若按细则改为斜坡，<span data-tex="R(s)=1/s^2">R(s)=1/s^2</span>，则 <span data-tex="e_{\rm ss}=\lim_{s\to0}1/[s+sG(s)]=24.08/1131.92\approx0.0213">e_{\rm ss}=\lim_{s\to0}1/[s+sG(s)]=24.08/1131.92\approx0.0213</span>。细则给出约 0.022。即使采用细则中的 <span data-tex="K=46.65">K=46.65</span>，<span data-tex="1/K">1/K</span> 也约为 0.02144。差别在近似，最要紧的是先区分两种输入。前两项参数各 2 分，开环 2 分，误差计算 3 分。答题先标明输入，单位阶跃下误差是零。</p>
+      <p class="note">小结　给峰值时间就先求虚部，给调节时间先求实部的绝对值。接着比较闭环分母，最后回到题目检查问的是开环还是闭环、阶跃还是斜坡。</p>
+      </section>
+      <section id="impulse">
+      <h2>轻推一下，和持续施力有什么区别？</h2>
+      <a class="source-image" href="media/second3-impulse.png"><img loading="lazy" src="media/second3-impulse.png" alt="手写笔记第 22 页 · 阶跃响应的导数等于脉冲响应" width="1141" height="241"></a><p><small>手写笔记第 22 页 · 阶跃响应的导数等于脉冲响应</small></p>
+      <a class="source-image" href="media/second3-slide51.png"><img loading="lazy" src="media/second3-slide51.png" alt="第 3 章课件第 51 页 · 黑线是阶跃响应，红线是脉冲响应" width="1051" height="785"></a><p><small>第 3 章课件第 51 页 · 黑线是阶跃响应，红线是脉冲响应</small></p>
+      <h3>红线过零时，黑线为什么正好到峰顶</h3>
+      <p>阶跃像从某一刻起一直施加恒定的力，单位脉冲则像时间极短、总冲量为 1 的一次敲击。笔记把阶跃响应写成 <span data-tex="h(t)">h(t)</span>，把单位脉冲响应写成 <span data-tex="k(t)">k(t)</span>。这里 <span data-tex="k(t)">k(t)</span> 是函数，与前面弹簧的刚度无关。</p>
+      <p>对同一个零初态线性定常系统，两个输入的变换分别是 <span data-tex="1/s">1/s</span> 和 1，所以阶跃响应的变换为 <span data-tex="\Phi(s)/s">\Phi(s)/s</span>，脉冲响应的变换为 <span data-tex="\Phi(s)">\Phi(s)</span>。又因为这里 <span data-tex="h(0)=0">h(0)=0</span>，</p>
+      <div class="math" data-tex="\begin{aligned}\mathcal L\{h&#x27;(t)\}&amp;=s\frac{\Phi(s)}s-h(0)=\Phi(s),\\k(t)&amp;=h&#x27;(t),\qquad h(t)=\int_0^t k(u)\,\mathrm du.\end{aligned}">\begin{aligned}\mathcal L\{h&#x27;(t)\}&amp;=s\frac{\Phi(s)}s-h(0)=\Phi(s),\\k(t)&amp;=h&#x27;(t),\qquad h(t)=\int_0^t k(u)\,\mathrm du.\end{aligned}</div>
+      <p>看图中蓝色阴影，红线下的有向面积就是黑线累积上升的高度。红线第一次从正变负，黑线斜率也从正变负。欠阻尼时刚才算过的导函数就是 <span data-tex="k(t)">k(t)</span>，其他几种情形也逐项求导即可。</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">情况</th><th scope="col">单位脉冲响应</th></tr></thead><tbody>
+      <tr><th scope="row">无阻尼</th><td><span data-tex="\omega_n\sin(\omega_n t)">\omega_n\sin(\omega_n t)</span></td></tr>
+      <tr><th scope="row">欠阻尼</th><td><span data-tex="(\omega_n^2/b)e^{-at}\sin bt">(\omega_n^2/b)e^{-at}\sin bt</span></td></tr>
+      <tr><th scope="row">临界阻尼</th><td><span data-tex="\omega_n^2te^{-\omega_n t}">\omega_n^2te^{-\omega_n t}</span></td></tr>
+      <tr><th scope="row">过阻尼</th><td><span data-tex="(e^{-t/T_1}-e^{-t/T_2})/(T_1-T_2)">(e^{-t/T_1}-e^{-t/T_2})/(T_1-T_2)</span></td></tr>
+      </tbody></table></div>
+      <h3>如果施力前物体已经在运动</h3>
+      <a class="source-image" href="media/second3-slide57.png"><img loading="lazy" src="media/second3-slide57.png" alt="第 3 章课件第 57 页 · 初始位置和初始速度在拉氏变换中的位置" width="1051" height="625"></a><p><small>第 3 章课件第 57 页 · 初始位置和初始速度在拉氏变换中的位置</small></p>
+      <p>图中 <span data-tex="a_2,a_1,a_0">a_2,a_1,a_0</span> 是二阶、一次和常数项的系数，<span data-tex="b_0">b_0</span> 是输入系数。取 <span data-tex="a_0=b_0">a_0=b_0</span>，整式除以 <span data-tex="a_2">a_2</span>，并把初始位置、初始速度分别写成 <span data-tex="c_0,v_0">c_0,v_0</span>。此时</p>
+      <div class="math" data-tex="\begin{aligned}\ddot c+2a\dot c+\omega_n^2c&amp;=\omega_n^2r,\\ \mathcal L\{\dot c\}&amp;=sC-c_0,\\ \mathcal L\{\ddot c\}&amp;=s^2C-sc_0-v_0.\end{aligned}">\begin{aligned}\ddot c+2a\dot c+\omega_n^2c&amp;=\omega_n^2r,\\ \mathcal L\{\dot c\}&amp;=sC-c_0,\\ \mathcal L\{\ddot c\}&amp;=s^2C-sc_0-v_0.\end{aligned}</div>
+      <p>把两项代入，所有含 <span data-tex="C">C</span> 的项留在左边，初始量移到右边。</p>
+      <div class="math" data-tex="\begin{aligned}(s^2+2as+\omega_n^2)C&amp;=\omega_n^2R+(s+2a)c_0+v_0,\\C&amp;=\underbrace{\Phi R}_{\text{零状态响应}}+\underbrace{\frac{(s+2a)c_0+v_0}{D(s)}}_{\text{零输入响应}}.\end{aligned}">\begin{aligned}(s^2+2as+\omega_n^2)C&amp;=\omega_n^2R+(s+2a)c_0+v_0,\\C&amp;=\underbrace{\Phi R}_{\text{零状态响应}}+\underbrace{\frac{(s+2a)c_0+v_0}{D(s)}}_{\text{零输入响应}}.\end{aligned}</div>
+      <p>前者是假定一开始静止在零位，单独看指令造成的运动。后者是假定没有新指令，只看原有位置和速度造成的运动。欠阻尼时把第二项的分子写成 <span data-tex="c_0(s+a)+(ac_0+v_0)">c_0(s+a)+(ac_0+v_0)</span>，按正余弦变换表还原。</p>
+      <div class="math" data-tex="c_{\rm 初}(t)=e^{-at}\left[c_0\cos bt+\frac{ac_0+v_0}{b}\sin bt\right].">c_{\rm 初}(t)=e^{-at}\left[c_0\cos bt+\frac{ac_0+v_0}{b}\sin bt\right].</div>
+      <h3>随堂推演　同一台机械臂从半程出发</h3>
+      <p>沿用<a href="#lab">实验初值</a> <span data-tex="D(s)=s^2+6s+25">D(s)=s^2+6s+25</span>，给单位阶跃，已知 <span data-tex="c_0=0.5,v_0=0">c_0=0.5,v_0=0</span>，求总响应。由 <span data-tex="2a=6">2a=6</span> 得 <span data-tex="a=3">a=3</span>，<span data-tex="b=\sqrt{25-9}=4">b=\sqrt{25-9}=4</span>。先各算一项，再将同类项合并。</p>
+      <div class="math" data-tex="\begin{aligned}c_{\rm 零状态}&amp;=1-e^{-3t}(\cos4t+0.75\sin4t),\\c_{\rm 初}&amp;=e^{-3t}(0.5\cos4t+0.375\sin4t),\\c(t)&amp;=1-e^{-3t}(0.5\cos4t+0.375\sin4t).\end{aligned}">\begin{aligned}c_{\rm 零状态}&amp;=1-e^{-3t}(\cos4t+0.75\sin4t),\\c_{\rm 初}&amp;=e^{-3t}(0.5\cos4t+0.375\sin4t),\\c(t)&amp;=1-e^{-3t}(0.5\cos4t+0.375\sin4t).\end{aligned}</div>
+      <p>验算 <span data-tex="c(0)=0.5">c(0)=0.5</span>，初速度 <span data-tex="3\times0.5-4\times0.375=0">3\times0.5-4\times0.375=0</span>，终值仍为 1。初始偏离目标的距离只有原来一半，振动幅度也减半。</p>
+      <p class="note">小结　给脉冲时去掉阶跃的 <span data-tex="1/s">1/s</span>。给非零初值时保留导数变换中的初值项。初值改变波形的振幅与相位，分母决定的自然运动形式仍然相同。</p>
+      </section>
+      <section id="improve">
+      <h2>同样一对极点，为什么超调不同？</h2>
+      <a class="source-image" href="media/second-order-improvement.png"><img loading="lazy" src="media/second-order-improvement.png" alt="手写笔记第 25 页 · 原系统、测速反馈、比例加微分的三幅结构图" width="951" height="941"></a><p><small>手写笔记第 25 页 · 原系统、测速反馈、比例加微分的三幅结构图</small></p>
+      <a class="source-image" href="media/second3-slide54.png"><img loading="lazy" src="media/second3-slide54.png" alt="第 3 章课件第 54 页 · 同分母时，附加负实零点带来一个脉冲响应分量" width="1051" height="765"></a><p><small>第 3 章课件第 54 页 · 同分母时，附加负实零点带来一个脉冲响应分量</small></p>
+      <h3>先看微分环节接在哪一根线上</h3>
+      <p>笔记中间的框图从输出引回 <span data-tex="K_ts">K_ts</span>。这里 <span data-tex="sC">sC</span> 对应输出的变化速度，机械臂运动得越快，被扣去的信号越大，类似在运动中施加与速度成比例的阻力。右边框图把误差 <span data-tex="E">E</span> 分成两路，直通是比例作用，乘 <span data-tex="K_ts">K_ts</span> 是微分作用，两路相加就是 PD。它还会响应指令的突然变化。</p>
+      <p>比较图中的 <span data-tex="P(s)=10/[s(s+1)]">P(s)=10/[s(s+1)]</span>，均从静止零位出发，<span data-tex="K_t">K_t</span> 以秒计。测速反馈只在内环，PD 串在前向通路。依次写出等效外环开环，再代入 <span data-tex="\Phi=G/(1+G)">\Phi=G/(1+G)</span>。</p>
+      <h4>第一步　原系统</h4>
+      <div class="math" data-tex="\begin{aligned}G_0&amp;=P=\frac{10}{s(s+1)},\\\Phi_0&amp;=\frac{10}{s(s+1)+10}=\frac{10}{s^2+s+10}.\end{aligned}">\begin{aligned}G_0&amp;=P=\frac{10}{s(s+1)},\\\Phi_0&amp;=\frac{10}{s(s+1)+10}=\frac{10}{s^2+s+10}.\end{aligned}</div>
+      <h4>第二步　测速反馈</h4>
+      <div class="math" data-tex="\begin{aligned}G_{\rm 测}&amp;=\frac P{1+PK_ts}\\ &amp;=\frac{10}{s(s+1)+10K_ts}=\frac{10}{s(s+1+10K_t)},\\\Phi_{\rm 测}&amp;=\frac{10}{s^2+(1+10K_t)s+10}.\end{aligned}">\begin{aligned}G_{\rm 测}&amp;=\frac P{1+PK_ts}\\ &amp;=\frac{10}{s(s+1)+10K_ts}=\frac{10}{s(s+1+10K_t)},\\\Phi_{\rm 测}&amp;=\frac{10}{s^2+(1+10K_t)s+10}.\end{aligned}</div>
+      <h4>第三步　比例加微分</h4>
+      <div class="math" data-tex="\begin{aligned}G_{\rm PD}&amp;=(1+K_ts)P=\frac{10(1+K_ts)}{s(s+1)},\\\Phi_{\rm PD}&amp;=\frac{10(1+K_ts)}{s(s+1)+10(1+K_ts)}\\ &amp;=\frac{10(1+K_ts)}{s^2+(1+10K_t)s+10}.\end{aligned}">\begin{aligned}G_{\rm PD}&amp;=(1+K_ts)P=\frac{10(1+K_ts)}{s(s+1)},\\\Phi_{\rm PD}&amp;=\frac{10(1+K_ts)}{s(s+1)+10(1+K_ts)}\\ &amp;=\frac{10(1+K_ts)}{s^2+(1+10K_t)s+10}.\end{aligned}</div>
+      <p>两种方案的一次项系数都增加 <span data-tex="10K_t">10K_t</span>，常数项都保持 10。于是 <span data-tex="\omega_n=\sqrt{10}">\omega_n=\sqrt{10}</span> 没变，<span data-tex="\zeta">\zeta</span> 都变为 <span data-tex="(1+10K_t)/(2\sqrt{10})">(1+10K_t)/(2\sqrt{10})</span>。但 PD 分子为零的点在 <span data-tex="s=-1/K_t">s=-1/K_t</span>。课件把这个点写成 <span data-tex="-z">-z</span>，其中 <span data-tex="z=1/K_t&gt;0">z=1/K_t&gt;0</span>。</p>
+      <h3>读课件的红线、黑线和蓝线</h3>
+      <p>令两种方案的阶跃响应分别为 <span data-tex="h_{\rm 测}">h_{\rm 测}</span> 和 <span data-tex="h_{\rm PD}">h_{\rm PD}</span>。把 PD 分子分配到两项上，注意单位阶跃的 <span data-tex="1/s">1/s</span>。</p>
+      <div class="math" data-tex="\begin{aligned} C_{\rm PD}&amp;=(1+K_ts)\frac{\Phi_{\rm 测}}s\\&amp;=\frac{\Phi_{\rm 测}}s+K_t\Phi_{\rm 测},\\ h_{\rm PD}(t)&amp;=h_{\rm 测}(t)+K_t h&#x27;_{\rm 测}(t).\end{aligned}">\begin{aligned} C_{\rm PD}&amp;=(1+K_ts)\frac{\Phi_{\rm 测}}s\\&amp;=\frac{\Phi_{\rm 测}}s+K_t\Phi_{\rm 测},\\ h_{\rm PD}(t)&amp;=h_{\rm 测}(t)+K_t h&#x27;_{\rm 测}(t).\end{aligned}</div>
+      <p>黑线是原有的标准阶跃响应，蓝线说明叠加的脉冲分量，红线是合成后的响应。上升段斜率为正，叠加项将曲线往上抬。越靠近虚轴的负实零点对应越大的 <span data-tex="1/z">1/z</span>，在<b>保持分母不变</b>的比较中影响越明显。若直接调整控制器，分母也可能同时改变。</p>
+      <h3>笔记原题　取 Kₜ 为 0.216 s，定量比较三种方案</h3>
+      <a class="source-image" href="media/second3-pdq.png"><img loading="lazy" src="media/second3-pdq.png" alt="手写笔记第 25 页 · 对比开闭环、超调量与调节时间" width="1141" height="235"></a><p><small>手写笔记第 25 页 · 对比开闭环、超调量与调节时间</small></p>
+      <a class="source-image" href="media/second3-pd.png"><img loading="lazy" src="media/second3-pd.png" alt="手写笔记第 26 页 · 三组极点、零点及几何作图法" width="1141" height="757"></a><p><small>手写笔记第 26 页 · 三组极点、零点及几何作图法</small></p>
+      <p><b>识别。</b>上面已经求出开闭环。原系统与测速系统可用标准公式，PD 必须保留分子。先用实部和虚部算两组极点。</p>
+      <div class="math" data-tex="\begin{aligned}a_0&amp;=1/2=0.5,\quad b_0=\sqrt{10-0.5^2}=3.1225,\\a&amp;=(1+10\times0.216)/2=1.58,\\ b&amp;=\sqrt{10-1.58^2}=2.73927.\end{aligned}">\begin{aligned}a_0&amp;=1/2=0.5,\quad b_0=\sqrt{10-0.5^2}=3.1225,\\a&amp;=(1+10\times0.216)/2=1.58,\\ b&amp;=\sqrt{10-1.58^2}=2.73927.\end{aligned}</div>
+      <p>原系统极点为 <span data-tex="-0.5\pm j3.1225">-0.5\pm j3.1225</span>。测速和 PD 极点均为 <span data-tex="-1.58\pm j2.73927">-1.58\pm j2.73927</span>，只有 PD 还有一个零点 <span data-tex="-1/0.216\approx-4.63">-1/0.216\approx-4.63</span>。用 <span data-tex="\zeta=a/\sqrt{10}">\zeta=a/\sqrt{10}</span> 算得阻尼比由 0.1581 增至约 0.4996。</p>
+      <div class="math" data-tex="\begin{aligned}t_{p0}&amp;=\pi/3.1225\approx1.006\,\mathrm{s},\\M_{p0}&amp;=e^{-0.5\times1.006}\approx0.6047,\\t_{p\rm 测}&amp;=\pi/2.73927\approx1.147\,\mathrm{s},\\ M_{p\rm 测}&amp;=e^{-1.58\times1.147}\approx0.1633.\end{aligned}">\begin{aligned}t_{p0}&amp;=\pi/3.1225\approx1.006\,\mathrm{s},\\M_{p0}&amp;=e^{-0.5\times1.006}\approx0.6047,\\t_{p\rm 测}&amp;=\pi/2.73927\approx1.147\,\mathrm{s},\\ M_{p\rm 测}&amp;=e^{-1.58\times1.147}\approx0.1633.\end{aligned}</div>
+      <p><b>PD 怎样算首峰？</b>将 <span data-tex="h&#x27;_{\rm 测}=(10/b)e^{-at}\sin bt">h&#x27;_{\rm 测}=(10/b)e^{-at}\sin bt</span> 代入上面的叠加式，合并正弦项。然后再次求导，寻找第一次由正变负的时刻。</p>
+      <div class="math" data-tex="\begin{aligned}h_{\rm PD}&amp;=1-e^{-at}\left(\cos bt+\frac{a-10K_t}b\sin bt\right),\\h&#x27;_{\rm PD}&amp;=\frac{10}b e^{-at}\left[(1-aK_t)\sin bt+K_tb\cos bt\right].\end{aligned}">\begin{aligned}h_{\rm PD}&amp;=1-e^{-at}\left(\cos bt+\frac{a-10K_t}b\sin bt\right),\\h&#x27;_{\rm PD}&amp;=\frac{10}b e^{-at}\left[(1-aK_t)\sin bt+K_tb\cos bt\right].\end{aligned}</div>
+      <p>图中零点到原点的距离 <span data-tex="F=1/K_t">F=1/K_t</span>，零点到上极点的距离 <span data-tex="E=\sqrt{(F-a)^2+b^2}">E=\sqrt{(F-a)^2+b^2}</span>。令 <span data-tex="\theta">\theta</span> 为从正实方向到这一斜线的角。本题 <span data-tex="F&gt;a">F&gt;a</span>，所以 <span data-tex="\theta=\arctan[b/(F-a)]">\theta=\arctan[b/(F-a)]</span>。将导数的中括号合成为 <span data-tex="(E/F)\sin(bt+\theta)">(E/F)\sin(bt+\theta)</span>。第一峰满足 <span data-tex="bt+\theta=\pi">bt+\theta=\pi</span>。</p>
+      <div class="math" data-tex="\begin{aligned}\theta&amp;=\arctan\frac{0.216\times2.73927}{1-1.58\times0.216}\approx0.732\ \mathrm{rad},\\t_{p\rm PD}&amp;=\frac{\pi-\theta}{2.73927}\approx0.880\,\mathrm{s},\\\frac{a-10K_t}{b}&amp;=\frac{1.58-2.16}{2.73927}\approx-0.21174.\end{aligned}">\begin{aligned}\theta&amp;=\arctan\frac{0.216\times2.73927}{1-1.58\times0.216}\approx0.732\ \mathrm{rad},\\t_{p\rm PD}&amp;=\frac{\pi-\theta}{2.73927}\approx0.880\,\mathrm{s},\\\frac{a-10K_t}{b}&amp;=\frac{1.58-2.16}{2.73927}\approx-0.21174.\end{aligned}</div>
+      <p>将 <span data-tex="bt_p=\pi-\theta">bt_p=\pi-\theta</span> 代入响应，利用 <span data-tex="\cos(\pi-\theta)=-\cos\theta">\cos(\pi-\theta)=-\cos\theta</span>、<span data-tex="\sin(\pi-\theta)=\sin\theta">\sin(\pi-\theta)=\sin\theta</span>，得</p>
+      <div class="math" data-tex="\begin{aligned}M_{p\rm PD}&amp;=e^{-at_p}(\cos\theta+0.21174\sin\theta)\\ &amp;\approx0.22055,\qquad \sigma_{\rm PD}\%\approx22.06\%.\end{aligned}">\begin{aligned}M_{p\rm PD}&amp;=e^{-at_p}(\cos\theta+0.21174\sin\theta)\\ &amp;\approx0.22055,\qquad \sigma_{\rm PD}\%\approx22.06\%.\end{aligned}</div>
+      <p><b>调节时间怎么比较？</b>笔记采用 5% 估算。原系统和测速用 <span data-tex="3.5/a">3.5/a</span> 得 7.00 s 与 2.22 s。PD 的振荡幅度系数是 <span data-tex="Q=\sqrt{1+(-0.21174)^2}=1.02217">Q=\sqrt{1+(-0.21174)^2}=1.02217</span>，用 <span data-tex="Qe^{-1.58t}=0.05">Qe^{-1.58t}=0.05</span> 得保证进带的时间 <span data-tex="\ln(1.02217/0.05)/1.58\approx1.91\,\mathrm{s}">\ln(1.02217/0.05)/1.58\approx1.91\,\mathrm{s}</span>。要公平比较，再对三条实际曲线统一用最后进带定义。</p>
+      <p>以 PD 为例，第一次峰后解 <span data-tex="h_{\rm PD}(t)=1.05">h_{\rm PD}(t)=1.05</span>，代 1.457 s 得 1.05016，代 1.458 s 得 1.04984，交点约 1.4575 s。下一极值的偏差为 <span data-tex="0.22055e^{-1.58\pi/2.73927}\approx0.036&lt;0.05">0.22055e^{-1.58\pi/2.73927}\approx0.036&lt;0.05</span>，以后更小，故该交点就是最后入带点。另两条曲线同样先检查极值，再解最后一次边界相交。</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">指标</th><th scope="col">原系统</th><th scope="col">测速反馈</th><th scope="col">PD</th></tr></thead><tbody>
+      <tr><th scope="row">首峰时间</th><td>1.006 s</td><td>1.147 s</td><td>0.880 s</td></tr>
+      <tr><th scope="row">超调量</th><td>60.47%</td><td>16.33%</td><td>22.06%</td></tr>
+      <tr><th scope="row">5% 实际调节时间，数值求解</th><td>5.332 s</td><td>1.672 s</td><td>1.457 s</td></tr>
+      </tbody></table></div>
+      <p>课件和笔记侧重比较趋势。笔记的 PD 超调约 21.4%，按题给 <span data-tex="K_t=0.216">K_t=0.216</span> 代入完整响应为 22.06%。表中最后一行按曲线计算，不能将它与笔记采用的估计值混用。两种方案相比，测速的首峰更低，PD 的首峰更早。若和未改善前比，两者的超调都大幅下降。</p>
+      <p class="note">小结　先对照接线位置，再写开环和闭环，最后比较分母与分子。即使两组极点重合，附加零点也能改变峰值和到峰时间。卷面要写出 PD 的阶跃响应或等效的零极点法。</p>
+      </section>
+      <section id="practice">
+      <div class="practice-heading"><h2>课后习题与解析</h2><a class="btn" href="#metrics" data-return-to-lesson>返回讲义</a></div>
+      <p><a href="#hw-3">3-3 读表达式</a>　<a href="#hw-4">3-4 正算</a>　<a href="#hw-5">3-5 逐项变换</a>　<a href="#hw-6">3-6 看图反算</a>　<a href="#hw-7">3-7 机械参数</a>　<a href="#hw-8">3-8 测速设计</a>　<a href="#hw-9">3-9 两种改善</a>　<a href="#check">随堂练习</a></p>
+      <h3 id="hw-3">习题 3-3　从阶跃表达式读出衰减率和振荡频率</h3>
+      <a class="source-image" href="media/second3-hw3.png"><img loading="lazy" src="media/second3-hw3.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-3" width="999" height="255"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-3</small></p>
+      <p>已知二阶系统单位阶跃响应 <span data-tex="c(t)=10-12.5e^{-1.2t}\sin(1.6t+53.1^\circ)">c(t)=10-12.5e^{-1.2t}\sin(1.6t+53.1^\circ)</span>。求超调量、峰值时间和 2% 调节时间。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　识别指数、正弦和终值</h4>
+      <p>指数在衰减，正弦在振荡，说明有一对左半平面的共轭复根。先把稳态值 10 提出来，再和标准阶跃对照。</p>
+      <div class="math" data-tex="\begin{aligned}\frac{c(t)}{10}&amp;=1-1.25e^{-1.2t}\sin(1.6t+53.1^\circ),\\a&amp;=1.2\,\mathrm{s^{-1}},\qquad b=1.6\,\mathrm{rad/s},\\\omega_n&amp;=\sqrt{1.2^2+1.6^2}=\sqrt4=2\,\mathrm{rad/s},\\\zeta&amp;=1.2/2=0.60.\end{aligned}">\begin{aligned}\frac{c(t)}{10}&amp;=1-1.25e^{-1.2t}\sin(1.6t+53.1^\circ),\\a&amp;=1.2\,\mathrm{s^{-1}},\qquad b=1.6\,\mathrm{rad/s},\\\omega_n&amp;=\sqrt{1.2^2+1.6^2}=\sqrt4=2\,\mathrm{rad/s},\\\zeta&amp;=1.2/2=0.60.\end{aligned}</div>
+      <p>用 <span data-tex="1/\sqrt{1-0.6^2}=1.25">1/\sqrt{1-0.6^2}=1.25</span> 和 <span data-tex="\arccos0.6\approx53.13^\circ">\arccos0.6\approx53.13^\circ</span> 核对振幅与相位，符合标准响应，题中角度有取整。</p>
+      <h4>第二步　求峰值并按终值计算比例</h4>
+      <div class="math" data-tex="\begin{aligned} t_p&amp;=\frac{\pi}{1.6}\approx1.9635\,\mathrm{s},\\ c(t_p)&amp;\approx10(1+e^{-1.2\times1.9635})\approx10.948,\\\sigma\%&amp;=\frac{10.948-10}{10}\times100\%\approx9.48\%,\\t_s&amp;\approx\frac4{1.2}=3.33\,\mathrm{s}\quad(2\%).\end{aligned}">\begin{aligned} t_p&amp;=\frac{\pi}{1.6}\approx1.9635\,\mathrm{s},\\ c(t_p)&amp;\approx10(1+e^{-1.2\times1.9635})\approx10.948,\\\sigma\%&amp;=\frac{10.948-10}{10}\times100\%\approx9.48\%,\\t_s&amp;\approx\frac4{1.2}=3.33\,\mathrm{s}\quad(2\%).\end{aligned}</div>
+      <p><b>检查与易错。</b>首峰比 10 高约 0.948，不能把 0.948 直接写成超调比例。读响应时，指数读衰减率、正弦前的时间系数读阻尼振荡角频率，二者合起来才给自然频率。</p>
+      </details>
+      <h3 id="hw-4">习题 3-4　已知开环求四个指标</h3>
+      <a class="source-image" href="media/second3-hw4.png"><img loading="lazy" src="media/second3-hw4.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-4 与图 3-52" width="999" height="221"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-4 与图 3-52</small></p>
+      <p>图中 <span data-tex="G=K/[s(Ts+1)]">G=K/[s(Ts+1)]</span>，<span data-tex="T=0.2\,\mathrm{s}">T=0.2\,\mathrm{s}</span>、<span data-tex="K=5">K=5</span>，单位负反馈。求阶跃响应的 <span data-tex="t_r,t_p,t_s,\sigma\%">t_r,t_p,t_s,\sigma\%</span>。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　先闭环，再把最高次系数化成 1</h4>
+      <div class="math" data-tex="\begin{aligned}\Phi&amp;=\frac{G}{1+G}=\frac K{Ts^2+s+K}\\&amp;=\frac5{0.2s^2+s+5}=\frac{25}{s^2+5s+25},\\\omega_n&amp;=\sqrt{25}=5\,\mathrm{rad/s},\qquad\zeta=\frac5{2\times5}=0.5.\end{aligned}">\begin{aligned}\Phi&amp;=\frac{G}{1+G}=\frac K{Ts^2+s+K}\\&amp;=\frac5{0.2s^2+s+5}=\frac{25}{s^2+5s+25},\\\omega_n&amp;=\sqrt{25}=5\,\mathrm{rad/s},\qquad\zeta=\frac5{2\times5}=0.5.\end{aligned}</div>
+      <h4>第二步　确定适用公式，逐项代入</h4>
+      <p>分子没有零点，且 <span data-tex="0&lt;\zeta&lt;1">0&lt;\zeta&lt;1</span>，所以是标准欠阻尼响应。<span data-tex="a=2.5\,\mathrm{s^{-1}}">a=2.5\,\mathrm{s^{-1}}</span>，<span data-tex="b=5\sqrt{1-0.5^2}=5\sqrt3/2\,\mathrm{rad/s}">b=5\sqrt{1-0.5^2}=5\sqrt3/2\,\mathrm{rad/s}</span>，<span data-tex="\beta=\arccos0.5=\pi/3">\beta=\arccos0.5=\pi/3</span>。</p>
+      <div class="math" data-tex="\begin{aligned}t_r&amp;=\frac{\pi-\pi/3}{5\sqrt3/2}\approx0.484\,\mathrm{s},\\ t_p&amp;=\frac\pi{5\sqrt3/2}\approx0.726\,\mathrm{s},\\ \sigma\%&amp;=\exp\!\left(-\frac{\pi\times2.5}{5\sqrt3/2}\right)\times100\%\\&amp;=e^{-\pi/\sqrt3}\times100\%\approx16.30\%.\end{aligned}">\begin{aligned}t_r&amp;=\frac{\pi-\pi/3}{5\sqrt3/2}\approx0.484\,\mathrm{s},\\ t_p&amp;=\frac\pi{5\sqrt3/2}\approx0.726\,\mathrm{s},\\ \sigma\%&amp;=\exp\!\left(-\frac{\pi\times2.5}{5\sqrt3/2}\right)\times100\%\\&amp;=e^{-\pi/\sqrt3}\times100\%\approx16.30\%.\end{aligned}</div>
+      <p>题干未指定误差带。按课件简式，5% 时 <span data-tex="t_s\approx3/2.5=1.20\,\mathrm{s}">t_s\approx3/2.5=1.20\,\mathrm{s}</span>，2% 时约 <span data-tex="4/2.5=1.60\,\mathrm{s}">4/2.5=1.60\,\mathrm{s}</span>。若按笔记 5% 口径，得 <span data-tex="3.5/2.5=1.40\,\mathrm{s}">3.5/2.5=1.40\,\mathrm{s}</span>。</p>
+      <p><b>检查与易错。</b>目标值为 1 时首峰约 1.163。写出误差带和使用的近似，也要保留上下同除 0.2 的一行。直接把 5 当作 <span data-tex="\omega_n^2">\omega_n^2</span> 会从第一步就出错。</p>
+      </details>
+      <h3 id="hw-5">习题 3-5　为什么常数 1 不会多出一个闭环极点</h3>
+      <a class="source-image" href="media/second3-hw5.png"><img loading="lazy" src="media/second3-hw5.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-5" width="999" height="213"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-5</small></p>
+      <p>已知二阶系统的单位阶跃响应 <span data-tex="c(t)=1+0.2e^{-60t}-1.2e^{-10t}">c(t)=1+0.2e^{-60t}-1.2e^{-10t}</span>，求阻尼比和自然角频率。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　先找输入，再逐项变换输出</h4>
+      <p>题目给的是一次特定输入产生的输出。要找系统自身的参数，先由 <span data-tex="\Phi=C/R">\Phi=C/R</span> 把输入的影响除去。单位阶跃 <span data-tex="r(t)=1(t)">r(t)=1(t)</span>，所以 <span data-tex="R(s)=1/s">R(s)=1/s</span>。用 <span data-tex="\mathcal L\{e^{-qt}\}=1/(s+q)">\mathcal L\{e^{-qt}\}=1/(s+q)</span> 分别变换。</p>
+      <div class="math" data-tex="\begin{aligned}\mathcal L\{1\}&amp;=1/s,\\\mathcal L\{0.2e^{-60t}\}&amp;=\frac{0.2}{s+60},\\\mathcal L\{-1.2e^{-10t}\}&amp;=-\frac{1.2}{s+10},\\ C(s)&amp;=\frac1s+\frac{0.2}{s+60}-\frac{1.2}{s+10}.\end{aligned}">\begin{aligned}\mathcal L\{1\}&amp;=1/s,\\\mathcal L\{0.2e^{-60t}\}&amp;=\frac{0.2}{s+60},\\\mathcal L\{-1.2e^{-10t}\}&amp;=-\frac{1.2}{s+10},\\ C(s)&amp;=\frac1s+\frac{0.2}{s+60}-\frac{1.2}{s+10}.\end{aligned}</div>
+      <h4>第二步　除以阶跃输入，逐项通分</h4>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{C(s)}{1/s}=sC(s)\\&amp;=1+\frac{0.2s}{s+60}-\frac{1.2s}{s+10}.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{C(s)}{1/s}=sC(s)\\&amp;=1+\frac{0.2s}{s+60}-\frac{1.2s}{s+10}.\end{aligned}</div>
+      <p>第一项 <span data-tex="s\times(1/s)=1">s\times(1/s)=1</span>，原点的极点随输入因子一起消去。接着取公分母 <span data-tex="(s+60)(s+10)">(s+60)(s+10)</span>，常数 1 也要补上完整的分母。记通分后的分子为 <span data-tex="N(s)">N(s)</span>。</p>
+      <div class="math" data-tex="\begin{aligned}D(s)&amp;=(s+60)(s+10)\\&amp;=s^2+10s+60s+600=s^2+70s+600,\\N(s)&amp;=D(s)+0.2s(s+10)-1.2s(s+60)\\&amp;=s^2+70s+600+0.2s^2+2s\\&amp;\quad-1.2s^2-72s\\&amp;=(1+0.2-1.2)s^2+(70+2-72)s+600\\&amp;=600.\end{aligned}">\begin{aligned}D(s)&amp;=(s+60)(s+10)\\&amp;=s^2+10s+60s+600=s^2+70s+600,\\N(s)&amp;=D(s)+0.2s(s+10)-1.2s(s+60)\\&amp;=s^2+70s+600+0.2s^2+2s\\&amp;\quad-1.2s^2-72s\\&amp;=(1+0.2-1.2)s^2+(70+2-72)s+600\\&amp;=600.\end{aligned}</div>
+      <h4>第三步　比较系数，先开平方，再求阻尼比</h4>
+      <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{600}{s^2+70s+600},\\ \omega_n^2&amp;=600\Rightarrow\boxed{\omega_n=\sqrt{600}\approx24.49\,\mathrm{rad/s}},\\2\zeta\omega_n&amp;=70\Rightarrow\boxed{\zeta=\frac{70}{2\sqrt{600}}\approx1.43}.\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{600}{s^2+70s+600},\\ \omega_n^2&amp;=600\Rightarrow\boxed{\omega_n=\sqrt{600}\approx24.49\,\mathrm{rad/s}},\\2\zeta\omega_n&amp;=70\Rightarrow\boxed{\zeta=\frac{70}{2\sqrt{600}}\approx1.43}.\end{aligned}</div>
+      <h4>第四步　核对阻尼类型和初末值</h4>
+      <p><span data-tex="\zeta&gt;1">\zeta&gt;1</span>，两个不同负实极点 <span data-tex="-60,-10">-60,-10</span> 对应过阻尼。代 <span data-tex="t=0">t=0</span> 得 <span data-tex="1+0.2-1.2=0">1+0.2-1.2=0</span>，时间足够长时两项指数消失，终值为 1，与 <span data-tex="\Phi(0)=600/600=1">\Phi(0)=600/600=1</span> 一致。</p>
+      <p><b>过程与易错。</b>完整写出输入、输出、相除、通分、比较系数五处。若是脉冲输入，<span data-tex="R(s)=1">R(s)=1</span> 就不用乘 <span data-tex="s">s</span>。每次都先确认输入类型。</p>
+      </details>
+      <h3 id="hw-6">习题 3-6　从单位阶跃曲线求开环</h3>
+      <a class="source-image" href="media/second3-hw6.png"><img loading="lazy" src="media/second3-hw6.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-6" width="999" height="127"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-6</small></p>
+      <a class="source-image" href="media/exercise-3-6-step-response.png"><img loading="lazy" src="media/exercise-3-6-step-response.png" alt="同页图 3-53 · 首峰的横坐标为 0.1 秒" width="418" height="374"></a><p><small>同页图 3-53 · 首峰的横坐标为 0.1 秒</small></p>
+      <p>已知单位反馈二阶系统的阶跃响应，按典型无零点模型反求开环传递函数。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　读纵坐标算比例，读横坐标算频率</h4>
+      <p>图中终值 1.0，峰值 1.3，首峰发生在 0.10 s。先算 <span data-tex="M_p=(1.3-1.0)/1.0=0.30">M_p=(1.3-1.0)/1.0=0.30</span>。曲线衰减振荡，故用欠阻尼关系。</p>
+      <div class="math" data-tex="\begin{aligned}t_p&amp;=\frac\pi b\Rightarrow b=\frac{\pi}{0.10}=31.4159\,\mathrm{rad/s},\\M_p&amp;=e^{-at_p}\Rightarrow\ln0.30=-0.10a,\\a&amp;=-\frac{\ln0.30}{0.10}=12.0397\,\mathrm{s^{-1}}.\end{aligned}">\begin{aligned}t_p&amp;=\frac\pi b\Rightarrow b=\frac{\pi}{0.10}=31.4159\,\mathrm{rad/s},\\M_p&amp;=e^{-at_p}\Rightarrow\ln0.30=-0.10a,\\a&amp;=-\frac{\ln0.30}{0.10}=12.0397\,\mathrm{s^{-1}}.\end{aligned}</div>
+      <h4>第二步　由极点三角形写闭环</h4>
+      <div class="math" data-tex="\begin{aligned}\omega_n^2&amp;=a^2+b^2=12.0397^2+31.4159^2\approx1131.92,\\\omega_n&amp;\approx33.644\,\mathrm{rad/s},\quad \zeta=\frac{12.0397}{33.644}\approx0.3579,\\ 2\zeta\omega_n&amp;=2a\approx24.08.\end{aligned}">\begin{aligned}\omega_n^2&amp;=a^2+b^2=12.0397^2+31.4159^2\approx1131.92,\\\omega_n&amp;\approx33.644\,\mathrm{rad/s},\quad \zeta=\frac{12.0397}{33.644}\approx0.3579,\\ 2\zeta\omega_n&amp;=2a\approx24.08.\end{aligned}</div>
+      <p>终值为 1，故分子等于分母常数项。记 <span data-tex="D=s^2+24.08s+1131.92">D=s^2+24.08s+1131.92</span>，则 <span data-tex="\Phi\approx1131.92/D">\Phi\approx1131.92/D</span>。</p>
+      <h4>第三步　由闭环还原开环</h4>
+      <div class="math" data-tex="\begin{aligned}\Phi(1+G)&amp;=G\Rightarrow\Phi=G(1-\Phi),\\G&amp;=\frac\Phi{1-\Phi}\approx\frac{1131.92/D}{(D-1131.92)/D}\\&amp;=\frac{1131.92}{s^2+24.08s}\\&amp;=\boxed{\frac{1131.92}{s(s+24.08)}}.\end{aligned}">\begin{aligned}\Phi(1+G)&amp;=G\Rightarrow\Phi=G(1-\Phi),\\G&amp;=\frac\Phi{1-\Phi}\approx\frac{1131.92/D}{(D-1131.92)/D}\\&amp;=\frac{1131.92}{s^2+24.08s}\\&amp;=\boxed{\frac{1131.92}{s(s+24.08)}}.\end{aligned}</div>
+      <p><b>检查与易错。</b>开环中出现一个积分环节，稳定闭环对单位阶跃无稳态误差，符合终值为 1 的图像。最后一步分母减去常数的过程不能省略，否则很容易交成闭环答案。</p>
+      </details>
+      <h3 id="hw-7">习题 3-7　由一次试验求质量、刚度和阻尼</h3>
+      <a class="source-image" href="media/second3-hw7.png"><img loading="lazy" src="media/second3-hw7.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-7" width="999" height="205"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-7</small></p>
+      <a class="source-image" href="media/second3-hw7fig.png"><img loading="lazy" src="media/second3-hw7fig.png" alt="同页图 3-54 · 位移从原静平衡位置开始量" width="999" height="659"></a><p><small>同页图 3-54 · 位移从原静平衡位置开始量</small></p>
+      <p>已知阶跃力 8.9 N、峰值位移 0.0329 m、稳态位移 0.0300 m、峰值时间 2 s。求质量 <span data-tex="m">m</span>、弹性系数 <span data-tex="k">k</span> 和阻尼系数 <span data-tex="f">f</span>。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　终值先给出刚度</h4>
+      <p>由 <span data-tex="m\ddot x+f\dot x+kx=F">m\ddot x+f\dot x+kx=F</span>，最终静止时速度和加速度都为零。弹簧承担全部新增载荷，故 <span data-tex="kx(\infty)=8.9">kx(\infty)=8.9</span>，<span data-tex="k=8.9/0.03\approx296.67\,\mathrm{N/m}">k=8.9/0.03\approx296.67\,\mathrm{N/m}</span>。</p>
+      <h4>第二步　从超调和首峰求分母</h4>
+      <div class="math" data-tex="\begin{aligned}M_p&amp;=\frac{0.0329-0.0300}{0.0300}=\frac{29}{300}\approx0.09667,\\a&amp;=-\frac{\ln(29/300)}{2}\approx1.16824\,\mathrm{s^{-1}},\\b&amp;=\frac\pi2\approx1.57080\,\mathrm{rad/s},\\\omega_n^2&amp;=a^2+b^2\approx3.8322\,\mathrm{s^{-2}}.\end{aligned}">\begin{aligned}M_p&amp;=\frac{0.0329-0.0300}{0.0300}=\frac{29}{300}\approx0.09667,\\a&amp;=-\frac{\ln(29/300)}{2}\approx1.16824\,\mathrm{s^{-1}},\\b&amp;=\frac\pi2\approx1.57080\,\mathrm{rad/s},\\\omega_n^2&amp;=a^2+b^2\approx3.8322\,\mathrm{s^{-2}}.\end{aligned}</div>
+      <h4>第三步　把系数还原成有单位的量</h4>
+      <p>两边除以 <span data-tex="m">m</span> 得到 <span data-tex="\ddot x+(f/m)\dot x+(k/m)x=F/m">\ddot x+(f/m)\dot x+(k/m)x=F/m</span>。比较分母有 <span data-tex="k/m=\omega_n^2">k/m=\omega_n^2</span>、<span data-tex="f/m=2a">f/m=2a</span>。</p>
+      <div class="math" data-tex="\begin{aligned}m&amp;=\frac{k}{\omega_n^2}\approx\frac{296.6667}{3.8322}\approx77.41\,\mathrm{kg},\\ f&amp;=2am\approx2\times1.16824\times77.4143\\&amp;\approx180.88\,\mathrm{N\,s/m}.\end{aligned}">\begin{aligned}m&amp;=\frac{k}{\omega_n^2}\approx\frac{296.6667}{3.8322}\approx77.41\,\mathrm{kg},\\ f&amp;=2am\approx2\times1.16824\times77.4143\\&amp;\approx180.88\,\mathrm{N\,s/m}.\end{aligned}</div>
+      <p><b>检查与易错。</b>稳态读数反映静态刚度，振动反映惯性和耗能。这道题的输入有 8.9 N，求刚度要用它，求超调比例时则用位移作分母。</p>
+      </details>
+      <h3 id="hw-8">习题 3-8　把极点调到临界阻尼</h3>
+      <a class="source-image" href="media/second3-hw8.png"><img loading="lazy" src="media/second3-hw8.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-8" width="999" height="171"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-8</small></p>
+      <a class="source-image" href="media/second3-hw8fig.png"><img loading="lazy" src="media/second3-hw8fig.png" alt="同书 PDF 第 9 页 · 图 3-55，测速比较点在增益之前" width="999" height="457"></a><p><small>同书 PDF 第 9 页 · 图 3-55，测速比较点在增益之前</small></p>
+      <p>已知 <span data-tex="\omega_n=6\,\mathrm{rad/s}">\omega_n=6\,\mathrm{rad/s}</span>、<span data-tex="\zeta=1">\zeta=1</span>。求增益 <span data-tex="K_1">K_1</span> 和测速系数 <span data-tex="K_t">K_t</span>。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　两次减法合并成一行</h4>
+      <p>从图左端依次减去 <span data-tex="C">C</span> 与 <span data-tex="K_tsC">K_tsC</span>，剩下的信号才通过 <span data-tex="K_1">K_1</span>，于是</p>
+      <div class="math" data-tex="\begin{aligned}C&amp;=\frac{25K_1}{s(s+0.8)}(R-C-K_tsC),\\s(s+0.8)C&amp;=25K_1R-25K_1(1+K_ts)C,\\\Phi&amp;=\frac{25K_1}{s^2+(0.8+25K_1K_t)s+25K_1}.\end{aligned}">\begin{aligned}C&amp;=\frac{25K_1}{s(s+0.8)}(R-C-K_tsC),\\s(s+0.8)C&amp;=25K_1R-25K_1(1+K_ts)C,\\\Phi&amp;=\frac{25K_1}{s^2+(0.8+25K_1K_t)s+25K_1}.\end{aligned}</div>
+      <h4>第二步　根据目标分母先求增益，再求反馈</h4>
+      <div class="math" data-tex="\begin{aligned}D_{\rm 目标}&amp;=s^2+2\times1\times6s+6^2=(s+6)^2,\\25K_1&amp;=36\Rightarrow K_1=36/25=1.44,\\0.8+36K_t&amp;=12\Rightarrow K_t=\frac{12-0.8}{36}\approx0.3111\,\mathrm{s}.\end{aligned}">\begin{aligned}D_{\rm 目标}&amp;=s^2+2\times1\times6s+6^2=(s+6)^2,\\25K_1&amp;=36\Rightarrow K_1=36/25=1.44,\\0.8+36K_t&amp;=12\Rightarrow K_t=\frac{12-0.8}{36}\approx0.3111\,\mathrm{s}.\end{aligned}</div>
+      <p><b>检查与易错。</b>闭环为 <span data-tex="36/(s+6)^2">36/(s+6)^2</span>，临界阻尼，阶跃单调趋近终值。与 04 级 A 卷相比，图中增益在测速环以内，故一次项里有乘积 <span data-tex="K_1K_t">K_1K_t</span>。</p>
+      </details>
+      <h3 id="hw-9">习题 3-9　测速反馈和比例微分，谁的超调小</h3>
+      <a class="source-image" href="media/second3-hw9.png"><img loading="lazy" src="media/second3-hw9.png" alt="《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-9 第 1 问" width="999" height="157"></a><p><small>《自动控制理论》课后习题 PDF 第 8 页 · 习题 3-9 第 1 问</small></p>
+      <a class="source-image" href="media/second3-hw9fig.png"><img loading="lazy" src="media/second3-hw9fig.png" alt="同书 PDF 第 9 页 · 第 2 问及图 3-56" width="999" height="360"></a><p><small>同书 PDF 第 9 页 · 第 2 问及图 3-56</small></p>
+      <p>第 1 问 <span data-tex="\tau_1=0,\tau_2=0.1\,\mathrm{s}">\tau_1=0,\tau_2=0.1\,\mathrm{s}</span>，第 2 问 <span data-tex="\tau_1=0.1\,\mathrm{s},\tau_2=0">\tau_1=0.1\,\mathrm{s},\tau_2=0</span>。各求超调量和 2% 调节时间。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　按图写出两个通道共用的闭环</h4>
+      <p>误差信号 <span data-tex="R-C">R-C</span> 和它的微分相加，再减去测速反馈。移项时保留两处微分各自来源。</p>
+      <div class="math" data-tex="\begin{aligned}s(s+1)C&amp;=10[(1+\tau_1s)(R-C)-\tau_2sC],\\ [s(s+1)+10(1+\tau_1s+\tau_2s)]C&amp;=10(1+\tau_1s)R,\\\Phi(s)&amp;=\frac{10(1+\tau_1s)}{s^2+[1+10(\tau_1+\tau_2)]s+10}.\end{aligned}">\begin{aligned}s(s+1)C&amp;=10[(1+\tau_1s)(R-C)-\tau_2sC],\\ [s(s+1)+10(1+\tau_1s+\tau_2s)]C&amp;=10(1+\tau_1s)R,\\\Phi(s)&amp;=\frac{10(1+\tau_1s)}{s^2+[1+10(\tau_1+\tau_2)]s+10}.\end{aligned}</div>
+      <p>两问都有 <span data-tex="\tau_1+\tau_2=0.1">\tau_1+\tau_2=0.1</span>，所以 <span data-tex="D=s^2+2s+10=(s+1)^2+9">D=s^2+2s+10=(s+1)^2+9</span>，<span data-tex="\omega_n=\sqrt{10}\,\mathrm{rad/s}">\omega_n=\sqrt{10}\,\mathrm{rad/s}</span>，<span data-tex="a=1\,\mathrm{s^{-1}}">a=1\,\mathrm{s^{-1}}</span>、<span data-tex="b=3\,\mathrm{rad/s}">b=3\,\mathrm{rad/s}</span>。</p>
+      <h4>第二步　测速反馈，分子为常数</h4>
+      <p><span data-tex="\Phi_{\rm 测}=10/D">\Phi_{\rm 测}=10/D</span>，直接使用标准响应。</p>
+      <div class="math" data-tex="\begin{aligned}h_{\rm 测}&amp;=1-e^{-t}\left(\cos3t+\tfrac13\sin3t\right),\\ t_p&amp;=\pi/3\approx1.0472\,\mathrm{s},\\ \sigma\%&amp;=e^{-\pi/3}\times100\%\approx35.09\%,\\ t_s&amp;\approx4/1=4\,\mathrm{s}\quad(2\%,\ \text{课件简式}).\end{aligned}">\begin{aligned}h_{\rm 测}&amp;=1-e^{-t}\left(\cos3t+\tfrac13\sin3t\right),\\ t_p&amp;=\pi/3\approx1.0472\,\mathrm{s},\\ \sigma\%&amp;=e^{-\pi/3}\times100\%\approx35.09\%,\\ t_s&amp;\approx4/1=4\,\mathrm{s}\quad(2\%,\ \text{课件简式}).\end{aligned}</div>
+      <h4>第三步　PD，分子多了 s</h4>
+      <p><span data-tex="\Phi_{\rm PD}=(10+s)/D">\Phi_{\rm PD}=(10+s)/D</span>。乘 <span data-tex="1/s">1/s</span> 得 <span data-tex="C_{\rm PD}=(s+10)/(sD)">C_{\rm PD}=(s+10)/(sD)</span>。把 <span data-tex="s+10">s+10</span> 写成 <span data-tex="D-s(s+1)">D-s(s+1)</span>，恰好能拆成余弦。</p>
+      <div class="math" data-tex="\begin{aligned}C_{\rm PD}&amp;=\frac1s-\frac{s+1}{(s+1)^2+9},\\h_{\rm PD}&amp;=1-e^{-t}\cos3t,\\h&#x27;_{\rm PD}&amp;=e^{-t}(\cos3t+3\sin3t).\end{aligned}">\begin{aligned}C_{\rm PD}&amp;=\frac1s-\frac{s+1}{(s+1)^2+9},\\h_{\rm PD}&amp;=1-e^{-t}\cos3t,\\h&#x27;_{\rm PD}&amp;=e^{-t}(\cos3t+3\sin3t).\end{aligned}</div>
+      <p>令导数为零，<span data-tex="\tan3t=-1/3">\tan3t=-1/3</span>。第一个由正转负的根在第二象限，所以 <span data-tex="3t_p=\pi-\arctan(1/3)">3t_p=\pi-\arctan(1/3)</span>。</p>
+      <div class="math" data-tex="\begin{aligned}t_p&amp;=\frac{\pi-\arctan(1/3)}3\approx0.93995\,\mathrm{s},\\\sigma\%&amp;=-e^{-t_p}\cos(3t_p)\times100\%\\&amp;=e^{-0.93995}\frac3{\sqrt{10}}\times100\%\approx37.06\%.\end{aligned}">\begin{aligned}t_p&amp;=\frac{\pi-\arctan(1/3)}3\approx0.93995\,\mathrm{s},\\\sigma\%&amp;=-e^{-t_p}\cos(3t_p)\times100\%\\&amp;=e^{-0.93995}\frac3{\sqrt{10}}\times100\%\approx37.06\%.\end{aligned}</div>
+      <p>误差为 <span data-tex="e^{-t}\cos3t">e^{-t}\cos3t</span>，绝对值不超过 <span data-tex="e^{-t}">e^{-t}</span>。按包络取 <span data-tex="e^{-t}=0.02">e^{-t}=0.02</span>，得到保证进带时间 <span data-tex="t_{\rm env}=\ln50\approx3.912\,\mathrm{s}">t_{\rm env}=\ln50\approx3.912\,\mathrm{s}</span>，按整数系数近似约 4 s。</p>
+      <h4>第四步　如果按曲线定义求实际调节时间</h4>
+      <p>两条曲线的相邻极值相隔 <span data-tex="\pi/3">\pi/3</span>，偏差幅度每次乘 <span data-tex="e^{-\pi/3}\approx0.35092">e^{-\pi/3}\approx0.35092</span>。测速的第三次极值偏差为 <span data-tex="0.35092^3\approx0.0432">0.35092^3\approx0.0432</span>，第四次约 0.0152。PD 第三次约 <span data-tex="0.37060\times0.35092^2=0.0456">0.37060\times0.35092^2=0.0456</span>，第四次约 0.0160。两者都是第三个极值在带外，之后全部在带内。</p>
+      <p>取第三个峰之后的下降段，分别解 <span data-tex="h(t)=1.02">h(t)=1.02</span>。测速在 3.535 s 和 3.536 s 的输出为 1.020089 和 1.019999，PD 在 3.440 s 和 3.441 s 的输出为 1.020052 和 1.019956。把区间逐次折半，实际 <span data-tex="t_s">t_s</span> 分别约为 3.536 s、3.441 s。</p>
+      <p><b>检查与易错。</b>PD 首峰提前，超调从 35.09% 增至 37.06%。同一分母让指数衰减率相同，不能据此断言峰值或实际调节时间完全相同。答题要写清采用包络估算还是曲线定义。</p>
+      </details>
+      <h3 id="check">随堂练习　同一阻尼比，响应速度会一样吗</h3>
+      <p>将上面习题 3-4 的标准闭环换成 <span data-tex="\Phi(s)=16/(s^2+4s+16)">\Phi(s)=16/(s^2+4s+16)</span>，仍给单位阶跃。求阻尼比、两种角频率、超调量、峰值时间和 2% 调节时间。这是对<a href="#hw-4">原题图 3-52</a>的改编。</p>
+      <details class="solution" open><summary>完整解析</summary>
+      <h4>第一步　比较分母</h4>
+      <p><span data-tex="\omega_n^2=16">\omega_n^2=16</span>，得 <span data-tex="\omega_n=4\,\mathrm{rad/s}">\omega_n=4\,\mathrm{rad/s}</span>。<span data-tex="2\zeta\omega_n=4">2\zeta\omega_n=4</span>，得 <span data-tex="\zeta=4/(2\times4)=0.5">\zeta=4/(2\times4)=0.5</span>。分子不含 <span data-tex="s">s</span>，可用标准欠阻尼公式。</p>
+      <h4>第二步　读出极点两条边再代入</h4>
+      <div class="math" data-tex="\begin{aligned}a&amp;=0.5\times4=2\,\mathrm{s^{-1}},\\\omega_d&amp;=4\sqrt{1-0.5^2}=2\sqrt3\approx3.46\,\mathrm{rad/s},\\\sigma\%&amp;=e^{-2\pi/(2\sqrt3)}\times100\%\approx16.30\%,\\ t_p&amp;=\frac{\pi}{2\sqrt3}\approx0.907\,\mathrm{s},\\ t_s&amp;\approx\frac4{0.5\times4}=2.00\,\mathrm{s}.\end{aligned}">\begin{aligned}a&amp;=0.5\times4=2\,\mathrm{s^{-1}},\\\omega_d&amp;=4\sqrt{1-0.5^2}=2\sqrt3\approx3.46\,\mathrm{rad/s},\\\sigma\%&amp;=e^{-2\pi/(2\sqrt3)}\times100\%\approx16.30\%,\\ t_p&amp;=\frac{\pi}{2\sqrt3}\approx0.907\,\mathrm{s},\\ t_s&amp;\approx\frac4{0.5\times4}=2.00\,\mathrm{s}.\end{aligned}</div>
+      <p><b>对比。</b>和 3-4 的超调相同，但自然频率由 5 降到 4，首峰和同一口径下的调节时间均变成原来的 <span data-tex="5/4">5/4</span>。只比较阻尼比，无法断定谁更快。</p>
+      </details>
+      </section>
+      <section id="summary">
+      <h2>把一道二阶大题完整写下来</h2>
+      <h3>知识框架</h3>
+      <p>先沿信号箭头得到<b>闭环模型</b>。分母给出<b>两个极点</b>，极点决定衰减与振荡。再结合<b>分子、输入和初始状态</b>写出响应。由响应读出<b>快慢、超调和最终偏差</b>。反过来要调参数，就把指标变回极点位置，再比较分母，最后检查附加零点。</p>
+      <h3>核心公式与适用条件</h3>
+      <div class="table-wrap"><table><thead><tr><th scope="col">从哪里入手</th><th scope="col">关键关系</th><th scope="col">先检查</th></tr></thead><tbody>
+      <tr><th scope="row">闭环分母 <span data-tex="s^2+As+B">s^2+As+B</span></th><td><span data-tex="\omega_n=\sqrt B">\omega_n=\sqrt B</span>，<span data-tex="\zeta=A/(2\sqrt B)">\zeta=A/(2\sqrt B)</span></td><td>首项已归一，<span data-tex="B&gt;0">B&gt;0</span></td></tr>
+      <tr><th scope="row">共轭极点 <span data-tex="-a\pm jb">-a\pm jb</span></th><td><span data-tex="\omega_n=\sqrt{a^2+b^2}">\omega_n=\sqrt{a^2+b^2}</span>，<span data-tex="\cos\beta=a/\omega_n">\cos\beta=a/\omega_n</span></td><td>左半平面，取 <span data-tex="b&gt;0">b&gt;0</span></td></tr>
+      <tr><th scope="row">首峰与超调</th><td><span data-tex="t_p=\pi/b">t_p=\pi/b</span>，<span data-tex="M_p=e^{-\pi a/b}">M_p=e^{-\pi a/b}</span></td><td>无零点、欠阻尼、零初态阶跃，正终值</td></tr>
+      <tr><th scope="row">上升时间</th><td><span data-tex="t_r=(\pi-\beta)/b">t_r=(\pi-\beta)/b</span></td><td>同上，首次达到终值的定义</td></tr>
+      <tr><th scope="row">调节时间</th><td>2% 取 <span data-tex="4/a">4/a</span>，5% 课件取 <span data-tex="3/a">3/a</span>，笔记常取 <span data-tex="3.5/a">3.5/a</span></td><td>标准欠阻尼工程近似，写清误差带</td></tr>
+      <tr><th scope="row">已知超调和峰值时间</th><td><span data-tex="a=-\ln M_p/t_p">a=-\ln M_p/t_p</span>，<span data-tex="b=\pi/t_p">b=\pi/t_p</span></td><td>将百分数化成 <span data-tex="0&lt;M_p&lt;1">0&lt;M_p&lt;1</span> 的小数</td></tr>
+      <tr><th scope="row">附加零点</th><td><span data-tex="h_{\rm 新}=h+K_t h&#x27;">h_{\rm 新}=h+K_t h&#x27;</span></td><td>新旧分母相同，分子相差因子 <span data-tex="1+K_ts">1+K_ts</span>，原响应从 0 开始</td></tr>
+      <tr><th scope="row">反求开环</th><td><span data-tex="G=\Phi/(1-\Phi)">G=\Phi/(1-\Phi)</span></td><td>单位负反馈，确认没有额外前置增益</td></tr>
+      </tbody></table></div>
+      <h3>按题型检查过程</h3>
+      <a class="source-image" href="media/second3-slide43.png"><img loading="lazy" src="media/second3-slide43.png" alt="第 3 章课件第 43 页 · 从性能要求反推结构参数的步骤" width="1051" height="620"></a><p><small>第 3 章课件第 43 页 · 从性能要求反推结构参数的步骤</small></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">看到的题面</th><th scope="col">标准步骤</th><th scope="col">对应习题</th></tr></thead><tbody>
+      <tr><th scope="row">给框图或表达式</th><td>写输入，化简闭环，归一分母，判阻尼，代公式</td><td><a href="#hw-3">3-3</a>、<a href="#hw-4">3-4</a>、<a href="#hw-5">3-5</a></td></tr>
+      <tr><th scope="row">给曲线或两个指标</th><td>读终值与首峰，算比例，求极点两边，比系数，验算</td><td><a href="#hw-6">3-6</a>、<a href="#hw-7">3-7</a>、<a href="#exam-example">两年旧卷</a></td></tr>
+      <tr><th scope="row">给增益和反馈</th><td>从比较点列式，分清增益位置，同时比较分子分母，分别求峰值</td><td><a href="#hw-8">3-8</a>、<a href="#hw-9">3-9</a></td></tr>
+      </tbody></table></div>
+      <p class="note">最后检查　输入的 <span data-tex="1/s">1/s</span> 有没有误算成闭环极点？自然频率有没有开平方？峰值时间和调节时间有没有看反？微分在反馈还是在前向？回答的是题目要求的开环、闭环还是误差？</p>
+      <h3>下一讲　怎样知道输出最终能不能稳定</h3>
+      <p>本讲用求根公式直接看出极点在左半平面，才谈得上停稳和最终误差。遇到更高次的特征方程，即使不逐个求根，也能从系数判断是否稳定。下一讲学习<a href="routh.html">稳定性与劳斯判据</a>。</p>
+      </section>
+    <nav class="turnpage"><a href="courses.html">全部讲义</a><a href="routh.html">下一讲　稳定性与劳斯判据</a></nav></article>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><p>资料取自《自动控制原理笔记》第 18–26 页、第 3 章时域课件、04 与 05 级 A 卷及评分细则、《自动控制理论》课后习题第 8–9 页。页码按 PDF 顺序标记。<a href="library.html">查阅原资料</a></p></div></footer>
+<script src="reading-navigation.js" defer></script>
+</body>
+</html>
