@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>二阶系统阶跃响应与极点</title><link rel="stylesheet" href="../site.css"><script src="../vendor/gsap.min.js"></script></head><body class="lab-document"><section id="second-order-response" aria-label="二阶系统单位阶跃响应">
+  <style>
+    #second-order-response .pair { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--font-size-base); }
+    #second-order-response .panel { min-width: 0; }
+    #second-order-response h2 { margin-bottom: calc(var(--font-size-base) * .5); }
+    #second-order-response .viz-controls { margin-bottom: var(--font-size-base); }
+    #second-order-response .form-label { flex: 1 1 230px; }
+    #second-order-response .form-label > span { display: flex; justify-content: space-between; gap: var(--font-size-base); }
+    #second-order-response .plot { display: block; width: 100%; height: 196px; overflow: hidden; }
+    #second-order-response .plot text { fill: var(--foreground); dominant-baseline: middle; }
+    #second-order-response .gridline { stroke: var(--border); stroke-width: 1; }
+    #second-order-response .axis { stroke: var(--muted-foreground); stroke-width: 1; }
+    #second-order-response .guide { stroke: var(--muted-foreground); stroke-width: 1; stroke-dasharray: 4 4; }
+    #second-order-response .band { fill: var(--viz-series-1); fill-opacity: .14; }
+    #second-order-response .curve { fill: none; stroke: var(--viz-series-1); stroke-width: 2.4; stroke-linejoin: round; }
+    #second-order-response .baseline { fill: none; stroke: var(--muted-foreground); stroke-width: 1.4; stroke-dasharray: 5 4; opacity: .75; }
+    #second-order-response .mark { fill: var(--viz-series-1); stroke: var(--viz-series-1); }
+    #second-order-response .legend { margin-top: calc(var(--font-size-base) * .25); }
+    #second-order-response .viz-row { column-gap: var(--font-size-base); row-gap: calc(var(--font-size-base) * .35); }
+    #second-order-response .readouts { margin-top: calc(var(--font-size-base) * .65); }
+    #second-order-response .swatch { display: inline-block; width: 1.3em; margin-right: .35em; vertical-align: middle; border-top: 2px solid var(--viz-series-1); }
+    #second-order-response .swatch.original { border-top: 1px dashed var(--muted-foreground); }
+    @media (max-width: 590px) { #second-order-response .pair { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <h2>同一个二阶系统，改变阻尼与频率</h2>
+  <div class="viz-controls">
+    <label class="form-label" for="sor-damping">
+      <span>阻尼比 ζ <output id="sor-damping-value" class="tabular-nums" for="sor-damping">0.60</output></span>
+      <input class="form-range" id="sor-damping" type="range" min="0.30" max="1.00" step="0.01" value="0.60">
+    </label>
+    <label class="form-label" for="sor-frequency">
+      <span>自然角频率 ωₙ <output id="sor-frequency-value" class="tabular-nums" for="sor-frequency">5.0 rad/s</output></span>
+      <input class="form-range" id="sor-frequency" type="range" min="3" max="9" step="0.1" value="5">
+    </label>
+  </div>
+  <div class="pair">
+    <section class="panel">
+      <h3>单位阶跃响应</h3>
+      <svg id="sor-response-plot" class="plot" role="img" aria-label="动态阶跃响应、首个峰值和百分之二误差带"></svg>
+      <div class="legend text-small viz-row">
+        <span><span class="swatch" aria-hidden="true"></span>当前曲线</span>
+        <span><span class="swatch original" aria-hidden="true"></span>初始曲线（ζ 0.60，ωₙ 5）</span>
+        <span>阴影为 ±2% 误差带</span>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>闭环极点</h3>
+      <svg id="sor-poles-plot" class="plot" role="img" aria-label="实部和虚部坐标中的闭环极点"></svg>
+      <div id="sor-poles-value" class="text-small tabular-nums"></div>
+    </section>
+  </div>
+  <div id="sor-metrics" class="readouts viz-row tabular-nums" aria-live="polite">
+    <span>超调 <strong id="sor-overshoot">9.48%</strong></span>
+    <span>上升时间（首次到达） <strong id="sor-rise-time">—</strong></span>
+    <span>峰值时间 <strong id="sor-peak-time">0.79 s</strong></span>
+    <span>2% 调节时间（曲线读数） <strong id="sor-settling-time">—</strong></span>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('second-order-response');
+      const byId = (id) => root.querySelector('#sor-' + id);
+      const damping = byId('damping');
+      const frequency = byId('frequency');
+      const responsePlot = byId('response-plot');
+      const polesPlot = byId('poles-plot');
+      const initial = { zeta: 0.60, naturalFrequency: 5 };
+      const horizon = 6;
+      const tolerance = 0.02;
+
+      function stepValue(t, decay, dampedFrequency) {
+        if (dampedFrequency === 0) return 1 - (1 + decay * t) * Math.exp(-decay * t);
+        const phase = dampedFrequency * t;
+        return 1 - Math.exp(-decay * t) * (Math.cos(phase) + (decay / dampedFrequency) * Math.sin(phase));
+      }
+
+      function settlingTime(decay, dampedFrequency, firstPeak) {
+        // Successive extrema are one half-period apart. Find the final one
+        // outside the band, then bisect the following monotone crossing.
+        let left = 0;
+        let right = horizon;
+        if (firstPeak !== null) {
+          const lastOutside = Math.max(0, Math.ceil(-Math.log(tolerance) / (decay * firstPeak)) - 1);
+          left = lastOutside * firstPeak;
+          right = (lastOutside + 1) * firstPeak;
+        }
+        for (let i = 0; i < 36; i++) {
+          const mid = (left + right) / 2;
+          if (Math.abs(1 - stepValue(mid, decay, dampedFrequency)) > tolerance) left = mid;
+          else right = mid;
+        }
+        return (left + right) / 2;
+      }
+
+      function line(x1, y1, x2, y2, name) {
+        return `<line class="${name}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      }
+
+      function label(x, y, value, anchor = 'middle') {
+        return `<text class="text-small" x="${x}" y="${y}" text-anchor="${anchor}">${value}</text>`;
+      }
+
+      function drawResponse(decay, dampedFrequency, firstPeak, showBaseline) {
+        const width = responsePlot.clientWidth;
+        if (width < 100) return;
+        const x = (t) => 37 + (width - 55) * t / horizon;
+        const y = (value) => 158 - 131 * value / 1.48;
+        const content = [];
+        const bandHeight = y(1 - tolerance) - y(1 + tolerance);
+        content.push(`<rect class="band" x="${x(0)}" y="${y(1 + tolerance)}" width="${x(horizon) - x(0)}" height="${bandHeight}"/>`);
+        for (const value of [0, 0.5, 1, 1.4]) {
+          content.push(line(x(0), y(value), x(horizon), y(value), value === 1 ? 'guide' : 'gridline'));
+          content.push(label(x(0) - 8, y(value), value, 'end'));
+        }
+        for (let t = 0; t <= horizon; t += width < 380 ? 2 : 1) {
+          content.push(line(x(t), y(0), x(t), y(0) + 4, 'axis'));
+          content.push(label(x(t), y(0) + 15, t));
+        }
+        content.push(line(x(0), y(0), x(horizon), y(0), 'axis'), line(x(0), y(0), x(0), y(1.44), 'axis'));
+        content.push(label(x(0) - 3, 13, 'c(t)', 'start'), label(x(horizon), 190, 't (s)', 'end'));
+        const plot = (a, b, name) => {
+          const points = Array.from({ length: 361 }, (_, index) => {
+            const time = horizon * index / 360;
+            return `${x(time).toFixed(2)},${y(stepValue(time, a, b)).toFixed(2)}`;
+          });
+          return `<polyline class="${name}" points="${points.join(' ')}"/>`;
+        };
+        if (showBaseline) content.push(plot(3, 4, 'baseline'));
+        content.push(plot(decay, dampedFrequency, 'curve'));
+        if (firstPeak !== null && firstPeak <= horizon) {
+          const peakX = x(firstPeak);
+          const peakY = y(stepValue(firstPeak, decay, dampedFrequency));
+          content.push(line(peakX, peakY, peakX, y(0), 'guide'));
+          content.push(`<circle class="mark" cx="${peakX}" cy="${peakY}" r="3.5"/>`);
+          content.push(label(peakX + 7, peakY - 10, 'tₚ', 'start'));
+        }
+        responsePlot.setAttribute('viewBox', `0 0 ${width} 196`);
+        responsePlot.innerHTML = content.join('');
+      }
+
+      function drawPoles(decay, dampedFrequency) {
+        const width = polesPlot.clientWidth;
+        if (width < 100) return;
+        const unit = 8;
+        const origin = width / 2 + 35;
+        const x = (real) => origin + unit * real;
+        const y = (imaginary) => 96 - unit * imaginary;
+        const content = [line(x(-11), y(0), x(3), y(0), 'axis'), line(x(0), y(-9.8), x(0), y(9.2), 'axis')];
+        for (const real of [-10, -5, 0]) content.push(label(x(real), y(0) + 14, real));
+        for (const imaginary of [-8, -4, 4, 8]) {
+          content.push(line(x(0) - 3, y(imaginary), x(0) + 3, y(imaginary), 'axis'));
+          content.push(label(x(0) + 7, y(imaginary), imaginary, 'start'));
+        }
+        content.push(label(x(0) + 4, 12, 'Im(s)', 'start'), label(x(3), y(0) - 12, 'Re(s)', 'start'));
+        for (const imaginary of dampedFrequency ? [dampedFrequency, -dampedFrequency] : [0]) {
+          const left = x(-decay), top = y(imaginary);
+          content.push(line(left, top, x(0), top, 'guide'));
+          content.push(line(left - 4, top - 4, left + 4, top + 4, 'mark'), line(left + 4, top - 4, left - 4, top + 4, 'mark'));
+        }
+        polesPlot.setAttribute('viewBox', `0 0 ${width} 196`);
+        polesPlot.innerHTML = content.join('');
+      }
+
+      function update() {
+        const zeta = Number(damping.value);
+        const naturalFrequency = Number(frequency.value);
+        const decay = zeta * naturalFrequency;
+        const dampedFrequency = naturalFrequency * Math.sqrt(1 - zeta ** 2);
+        const firstPeak = dampedFrequency ? Math.PI / dampedFrequency : null;
+        const overshoot = firstPeak === null ? 0 : 100 * Math.exp(-decay * firstPeak);
+        byId('damping-value').textContent = zeta.toFixed(2);
+        byId('frequency-value').textContent = naturalFrequency.toFixed(1) + ' rad/s';
+        byId('overshoot').textContent = overshoot.toFixed(2) + '%';
+        byId('rise-time').textContent = dampedFrequency ? ((Math.PI-Math.acos(zeta))/dampedFrequency).toFixed(2)+' s' : '无有限值';
+        byId('peak-time').textContent = firstPeak === null ? '无有限峰值' : firstPeak.toFixed(2) + ' s';
+        byId('settling-time').textContent = settlingTime(decay, dampedFrequency, firstPeak).toFixed(2) + ' s';
+        const real = '−' + decay.toFixed(2);
+        byId('poles-value').textContent = dampedFrequency ? `s₁,₂ = ${real} ± j${dampedFrequency.toFixed(2)}` : `s₁ = s₂ = ${real}（重根）`;
+        drawResponse(decay, dampedFrequency, firstPeak, zeta !== initial.zeta || naturalFrequency !== initial.naturalFrequency);
+        drawPoles(decay, dampedFrequency);
+      }
+
+      for (const input of [damping, frequency]) {
+        input.addEventListener('input', update);
+        input.addEventListener('change', () => {
+          if (window.gsap && matchMedia('(prefers-reduced-motion: no-preference)').matches) { window.gsap.fromTo(byId('metrics'), { opacity: .64 }, { opacity: 1, duration: .24, overwrite: true, clearProps: 'opacity' }); }
+        });
+      }
+      const plots = new ResizeObserver(update);
+      plots.observe(responsePlot);
+      plots.observe(polesPlot);
+      update();
+    })();
+  </script>
+</section>
+</body></html>
