@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="结合课堂手写笔记、时域课件与教材原题，认识典型输入和性能指标，推导一阶系统响应，比较时间常数与误差带。"><title>第 3 章 · 第 1 讲　时域指标与一阶系统 · Control Study</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="dist/recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="结合课堂手写笔记、时域课件与教材原题，认识典型输入和性能指标，推导一阶系统响应，比较时间常数与误差带。"><title>第 3 章 · 第 1 讲　时域指标与一阶系统 · Control Study</title><link rel="stylesheet" href="dist/vendor/katex/katex.min.css"><link rel="stylesheet" href="dist/site.css"><link rel="icon" href="dist/media/icon.svg" type="image/svg+xml"><script src="dist/vendor/katex/katex.min.js" defer></script><script src="dist/math.js" defer></script><link rel="stylesheet" href="dist/study.css"><link rel="stylesheet" href="dist/recall.css"><script src="dist/course-index.js" defer></script><script src="dist/search-index.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/reader.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
 <body class="study is-lesson">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="header"><div class="top-row">
@@ -22,8 +22,8 @@
 <section id="signals">
 <h2>3.1　先认输入，再读响应</h2>
 <p>第二章把结构图或信号流图化成了一个传递函数。现在给机械臂一个位置指令，让夹爪从零位移到指定位置。它什么时候动到一半？会不会冲过目标？最后还差多少？把输出随时间画出来，就能回答这三个问题。这条曲线叫作<strong>时间响应</strong>。</p>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-signals.png"><img loading="lazy" width="1201" height="601" src="media/intro3-signals.png" alt="手写笔记里的四种输入。沿箭头向上读是求导，向下读是积分。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 16 页　手写笔记里的四种输入。沿箭头向上读是求导，向下读是积分。</small></figcaption></figure>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-signals-5.png"><img loading="lazy" width="1201" height="834" src="media/intro3-signals-5.png" alt="课件把斜坡称作速度信号，最后一行多列了正弦信号。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 3 页　课件把斜坡称作速度信号，最后一行多列了正弦信号。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-signals.png"><img loading="lazy" width="1201" height="601" src="dist/media/intro3-signals.png" alt="手写笔记里的四种输入。沿箭头向上读是求导，向下读是积分。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 16 页　手写笔记里的四种输入。沿箭头向上读是求导，向下读是积分。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-signals-5.png"><img loading="lazy" width="1201" height="834" src="dist/media/intro3-signals-5.png" alt="课件把斜坡称作速度信号，最后一行多列了正弦信号。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 3 页　课件把斜坡称作速度信号，最后一行多列了正弦信号。</small></figcaption></figure>
 <h3>先看图上的横轴和纵轴</h3>
 <p>横轴 <span data-tex="t">t</span> 是从指令发出的瞬间开始计的时间，单位为秒。纵轴 <span data-tex="r(t)">r(t)</span> 是要求系统做到的事，也叫给定或输入。<span data-tex="c(t)">c(t)</span> 是系统实际做出的输出。如果指令和输出都用位移表示，两者相减 <span data-tex="e(t)=r(t)-c(t)">e(t)=r(t)-c(t)</span> 就是跟踪误差。</p>
 <p>笔记中的“原函数”在时域里，写成小写字母。经过拉普拉斯变换 <span data-tex="\mathcal L">\mathcal L</span>，会得到大写的“像函数”。<span data-tex="R(s)">R(s)</span> 对应输入，<span data-tex="C(s)">C(s)</span> 对应输出，<span data-tex="s">s</span> 是拉普拉斯变换的复变量。后面答案里数字后跟的 <span data-tex="\mathrm{s}">\mathrm{s}</span> 才是时间单位“秒”。</p>
@@ -53,7 +53,7 @@
 <div class="math" data-tex="\underbrace{R(s)}_{\text{输入}}\ \xrightarrow{\ \times\Phi(s)\ }\ \underbrace{C(s)}_{\text{输出的变换}}\ \xrightarrow{\ \mathcal L^{-1}\ }\ c(t)">\underbrace{R(s)}_{\text{输入}}\ \xrightarrow{\ \times\Phi(s)\ }\ \underbrace{C(s)}_{\text{输出的变换}}\ \xrightarrow{\ \mathcal L^{-1}\ }\ c(t)</div>
 <p>给定到输出的传递函数记作 <span data-tex="\Phi(s)">\Phi(s)</span>。由定义 <span data-tex="\Phi(s)=C(s)/R(s)">\Phi(s)=C(s)/R(s)</span>，等号两边同乘 <span data-tex="R(s)">R(s)</span> 就得到 <span data-tex="C(s)=\Phi(s)R(s)">C(s)=\Phi(s)R(s)</span>。最后一步 <span data-tex="\mathcal L^{-1}">\mathcal L^{-1}</span> 称为反变换，把 <span data-tex="s">s</span> 的式子还原成随时间变化的曲线。若系统带有初始储能，还须另外计入初始状态引起的响应。</p>
 <h3>读题示范　题里同时出现两个输入怎么办</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-32.png"><img loading="lazy" width="1201" height="176" src="media/intro3-32.png" alt="习题 3-2 原题。先处理给定信号，讲末再把整题解完。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　习题 3-2 原题。先处理给定信号，讲末再把整题解完。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-32.png"><img loading="lazy" width="1201" height="176" src="dist/media/intro3-32.png" alt="习题 3-2 原题。先处理给定信号，讲末再把整题解完。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　习题 3-2 原题。先处理给定信号，讲末再把整题解完。</small></figcaption></figure>
 <p><strong>已知与所求</strong>　从原题读出 <span data-tex="r(t)=1(t)+t\,1(t)">r(t)=1(t)+t\,1(t)</span>。这一步要求写出 <span data-tex="R(s)">R(s)</span>，并说明指令从哪里起步、随后怎么走。</p>
 <p><strong>第一步　识别两项。</strong> <span data-tex="1(t)">1(t)</span> 是高度为 1 的阶跃，<span data-tex="t\,1(t)">t\,1(t)</span> 是斜率为 1 的斜坡。接通后两者相加，指令从 1 起步，每秒增加 1 个输入单位。</p>
 <p><strong>第二步　分别查表，再通分。</strong> 拉普拉斯变换可对各项分别进行。第一项要把分子、分母同时乘以 <span data-tex="s">s</span>。</p>
@@ -63,8 +63,8 @@
 </section>
 <section id="metrics">
 <h2>3.1　从曲线读出稳、快、准</h2>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-metrics.png"><img loading="lazy" width="1201" height="947" src="media/intro3-metrics.png" alt="手写笔记下方用 A 标超出终值的高度，用 B 标终值。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 16 页　手写笔记下方用 A 标超出终值的高度，用 B 标终值。</small></figcaption></figure>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-settling.png"><img loading="lazy" width="1201" height="759" src="media/intro3-settling.png" alt="课件红色虚线标出最后一次进入误差带的时刻。其余定义见课件第 4–10 页。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 9 页　课件红色虚线标出最后一次进入误差带的时刻。其余定义见课件第 4–10 页。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-metrics.png"><img loading="lazy" width="1201" height="947" src="dist/media/intro3-metrics.png" alt="手写笔记下方用 A 标超出终值的高度，用 B 标终值。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 16 页　手写笔记下方用 A 标超出终值的高度，用 B 标终值。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-settling.png"><img loading="lazy" width="1201" height="759" src="dist/media/intro3-settling.png" alt="课件红色虚线标出最后一次进入误差带的时刻。其余定义见课件第 4–10 页。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 9 页　课件红色虚线标出最后一次进入误差带的时刻。其余定义见课件第 4–10 页。</small></figcaption></figure>
 <h3>先读曲线整体，再看虚线</h3>
 <p>笔记横轴是时间，纵轴 <span data-tex="h(t)">h(t)</span> 专指<strong>单位阶跃响应</strong>。课件用 <span data-tex="c(t)">c(t)</span> 表示一般输出。输入恰为单位阶跃时，两者指同一条曲线。<span data-tex="h(\infty)">h(\infty)</span> 表示经过足够长时间后趋近的数，叫作终值或稳态值。把刚接通时还在变化的那段称为过渡过程，也叫暂态过程。</p>
 <p>设想机械臂从零位移向目标位置。先看扰动消失后动作能否平息，这关系到<strong>稳定性</strong>。再看多久能到、冲过多少、多久停稳，这些是<strong>动态性能</strong>。最后看停下时还差多远，这叫<strong>稳态精度</strong>。稳定是讨论这类终值和调节时间的前提。</p>
@@ -88,7 +88,7 @@
 <p>调节时间是<strong>从此以后一直留在带内的最早时刻</strong>。看课件红线，曲线第一次穿过终值时还要继续冲高，随后又下探到下边界以外。用手指从图的最右边往回走，最后那段始终在带内，往回碰到的第一个出入边界位置才定出 <span data-tex="t_s">t_s</span>。</p>
 <p>终值为 1 时，5% 带为 <span data-tex="[0.95,1.05]">[0.95,1.05]</span>，2% 带为 <span data-tex="[0.98,1.02]">[0.98,1.02]</span>。2% 更严格，对同一条曲线得出的调节时间不会更短。区分两种“差”很重要。调节时间看输出离<strong>自己的终值</strong>还有多远，稳态误差看最终输出离<strong>给定值</strong>还有多远。</p>
 <h3>读图与计算　怎样把位移换成超调量</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-37.png"><img loading="lazy" width="1201" height="231" src="media/intro3-37.png" alt="取习题 3-7 的位移数据作指标练习。原题还要求辨识机械参数，需用到下一讲的二阶模型。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　取习题 3-7 的位移数据作指标练习。原题还要求辨识机械参数，需用到下一讲的二阶模型。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-37.png"><img loading="lazy" width="1201" height="231" src="dist/media/intro3-37.png" alt="取习题 3-7 的位移数据作指标练习。原题还要求辨识机械参数，需用到下一讲的二阶模型。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　取习题 3-7 的位移数据作指标练习。原题还要求辨识机械参数，需用到下一讲的二阶模型。</small></figcaption></figure>
 <p><strong>已知</strong>　初始位移为零，第一次峰值为 <span data-tex="0.0329\,\mathrm m">0.0329\,\mathrm m</span>，终值为 <span data-tex="0.03\,\mathrm m">0.03\,\mathrm m</span>，峰值时间 <span data-tex="t_p=2\,\mathrm s">t_p=2\,\mathrm s</span>。<strong>本次所求</strong>　求超调量和 2% 允许范围，并判断峰顶是否已经进入该范围。</p>
 <p><strong>第一步　用纵坐标相减。</strong> 两个数都是长度，先保留原单位。</p>
 <div class="math" data-tex="A=0.0329-0.0300=0.0029\,\mathrm m,\qquad B=0.0300\,\mathrm m.">A=0.0329-0.0300=0.0029\,\mathrm m,\qquad B=0.0300\,\mathrm m.</div>
@@ -102,8 +102,8 @@
 </section>
 <section id="model">
 <h2>3.2　从电路和反馈图看懂一阶系统</h2>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-feedback.png"><img loading="lazy" width="1201" height="420" src="media/intro3-feedback.png" alt="手写笔记从单位负反馈图得到标准式。左上方是开环环节，左下方是整个闭环的等效方框。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　手写笔记从单位负反馈图得到标准式。左上方是开环环节，左下方是整个闭环的等效方框。</small></figcaption></figure>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-circuit.png"><img loading="lazy" width="1201" height="786" src="media/intro3-circuit.png" alt="课件从电阻、电容组成的充电电路列方程。沿右侧箭头向下看，最后一行和笔记得到相同的形式。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 11 页　课件从电阻、电容组成的充电电路列方程。沿右侧箭头向下看，最后一行和笔记得到相同的形式。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-feedback.png"><img loading="lazy" width="1201" height="420" src="dist/media/intro3-feedback.png" alt="手写笔记从单位负反馈图得到标准式。左上方是开环环节，左下方是整个闭环的等效方框。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　手写笔记从单位负反馈图得到标准式。左上方是开环环节，左下方是整个闭环的等效方框。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-circuit.png"><img loading="lazy" width="1201" height="786" src="dist/media/intro3-circuit.png" alt="课件从电阻、电容组成的充电电路列方程。沿右侧箭头向下看，最后一行和笔记得到相同的形式。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 11 页　课件从电阻、电容组成的充电电路列方程。沿右侧箭头向下看，最后一行和笔记得到相同的形式。</small></figcaption></figure>
 <h3>两张图看起来不一样，为什么放在一起</h3>
 <p>笔记把输出沿下方的线送回去，在比较点与指令相减。课件的电容电压越高，留给电阻的电压就越少，电流随之变小，继续充电的速度也变慢。两幅图都描述了同一件事，<strong>离目标越近，继续变化的速度越小</strong>。</p>
 <p>“一阶”描述模型的阶数。看微分方程，输出最高只求一次导数。看输入到输出的传递函数，分子分母约成最简式后，分母关于 <span data-tex="s">s</span> 的最高次数为 1。这里先学课件中最典型的情形，分子是常数，分母是一阶多项式。</p>
@@ -137,7 +137,7 @@
 <div class="math" data-tex="\Phi(s)=\frac{m}{as+b}=\frac{m/b}{(a/b)s+1}=\frac{k}{Ts+1},\qquad k=\frac mb,\quad T=\frac ab.">\Phi(s)=\frac{m}{as+b}=\frac{m/b}{(a/b)s+1}=\frac{k}{Ts+1},\qquad k=\frac mb,\quad T=\frac ab.</div>
 <p>这里 <span data-tex="k">k</span> 是静态增益，稳定时等于 <span data-tex="\Phi(0)">\Phi(0)</span>，决定常值输入放大几倍。<span data-tex="T">T</span> 决定达到同一终值比例需要多久。一个管高度，一个管快慢。</p>
 <h3>例题　从手写题的原对象读参数</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-design.png"><img loading="lazy" width="1201" height="233" src="media/intro3-design.png" alt="负反馈改造题的原图。先看左边原对象，右边改造后的结构留到性能改善部分。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　负反馈改造题的原图。先看左边原对象，右边改造后的结构留到性能改善部分。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-design.png"><img loading="lazy" width="1201" height="233" src="dist/media/intro3-design.png" alt="负反馈改造题的原图。先看左边原对象，右边改造后的结构留到性能改善部分。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　负反馈改造题的原图。先看左边原对象，右边改造后的结构留到性能改善部分。</small></figcaption></figure>
 <p><strong>已知与所求</strong>　原对象 <span data-tex="G(s)=10/(0.2s+1)">G(s)=10/(0.2s+1)</span>。为后面的设计先求现有的增益、时间常数和极点。</p>
 <p><strong>第一步　识别标准式。</strong> 分母常数项已经为 1，直接把分子与 <span data-tex="k">k</span> 比，把 <span data-tex="s">s</span> 前的系数与 <span data-tex="T">T</span> 比。</p>
 <div class="math" data-tex="k=10,\qquad T=0.2\,\mathrm s.">k=10,\qquad T=0.2\,\mathrm s.</div>
@@ -148,8 +148,8 @@
 </section>
 <section id="step">
 <h2>3.2　阶跃响应为什么在一个 T 时到达 63.2%</h2>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-step.png"><img loading="lazy" width="1201" height="732" src="media/intro3-step.png" alt="手写笔记把单位阶跃响应、起始斜率和 5% 调节时间画在一起。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　手写笔记把单位阶跃响应、起始斜率和 5% 调节时间画在一起。</small></figcaption></figure>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-step-curve.png"><img loading="lazy" width="1201" height="339" src="media/intro3-step-curve.png" alt="课件中黑线是实际响应，蓝线是起点切线，红点标出一个时间常数后的高度。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 12 页　课件中黑线是实际响应，蓝线是起点切线，红点标出一个时间常数后的高度。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-step.png"><img loading="lazy" width="1201" height="732" src="dist/media/intro3-step.png" alt="手写笔记把单位阶跃响应、起始斜率和 5% 调节时间画在一起。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　手写笔记把单位阶跃响应、起始斜率和 5% 调节时间画在一起。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-step-curve.png"><img loading="lazy" width="1201" height="339" src="dist/media/intro3-step-curve.png" alt="课件中黑线是实际响应，蓝线是起点切线，红点标出一个时间常数后的高度。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 12 页　课件中黑线是实际响应，蓝线是起点切线，红点标出一个时间常数后的高度。</small></figcaption></figure>
 <h3>先把笔记第一行分式补全</h3>
 <p>看图中的标准一阶系统。令 <span data-tex="T&gt;0">T&gt;0</span>，静态增益为 1，系统初始静止。输入在零时刻从 0 跳到 1，因此 <span data-tex="R(s)=1/s">R(s)=1/s</span>。这次输出专门用 <span data-tex="h(t)">h(t)</span> 表示。</p>
 <h4>第一步　求输出的变换</h4>
@@ -191,7 +191,7 @@
 <p>先保持 5% 误差带，把时间常数从 0.50 秒减到 0.25 秒。看橙色点的高度和横坐标各有什么变化。再改成 2%，观察绿色竖线。</p>
 <figure class="plot" id="first-order-lab" aria-label="一阶系统单位阶跃响应实验"><label for="intro3-T">时间常数 T <input type="range" id="intro3-T" min="0.1" max="1" step="0.05" value="0.5"><output id="intro3-value" for="intro3-T">0.50 秒</output></label><label for="intro3-band">允许误差带 <select id="intro3-band"><option value="0.05">±5%</option><option value="0.02">±2%</option></select></label><canvas id="intro3-canvas" role="img" aria-label="单位阶跃响应曲线，橙点为一个时间常数时的响应，绿色竖线为调节时间" aria-describedby="intro3-answer">时间常数减半，达到相同终值比例所需的时间也减半。</canvas><output id="intro3-answer" for="intro3-T intro3-band" aria-live="polite">T = 0.50 秒时，5% 调节时间约为 1.498 秒。</output><p>橙线是实际输出，斜虚线是初始切线。绿色区域为允许范围，绿线标出达到下边界的时刻。</p><button class="btn" type="button" id="intro3-reset">恢复初值</button></figure>
 <h3>例题　用刚才的输入计算图上各点</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-step-points.png"><img loading="lazy" width="1201" height="841" src="media/intro3-step-points.png" alt="随堂例题采用这张课件原图，数值取上面实验的初始设置。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 12 页　随堂例题采用这张课件原图，数值取上面实验的初始设置。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-step-points.png"><img loading="lazy" width="1201" height="841" src="dist/media/intro3-step-points.png" alt="随堂例题采用这张课件原图，数值取上面实验的初始设置。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 12 页　随堂例题采用这张课件原图，数值取上面实验的初始设置。</small></figcaption></figure>
 <p><strong>已知与所求</strong>　取上面实验的初始设置，时间常数 <span data-tex="T=0.50\,\mathrm s">T=0.50\,\mathrm s</span>，静态增益为 1。以课件第 12 页的曲线为题图，求起始斜率、延迟时间、上升时间与两种误差带下的调节时间。</p>
 <p><strong>第一步　确认模型。</strong> 由题图识别无超调的标准一阶单位阶跃响应。把 <span data-tex="T">T</span> 代入指数。</p>
 <div class="math" data-tex="h(t)=1-e^{-t/0.50}=1-e^{-2t},\qquad h&#x27;(0^+)=\frac1{0.50}=2\,\mathrm{s}^{-1}.">h(t)=1-e^{-t/0.50}=1-e^{-2t},\qquad h&#x27;(0^+)=\frac1{0.50}=2\,\mathrm{s}^{-1}.</div>
@@ -204,22 +204,22 @@
 </section>
 <section id="responses">
 <h2>3.2　同一个系统，换一种输入会怎样</h2>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-responses.png"><img loading="lazy" width="1188" height="1041" src="media/intro3-responses.png" alt="手写笔记从左到右列出输入、输入变换、输出变换、实际响应，并总结响应之间的微分与积分关系。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 18 页　手写笔记从左到右列出输入、输入变换、输出变换、实际响应，并总结响应之间的微分与积分关系。</small></figcaption></figure>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-responses-4.png"><img loading="lazy" width="1201" height="762" src="media/intro3-responses-4.png" alt="课件比笔记多列了最后一行单位加速度输入。四行都使用右侧同一个系统。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 18 页　课件比笔记多列了最后一行单位加速度输入。四行都使用右侧同一个系统。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-responses.png"><img loading="lazy" width="1188" height="1041" src="dist/media/intro3-responses.png" alt="手写笔记从左到右列出输入、输入变换、输出变换、实际响应，并总结响应之间的微分与积分关系。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 18 页　手写笔记从左到右列出输入、输入变换、输出变换、实际响应，并总结响应之间的微分与积分关系。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-responses-4.png"><img loading="lazy" width="1201" height="762" src="dist/media/intro3-responses-4.png" alt="课件比笔记多列了最后一行单位加速度输入。四行都使用右侧同一个系统。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 18 页　课件比笔记多列了最后一行单位加速度输入。四行都使用右侧同一个系统。</small></figcaption></figure>
 <h3>读图时，先固定最右边的方框</h3>
 <p>这里一直用静态增益为 1、时间常数 <span data-tex="T&gt;0">T&gt;0</span> 的标准一阶系统。变的是输入。图里 <span data-tex="k(t)">k(t)</span> 表示单位脉冲响应，<span data-tex="h(t)">h(t)</span> 表示单位阶跃响应，<span data-tex="c(t)">c(t)</span> 泛指各类输出。别把带时间变量的 <span data-tex="k(t)">k(t)</span> 与前面常数增益 <span data-tex="k">k</span> 混淆。</p>
 <p>笔记中“输入积分，输出也积分”为什么成立？对同一个零初始条件的线性定常系统，输入由 <span data-tex="R(s)">R(s)</span> 变为 <span data-tex="R(s)/s">R(s)/s</span>，输出就相应变为</p>
 <div class="math" data-tex="C_{\text{新}}(s)=\Phi(s)\frac{R(s)}s=\frac{\Phi(s)R(s)}s=\frac{C(s)}s.">C_{\text{新}}(s)=\Phi(s)\frac{R(s)}s=\frac{\Phi(s)R(s)}s=\frac{C(s)}s.</div>
 <p>最右边正是原输出从零起积分的变换。反向读则是求导。若存在接通瞬间的跳变，求导要连同该跳变带来的脉冲一起考虑。下列推导均对应从静止接通的因果输入。</p>
 <h3>单位脉冲　一次冲击后，影响如何消失</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-impulse.png"><img loading="lazy" width="1201" height="583" src="media/intro3-impulse.png" alt="课件给出的脉冲衰减曲线。看清起点是 1/T，终值是 0。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 15 页　课件给出的脉冲衰减曲线。看清起点是 1/T，终值是 0。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-impulse.png"><img loading="lazy" width="1201" height="583" src="dist/media/intro3-impulse.png" alt="课件给出的脉冲衰减曲线。看清起点是 1/T，终值是 0。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 15 页　课件给出的脉冲衰减曲线。看清起点是 1/T，终值是 0。</small></figcaption></figure>
 <p>单位脉冲的变换为 1，所以输出变换正好就是传递函数本身。将分母的 <span data-tex="T">T</span> 提出来，凑成指数函数对应的形式。</p>
 <div class="math" data-tex="\begin{aligned}C(s)&amp;=\frac{1}{Ts+1}\cdot1=\frac{1/T}{s+1/T},\\k(t)&amp;=\boxed{\frac1T e^{-t/T}}.\end{aligned}">\begin{aligned}C(s)&amp;=\frac{1}{Ts+1}\cdot1=\frac{1/T}{s+1/T},\\k(t)&amp;=\boxed{\frac1T e^{-t/T}}.\end{aligned}</div>
 <p>这恰好等于前面求得的 <span data-tex="h&#x27;(t)">h&#x27;(t)</span>。冲击结束后，输出从 <span data-tex="k(0^+)=1/T">k(0^+)=1/T</span> 逐渐衰减到零，经过 <span data-tex="T">T</span> 秒只剩初始高度的 <span data-tex="e^{-1}\approx36.8\%">e^{-1}\approx36.8\%</span>。阶跃曲线此时已经完成 63.2%，两张图的比例恰好互补。</p>
 <p>课件第 15 页给出的 <span data-tex="3T">3T</span> 和 <span data-tex="4T">4T</span>，可以用衰减到<strong>初始高度</strong>的 5% 或 2% 来理解。因为终值是零，用终值的百分之几来画带会导致带宽也是零。</p>
 <div class="math" data-tex="\frac{k(t)}{k(0^+)}=\frac{(1/T)e^{-t/T}}{1/T}=e^{-t/T}=\Delta\quad\Rightarrow\quad t=-T\ln\Delta.">\frac{k(t)}{k(0^+)}=\frac{(1/T)e^{-t/T}}{1/T}=e^{-t/T}=\Delta\quad\Rightarrow\quad t=-T\ln\Delta.</div>
 <h3>单位斜坡　为什么后面明明平行，还是有误差</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-ramp.png"><img loading="lazy" width="1201" height="780" src="media/intro3-ramp.png" alt="细线是匀速移动的目标，粗线是实际输出。后期两条线趋于平行。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 16 页　细线是匀速移动的目标，粗线是实际输出。后期两条线趋于平行。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-ramp.png"><img loading="lazy" width="1201" height="780" src="dist/media/intro3-ramp.png" alt="细线是匀速移动的目标，粗线是实际输出。后期两条线趋于平行。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 16 页　细线是匀速移动的目标，粗线是实际输出。后期两条线趋于平行。</small></figcaption></figure>
 <p><strong>第一步　换输入。</strong> 单位斜坡的变换为 <span data-tex="1/s^2">1/s^2</span>，它比阶跃多除一个 <span data-tex="s">s</span>。所以斜坡响应可以把阶跃响应从零积分一次得到。</p>
 <div class="math" data-tex="C_v(s)=\frac1{s^2(Ts+1)}=\frac1s\cdot\frac1{s(Ts+1)}.">C_v(s)=\frac1{s^2(Ts+1)}=\frac1s\cdot\frac1{s(Ts+1)}.</div>
 <p><strong>第二步　算定积分。</strong> 用下标 <span data-tex="v">v</span> 表示单位速度输入。指数 <span data-tex="e^{-\tau/T}">e^{-\tau/T}</span> 的一个原函数是 <span data-tex="-Te^{-\tau/T}">-Te^{-\tau/T}</span>，因为求导时会出现 <span data-tex="-1/T">-1/T</span>。</p>
@@ -235,7 +235,7 @@
 <p>当时间很长，指数项衰减，误差接近 <span data-tex="Tt-T^2">Tt-T^2</span>。由于 <span data-tex="T&gt;0">T&gt;0</span>，这个差距会持续增大，没有有限的稳态误差。系统本身稳定，也可能跟不上不断加速的目标。</p>
 <p class="note">核对课件第 17 页　图旁的差值写成了 <span data-tex="-Tt+T^2(1-e^{-t/T})">-Tt+T^2(1-e^{-t/T})</span>，按该页给出的输出，它对应 <span data-tex="c-r">c-r</span>。本讲统一取 <span data-tex="e=r-c">e=r-c</span>。可以用第 18 页的输出重新验算，也可检查 <span data-tex="e_a&#x27;(t)=T(1-e^{-t/T})">e_a&#x27;(t)=T(1-e^{-t/T})</span> 应与刚才的斜坡误差相同。</p>
 <h3>笔记例题　只给了阶跃响应，如何反求开环</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-inverse.png"><img loading="lazy" width="1201" height="74" src="media/intro3-inverse.png" alt="手写笔记中的单位反馈反求题。下面分开计算三个所求量。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 18 页　手写笔记中的单位反馈反求题。下面分开计算三个所求量。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-inverse.png"><img loading="lazy" width="1201" height="74" src="dist/media/intro3-inverse.png" alt="手写笔记中的单位反馈反求题。下面分开计算三个所求量。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 18 页　手写笔记中的单位反馈反求题。下面分开计算三个所求量。</small></figcaption></figure>
 <p><strong>已知</strong>　单位负反馈系统从静止开始，单位阶跃响应为 <span data-tex="h(t)=1-e^{-at}">h(t)=1-e^{-at}</span>，以下按衰减情形 <span data-tex="a&gt;0">a&gt;0</span> 讨论。<strong>求</strong>　闭环传递函数 <span data-tex="\Phi(s)">\Phi(s)</span>、单位脉冲响应 <span data-tex="k(t)">k(t)</span> 和开环传递函数 <span data-tex="G(s)">G(s)</span>。</p>
 <p><strong>识别与思路</strong>　题目给的是单位阶跃下的输出。先把输出变换后除以阶跃输入，再利用求导关系和单位负反馈公式。</p>
 <details class="solution" open><summary>完整解析</summary>
@@ -258,8 +258,8 @@
 </section>
 <section id="improve">
 <h2>3.2　怎样让响应快十倍，又保留原来的放大倍数</h2>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-design.png"><img loading="lazy" width="1201" height="233" src="media/intro3-design.png" alt="手写笔记原题。右图中前置增益在比较点左边，反馈增益在返回支路上。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　手写笔记原题。右图中前置增益在比较点左边，反馈增益在返回支路上。</small></figcaption></figure>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-time.png"><img loading="lazy" width="1201" height="749" src="media/intro3-time.png" alt="课件把两种误差带的调节时间都写成时间常数的倍数。这正是本题从时间要求转为参数要求的依据。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 13 页　课件把两种误差带的调节时间都写成时间常数的倍数。这正是本题从时间要求转为参数要求的依据。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-design.png"><img loading="lazy" width="1201" height="233" src="dist/media/intro3-design.png" alt="手写笔记原题。右图中前置增益在比较点左边，反馈增益在返回支路上。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 17 页　手写笔记原题。右图中前置增益在比较点左边，反馈增益在返回支路上。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-time.png"><img loading="lazy" width="1201" height="749" src="dist/media/intro3-time.png" alt="课件把两种误差带的调节时间都写成时间常数的倍数。这正是本题从时间要求转为参数要求的依据。"></a><figcaption><small>《第 3 章 线性系统的时域分析》课件 PDF 第 13 页　课件把两种误差带的调节时间都写成时间常数的倍数。这正是本题从时间要求转为参数要求的依据。</small></figcaption></figure>
 <h3>先把图中的两个可调量分清</h3>
 <p>沿图中的箭头，从输入走向输出，先经过 <span data-tex="K_0">K_0</span>，再进入带减号的比较点，最后经过对象 <span data-tex="G(s)">G(s)</span>。输出分出一条线经过 <span data-tex="K_H">K_H</span>，从下方回到比较点。沿反馈环绕一圈会经过 <span data-tex="G(s)">G(s)</span> 和 <span data-tex="K_H">K_H</span>，不会经过 <span data-tex="K_0">K_0</span>。因此 <span data-tex="K_H">K_H</span> 可以改变闭环分母，<span data-tex="K_0">K_0</span> 则能单独调整输入的放大倍数。</p>
 <p><strong>已知</strong>　原对象 <span data-tex="G(s)=10/(0.2s+1)">G(s)=10/(0.2s+1)</span>。<strong>所求</strong>　在相同的相对误差带下，让单位阶跃调节时间缩短到原来的十分之一，同时保持静态增益不变。确定图中的 <span data-tex="K_0">K_0</span> 和 <span data-tex="K_H">K_H</span>。</p>
@@ -318,7 +318,7 @@
 <section id="practice">
 <div class="practice-heading"><h2>随堂练习与课后题</h2><a class="btn" href="#review" data-return-to-lesson>返回讲义</a></div>
 <h3>随堂练习　从给定的指数项反读时间</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-inverse.png"><img loading="lazy" width="1201" height="74" src="media/intro3-inverse.png" alt="手写例题的原式。这里沿用该式，另设一个数值练习。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 18 页　手写例题的原式。这里沿用该式，另设一个数值练习。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-inverse.png"><img loading="lazy" width="1201" height="74" src="dist/media/intro3-inverse.png" alt="手写例题的原式。这里沿用该式，另设一个数值练习。"></a><figcaption><small>《自动控制原理笔记》 PDF 第 18 页　手写例题的原式。这里沿用该式，另设一个数值练习。</small></figcaption></figure>
 <p><strong>已知</strong>　对笔记中的单位阶跃响应 <span data-tex="h(t)=1-e^{-at}">h(t)=1-e^{-at}</span>，令 <span data-tex="a=5\,\mathrm{s}^{-1}">a=5\,\mathrm{s}^{-1}</span>。<strong>求</strong>　时间常数、达到终值 90% 的时刻、10% 到 90% 的上升时间。</p>
 <details class="solution" open><summary>完整解析</summary>
 <h4>第一步　和标准式比较</h4>
@@ -332,7 +332,7 @@
 <p><strong>核对</strong>　0.4605 秒从接通时算起，0.4394 秒从到达 10% 时算起。写出两个端点再相减，就不会把到达 90% 的时刻当成上升时间。</p>
 </details>
 <h3 id="hw-1">习题 3-1　增益与调节时间</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-31.png"><img loading="lazy" width="1201" height="256" src="media/intro3-31.png" alt="习题 3-1 原题。注意给的是开环传递函数，且题目指定了 ±2%。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　习题 3-1 原题。注意给的是开环传递函数，且题目指定了 ±2%。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-31.png"><img loading="lazy" width="1201" height="256" src="dist/media/intro3-31.png" alt="习题 3-1 原题。注意给的是开环传递函数，且题目指定了 ±2%。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　习题 3-1 原题。注意给的是开环传递函数，且题目指定了 ±2%。</small></figcaption></figure>
 <p><strong>已知</strong>　单位负反馈，开环 <span data-tex="G(s)=K/s">G(s)=K/s</span>，<span data-tex="K">K</span> 依次取 1、2、4。<strong>求</strong>　分别计算单位阶跃响应的 2% 调节时间，并说明增大 <span data-tex="K">K</span> 会怎样影响 <span data-tex="t_s">t_s</span>。</p>
 <details class="solution" open><summary>完整解析</summary>
 <h4>第一步　从开环求闭环</h4>
@@ -355,7 +355,7 @@
 <p><strong>卷面要点与易错</strong>　写出闭环、<span data-tex="T=1/K">T=1/K</span>、2% 下边界及最后的变化规律。若按课件近似作答，要写清 <span data-tex="t_s\approx4T">t_s\approx4T</span>。这个增益规律依赖本题结构，不能直接推广到所有闭环系统。</p>
 </details>
 <h3 id="hw-2">习题 3-2　从输入输出反求系统</h3>
-<figure style="margin:1.5rem 0"><a class="source-image" href="media/intro3-32.png"><img loading="lazy" width="1201" height="176" src="media/intro3-32.png" alt="习题 3-2 原题。第一问用复合输入辨认系统，第二问计算该系统的阶跃指标。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　习题 3-2 原题。第一问用复合输入辨认系统，第二问计算该系统的阶跃指标。</small></figcaption></figure>
+<figure style="margin:1.5rem 0"><a class="source-image" href="dist/media/intro3-32.png"><img loading="lazy" width="1201" height="176" src="dist/media/intro3-32.png" alt="习题 3-2 原题。第一问用复合输入辨认系统，第二问计算该系统的阶跃指标。"></a><figcaption><small>《自动控制理论 课后习题》 PDF 第 8 页　习题 3-2 原题。第一问用复合输入辨认系统，第二问计算该系统的阶跃指标。</small></figcaption></figure>
 <p><strong>已知</strong>　零初始条件，输入 <span data-tex="r(t)=1(t)+t\,1(t)">r(t)=1(t)+t\,1(t)</span>，输出 <span data-tex="c(t)=t\,1(t)">c(t)=t\,1(t)</span>。<strong>求</strong>　输入到输出的传递函数和系统的 2% 调节时间。</p>
 <details class="solution" open><summary>完整解析</summary>
 <h4>第一步　识别题型，分别变换</h4>
@@ -380,7 +380,7 @@
   </div>
 </main>
 <footer class="footer"><div class="wrap">手写笔记第 16–18 页 · 第 3 章课件第 2–18 页 · 教材习题 PDF 第 8 页　<a href="library.html">查阅资料库</a></div></footer>
-<script src="reading-navigation.js" defer></script>
-<script src="intro3.js" defer></script>
+<script src="dist/reading-navigation.js" defer></script>
+<script src="dist/intro3.js" defer></script>
 </body>
 </html>

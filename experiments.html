@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="调节阻尼比、增益或 PID 参数，对照阶跃响应、闭环根轨迹、Bode 图和奈奎斯特曲线。">
   <title>交互实验 · Control Study</title>
-  <link rel="icon" href="media/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="experiments.css">
-  <script src="vendor/katex/katex.min.js" defer></script>
-  <script src="math.js" defer></script>
-  <link rel="stylesheet" href="study.css"><link rel="stylesheet" href="dist/recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/recall.js" defer></script>
-  <script src="experiments.js" defer></script>
+  <link rel="icon" href="dist/media/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dist/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="dist/site.css">
+  <link rel="stylesheet" href="dist/experiments.css">
+  <script src="dist/vendor/katex/katex.min.js" defer></script>
+  <script src="dist/math.js" defer></script>
+  <link rel="stylesheet" href="dist/study.css"><link rel="stylesheet" href="dist/recall.css"><script src="dist/course-index.js" defer></script><script src="dist/search-index.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/reader.js" defer></script><script src="dist/recall.js" defer></script>
+  <script src="dist/experiments.js" defer></script>
 <meta name="theme-color" content="#192a42"></head>
 <body class="lab-page study">
 <a class="skip-link" href="#main">跳到实验</a>
@@ -68,7 +68,7 @@
         <div class="lab-control-title"><h2>调节参数</h2><button type="button" id="lab-reset">恢复初值</button></div>
         <div class="lab-control" data-param="zeta"><label for="lab-zeta">阻尼比 ζ</label><output for="lab-zeta"></output><input id="lab-zeta" type="range" min="0" max="2" step="0.01" value="0.5"></div>
         <div class="lab-control" data-param="wn"><label for="lab-wn">自然角频率 ωₙ</label><output for="lab-wn"></output><input id="lab-wn" type="range" min="1" max="8" step="0.1" value="4"></div>
-        <div class="lab-control" data-param="gain" hidden><label for="lab-gain">开环增益 K</label><output for="lab-gain"></output><input id="lab-gain" type="range" min="0.01" max="120" step="0.01" value="24"></div>
+        <div class="lab-control" data-param="gain" hidden><label for="lab-gain">开环增益 K</label><output for="lab-gain"></output><input id="lab-gain" type="range" min="0" max="120" step="0.01" value="24"></div>
         <div class="lab-control" data-param="freq" hidden><label for="lab-freq">观察频率 ω</label><output for="lab-freq"></output><input id="lab-freq" type="range" min="-2" max="2" step="0.001" value="0" aria-describedby="lab-log-note"></div>
         <small id="lab-log-note" hidden>频率按对数刻度变化，单位为 rad/s。</small>
         <div class="lab-control" data-param="kp" hidden><label for="lab-kp">比例 K<sub>p</sub></label><output for="lab-kp"></output><input id="lab-kp" type="range" min="1" max="12" step="0.1" value="4"></div>

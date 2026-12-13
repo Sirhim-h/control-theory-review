@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="闭环稳定性、劳斯表、首列变化、零行处理、增益范围旧卷与习题逐步解析。"><title>稳定性与劳斯判据 · Control Study</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script><script src="routh.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="dist/recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="闭环稳定性、劳斯表、首列变化、零行处理、增益范围旧卷与习题逐步解析。"><title>稳定性与劳斯判据 · Control Study</title><link rel="stylesheet" href="dist/vendor/katex/katex.min.css"><link rel="stylesheet" href="dist/site.css"><link rel="icon" href="dist/media/icon.svg" type="image/svg+xml"><script src="dist/vendor/katex/katex.min.js" defer></script><script src="dist/math.js" defer></script><script src="dist/routh.js" defer></script><link rel="stylesheet" href="dist/study.css"><link rel="stylesheet" href="dist/recall.css"><script src="dist/course-index.js" defer></script><script src="dist/search-index.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/reader.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
 <body class="study is-lesson">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="header"><div class="top-row">
@@ -20,18 +20,18 @@
     <nav class="toc" aria-label="本讲目录"><h2>本讲目录</h2><ul><li><a href="#stability">01　什么叫稳定</a></li><li><a href="#equation">02　特征方程与初筛</a></li><li><a href="#array">03　劳斯表逐格计算</a></li><li><a href="#exceptions">04　首项为零</a></li><li><a href="#zero-row">05　全零行与纯虚根</a></li><li><a href="#gain">06　旧卷增益范围</a></li><li><a href="#shift">07　相对稳定性</a></li><li><a href="#hurwitz">08　赫尔维茨判据</a></li><li><a href="#review">09　全讲复习</a></li><li><a href="#practice">10　习题 3-12 至 3-19</a></li></ul></nav>
     <article class="lesson">
       <section id="stability"><h2>一、轻轻碰一下，机械臂还能停回去吗？</h2>
-        <a class="source-image" href="media/routh3-n1.jpg"><img loading="lazy" width="1142" height="273" src="media/routh3-n1.jpg" alt="手写《自动控制原理笔记》PDF 第 27 页 · 平衡点附近的三颗小球"></a><p class="meta">手写《自动控制原理笔记》PDF 第 27 页 · 平衡点附近的三颗小球</p>
-        <a class="source-image" href="media/routh3-s66.jpg"><img loading="lazy" width="1441" height="949" src="media/routh3-s66.jpg" alt="第三章课件第 66 页 · 初始扰动撤去后的两组曲线"></a><p class="meta">第三章课件第 66 页 · 初始扰动撤去后的两组曲线</p>
+        <a class="source-image" href="dist/media/routh3-n1.jpg"><img loading="lazy" width="1142" height="273" src="dist/media/routh3-n1.jpg" alt="手写《自动控制原理笔记》PDF 第 27 页 · 平衡点附近的三颗小球"></a><p class="meta">手写《自动控制原理笔记》PDF 第 27 页 · 平衡点附近的三颗小球</p>
+        <a class="source-image" href="dist/media/routh3-s66.jpg"><img loading="lazy" width="1441" height="949" src="dist/media/routh3-s66.jpg" alt="第三章课件第 66 页 · 初始扰动撤去后的两组曲线"></a><p class="meta">第三章课件第 66 页 · 初始扰动撤去后的两组曲线</p>
         <p>先看笔记。左边的小球在碗底，轻推一下，它会往回滚。如果还有摩擦，摆动就会一轮比一轮小。中间的小球放在平面上，轻轻移开后可能停在新位置。右边的小球在山顶，稍有偏离就越滚越远。判断的关键是<strong>撤去外力以后，原来的那点偏差会怎样变化</strong>。碗底也要有耗能作用，理想光滑的碗里小球会一直摆动。</p>
         <p>再看课件。横轴 <span data-tex="t">t</span> 是时间，纵轴 <span data-tex="y(t)">y(t)</span> 是相对平衡位置的偏移。上图两条曲线中，一条来回摆，另一条直接回去，最终都贴近零。下图的振幅越来越大。可见，经过目标位置的一瞬间，偏差也会为零，但此后可能继续远离。要看整条曲线的长期趋势。</p>
         <h3>如果目标是 30°，为什么书上却说要趋于零？</h3>
         <p>设机械臂已经停在 <span data-tex="30^\circ">30^\circ</span>，被碰到 <span data-tex="32^\circ">32^\circ</span> 后松开。取 <span data-tex="\Delta\theta(t)=\theta(t)-30^\circ">\Delta\theta(t)=\theta(t)-30^\circ</span>，刚松手时 <span data-tex="\Delta\theta(0)=2^\circ">\Delta\theta(0)=2^\circ</span>。若角度最终回到 <span data-tex="30^\circ">30^\circ</span>，趋于零的是这 <span data-tex="2^\circ">2^\circ</span> 引起的偏移。把输入保持原值，只研究扰动引起的这部分运动，就得到系统的<strong>自由响应</strong>。</p>
         <p>本讲研究连续时间、线性定常系统，按课件把<strong>渐近稳定</strong>简称为稳定。它要求任意小初始偏差引起的自由运动最终消失。若偏移有界但不消失，例如始终等幅摆动，在本课程通常称为临界稳定。若偏移可随时间无限增长，则为不稳定。题目只问是否稳定时，临界情况要明确写“临界稳定，不满足渐近稳定”。</p>
-        <a class="source-image" href="media/routh3-s67.jpg"><img loading="lazy" width="1441" height="1075" src="media/routh3-s67.jpg" alt="第三章课件第 67 页 · 同一个单位阶跃下，改变阻尼比会发生什么"></a><p class="meta">第三章课件第 67 页 · 同一个单位阶跃下，改变阻尼比会发生什么</p>
+        <a class="source-image" href="dist/media/routh3-s67.jpg"><img loading="lazy" width="1441" height="1075" src="dist/media/routh3-s67.jpg" alt="第三章课件第 67 页 · 同一个单位阶跃下，改变阻尼比会发生什么"></a><p class="meta">第三章课件第 67 页 · 同一个单位阶跃下，改变阻尼比会发生什么</p>
         <p>图里纵轴 <span data-tex="C(t)">C(t)</span> 是输出，横轴 <span data-tex="\omega_n t">\omega_n t</span> 是用自然角频率换算过的时间。输入一直是 1。黑线有超调，蓝、绿两线单调逼近 1，都能停稳。红线的阻尼比 <span data-tex="\zeta=0">\zeta=0</span>，它不断在 0 和 2 之间摆动。即使每一圈都经过 1，振荡也没有消失。稳定性由系统结构和参数决定。改变输入会改变观察到的输出，一次试验刚好没看到发散，也不能据此断定稳定。</p>
         <h3>从笔记里的指数项读出“稳定”的条件</h3>
-        <a class="source-image" href="media/routh3-n2.jpg"><img loading="lazy" width="1155" height="495" src="media/routh3-n2.jpg" alt="手写笔记第 27 页 · 单位脉冲响应、部分分式和负实部条件"></a><p class="meta">手写笔记第 27 页 · 单位脉冲响应、部分分式和负实部条件</p>
-        <a class="source-image" href="media/routh-stability.png"><img loading="lazy" width="1200" height="661" src="media/routh-stability.png" alt="第三章课件第 69 页 · 闭环特征方程全部根的位置"></a><p class="meta">第三章课件第 69 页 · 闭环特征方程全部根的位置</p>
+        <a class="source-image" href="dist/media/routh3-n2.jpg"><img loading="lazy" width="1155" height="495" src="dist/media/routh3-n2.jpg" alt="手写笔记第 27 页 · 单位脉冲响应、部分分式和负实部条件"></a><p class="meta">手写笔记第 27 页 · 单位脉冲响应、部分分式和负实部条件</p>
+        <a class="source-image" href="dist/media/routh-stability.png"><img loading="lazy" width="1200" height="661" src="dist/media/routh-stability.png" alt="第三章课件第 69 页 · 闭环特征方程全部根的位置"></a><p class="meta">第三章课件第 69 页 · 闭环特征方程全部根的位置</p>
         <p>沿着手写笔记第一行读。<span data-tex="\Phi(s)">\Phi(s)</span> 是闭环传递函数，<span data-tex="M(s)">M(s)</span> 是分子，<span data-tex="D(s)">D(s)</span> 是分母多项式。让 <span data-tex="D(s)=0">D(s)=0</span> 得到<strong>特征方程</strong>。它的根记作 <span data-tex="\lambda_i">\lambda_i</span>，下标 <span data-tex="i">i</span> 用于区分各个根。按本章常见的无隐藏模态模型，这些根就是闭环极点。若题目给出完整闭环特征方程，直接检查全部特征根，避免约掉内部的不稳定模态。</p>
         <p>笔记用单位脉冲来观察系统。它的拉氏变换为 <span data-tex="R(s)=1">R(s)=1</span>，故输出 <span data-tex="C(s)=\Phi(s)R(s)=\Phi(s)">C(s)=\Phi(s)R(s)=\Phi(s)</span>。先假设每个极点都是单根，而且分子次数低于分母。在部分分式展开中，<span data-tex="A_i">A_i</span> 决定第 <span data-tex="i">i</span> 项的大小。</p>
         <div class="math" data-tex="\begin{aligned}\Phi(s)&amp;=\frac{M(s)}{D(s)}=\sum_{i=1}^{n}\frac{A_i}{s-\lambda_i}\\ k(t)&amp;=\sum_{i=1}^{n} A_i e^{\lambda_i t}\end{aligned}">\begin{aligned}\Phi(s)&amp;=\frac{M(s)}{D(s)}=\sum_{i=1}^{n}\frac{A_i}{s-\lambda_i}\\ k(t)&amp;=\sum_{i=1}^{n} A_i e^{\lambda_i t}\end{aligned}</div>
@@ -54,8 +54,8 @@
         <p class="note"><strong>这一部分怎么用</strong>　先找全部闭环特征根，再看最靠右的一个。连它都严格在虚轴左边，全部根才符合要求。根落在虚轴上时，另查重数。这里不需要求高阶系统的完整时域响应。</p>
       </section>
       <section id="equation"><h2>二、题目给的是开环，为什么不能直接拿分母判稳？</h2>
-        <a class="source-image" href="media/routh3-n3.jpg"><img loading="lazy" width="1061" height="294" src="media/routh3-n3.jpg" alt="手写笔记第 27 页 · 最高次系数取正，先做必要条件检查"></a><p class="meta">手写笔记第 27 页 · 最高次系数取正，先做必要条件检查</p>
-        <a class="source-image" href="media/routh3-s72.jpg"><img loading="lazy" width="1413" height="1054" src="media/routh3-s72.jpg" alt="第三章课件第 72 页 · 特征根与各次系数的联系"></a><p class="meta">第三章课件第 72 页 · 特征根与各次系数的联系</p>
+        <a class="source-image" href="dist/media/routh3-n3.jpg"><img loading="lazy" width="1061" height="294" src="dist/media/routh3-n3.jpg" alt="手写笔记第 27 页 · 最高次系数取正，先做必要条件检查"></a><p class="meta">手写笔记第 27 页 · 最高次系数取正，先做必要条件检查</p>
+        <a class="source-image" href="dist/media/routh3-s72.jpg"><img loading="lazy" width="1413" height="1054" src="dist/media/routh3-s72.jpg" alt="第三章课件第 72 页 · 特征根与各次系数的联系"></a><p class="meta">第三章课件第 72 页 · 特征根与各次系数的联系</p>
         <p>笔记第一行的 <span data-tex="n">n</span> 是方程次数，<span data-tex="a_i">a_i</span> 表示 <span data-tex="s^i">s^i</span> 的系数。例如 <span data-tex="a_n">a_n</span> 乘最高次项，<span data-tex="a_0">a_0</span> 是常数。课件从这些系数反看根的关系。动笔前先确定你拿到的是<strong>闭环</strong>的那个多项式。</p>
         <h3>先从信号关系把分母写出来</h3>
         <p>若前向通道是 <span data-tex="G(s)">G(s)</span>，反馈通道是 <span data-tex="H(s)">H(s)</span>，比较点把反馈量从给定量中减去。令 <span data-tex="E">E</span> 表示比较点输出、<span data-tex="R">R</span> 表示给定、<span data-tex="C">C</span> 表示系统输出。把三者的关系写全，再把含 <span data-tex="C">C</span> 的项都搬到左边。</p>
@@ -72,7 +72,7 @@
         <div class="math" data-tex="(s+1)(s+2)(s+3)=(s^2+3s+2)(s+3)=s^3+6s^2+11s+6.">(s+1)(s+2)(s+3)=(s^2+3s+2)(s+3)=s^3+6s^2+11s+6.</div>
         <p><strong>必要条件</strong>就是不满足时可以排除稳定。<span data-tex="a_0=0">a_0=0</span> 说明原点是根，其他某次缺项也破坏严格稳定条件。若题目还问右半平面有几个根，仍要按缺项补零继续计算。对一阶、二阶方程，全正也足以保证稳定。二阶的理由是两根和 <span data-tex="-a_1/a_2&lt;0">-a_1/a_2&lt;0</span> 且积 <span data-tex="a_0/a_2&gt;0">a_0/a_2&gt;0</span>，两实根必同为负，若为共轭根则实部为和的一半，仍为负。三阶开始还要检查其他关系。</p>
         <h3>笔记原题　两个开环极点都在右边，闭环还有机会稳定吗？</h3>
-        <a class="source-image" href="media/routh3-n8.jpg"><img loading="lazy" width="1148" height="508" src="media/routh3-n8.jpg" alt="手写笔记第 29 页 · 开环零极点图和增益范围"></a><p class="meta">手写笔记第 29 页 · 开环零极点图和增益范围</p>
+        <a class="source-image" href="dist/media/routh3-n8.jpg"><img loading="lazy" width="1148" height="508" src="dist/media/routh3-n8.jpg" alt="手写笔记第 29 页 · 开环零极点图和增益范围"></a><p class="meta">手写笔记第 29 页 · 开环零极点图和增益范围</p>
         <p>图中的空心圆表示零点 <span data-tex="+1">+1</span>，两个叉号表示 <span data-tex="+3">+3</span> 处有两个重合的开环极点。已知单位负反馈，求能使闭环稳定的增益范围。沿用笔记的增益定义，分母采用常数项为 1 的形式，<span data-tex="K">K</span> 乘在 <span data-tex="(s-1)">(s-1)</span> 前。</p>
         <details class="solution" open><summary>完整解析 · 从读图到二阶系数</summary>
         <h4>第一步　把每个点写成因子</h4>
@@ -88,8 +88,8 @@
         <p class="note"><strong>这一部分怎么用</strong>　闭环方程写对后才谈系数。二阶可以直接用全正条件。更高次的方程若系数全正，继续列劳斯表。</p>
       </section>
       <section id="array"><h2>三、不求出所有根，怎样判断有没有增长项？</h2>
-        <a class="source-image" href="media/routh3-n4.jpg"><img loading="lazy" width="1131" height="812" src="media/routh3-n4.jpg" alt="手写笔记第 28 页 · 橙色交叉箭头和四阶例题"></a><p class="meta">手写笔记第 28 页 · 橙色交叉箭头和四阶例题</p>
-        <a class="source-image" href="media/routh-table.png"><img loading="lazy" width="1200" height="653" src="media/routh-table.png" alt="第三章课件第 73 页 · 劳斯表从最高次排到常数行"></a><p class="meta">第三章课件第 73 页 · 劳斯表从最高次排到常数行</p>
+        <a class="source-image" href="dist/media/routh3-n4.jpg"><img loading="lazy" width="1131" height="812" src="dist/media/routh3-n4.jpg" alt="手写笔记第 28 页 · 橙色交叉箭头和四阶例题"></a><p class="meta">手写笔记第 28 页 · 橙色交叉箭头和四阶例题</p>
+        <a class="source-image" href="dist/media/routh-table.png"><img loading="lazy" width="1200" height="653" src="dist/media/routh-table.png" alt="第三章课件第 73 页 · 劳斯表从最高次排到常数行"></a><p class="meta">第三章课件第 73 页 · 劳斯表从最高次排到常数行</p>
         <p>笔记里左侧 <span data-tex="s^4,s^3,s^2,s^1,s^0">s^4,s^3,s^2,s^1,s^0</span> 是行号，表示正在处理哪一次幂。课件里的“第一列”指这些行号右边的第一列数。手写图把系数从左到右编成 <span data-tex="a_1,a_2,\ldots">a_1,a_2,\ldots</span>，下文沿用课件第 72 页的幂次下标，最高次系数为 <span data-tex="a_n">a_n</span>。先看它在原式里乘的是哪次幂，再放进表格。</p>
         <h3>两行系数怎么变成第三行？</h3>
         <p>以四阶式 <span data-tex="D(s)=a_4s^4+a_3s^3+a_2s^2+a_1s+a_0">D(s)=a_4s^4+a_3s^3+a_2s^2+a_1s+a_0</span> 为例。第一行从最高次往下隔一次取一项，第二行把余下的依次填入。右边没有数的格子补零。</p>
@@ -100,7 +100,7 @@
         <div class="math" data-tex="b_1=\frac{a_3a_2-a_4a_1}{a_3},\qquad b_2=\frac{a_3a_0-a_4\cdot0}{a_3}=a_0.">b_1=\frac{a_3a_2-a_4a_1}{a_3},\qquad b_2=\frac{a_3a_0-a_4\cdot0}{a_3}=a_0.</div>
         <p>手写图下方的通式第二格分母容易看错。只要属于同一行，这两个分母就完全相同。下一行轮到 <span data-tex="s^3,s^2">s^3,s^2</span> 参与，分母才变成 <span data-tex="b_1">b_1</span>。沿用消元法，有</p>
         <div class="math" data-tex="\begin{aligned}P_1&amp;=P_3-\frac{a_3}{b_1}sP_2=\frac{b_1a_1-a_3b_2}{b_1}s=c_1s\\P_0&amp;=P_2-\frac{b_1}{c_1}sP_1=b_2=a_0.\end{aligned}">\begin{aligned}P_1&amp;=P_3-\frac{a_3}{b_1}sP_2=\frac{b_1a_1-a_3b_2}{b_1}s=c_1s\\P_0&amp;=P_2-\frac{b_1}{c_1}sP_1=b_2=a_0.\end{aligned}</div>
-        <a class="source-image" href="media/routh3-s74.jpg"><img loading="lazy" width="1441" height="930" src="media/routh3-s74.jpg" alt="第三章课件第 74 页 · 首列正负号与右半平面根的个数"></a><p class="meta">第三章课件第 74 页 · 首列正负号与右半平面根的个数</p>
+        <a class="source-image" href="dist/media/routh3-s74.jpg"><img loading="lazy" width="1441" height="930" src="dist/media/routh3-s74.jpg" alt="第三章课件第 74 页 · 首列正负号与右半平面根的个数"></a><p class="meta">第三章课件第 74 页 · 首列正负号与右半平面根的个数</p>
         <p>上面的消元解释了劳斯表的计算规则。用表判根数时，应用<strong>劳斯定理</strong>。把最高次系数取正，在普通情形下，首列全正当且仅当所有根在左半平面。自上而下相邻两项每变号一次，就对应一个右半平面根，重根按重数计。遇到首项零或全零行，必须先按下一节处理，另查虚轴上的根。</p>
         <h3>入门例题　先把三阶表写一次</h3>
         <p>已知 <span data-tex="D(s)=s^3+2s^2+3s+4">D(s)=s^3+2s^2+3s+4</span>，判断系统是否稳定。这是本站的入门算例。四个系数全正，三阶还差最后一个检查条件。</p>
@@ -127,7 +127,7 @@
         <p>符号依次为 <span data-tex="+,+,+,-,+">+,+,+,-,+</span>。从 <span data-tex="33/5">33/5</span> 到 <span data-tex="-184/33">-184/33</span> 是一次，从 <span data-tex="-184/33">-184/33</span> 到 10 又是一次。右半平面有 2 个根，系统不稳定。一个负号可以造成两次变化。结果中的“2”是根的个数，没有单位。</p>
         </details>
         <h3>课件例 3-9　换一组全正系数再算一次</h3>
-        <a class="source-image" href="media/routh3-s75.jpg"><img loading="lazy" width="1390" height="257" src="media/routh3-s75.jpg" alt="第三章课件第 75 页 · 例 3-9 原题"></a><p class="meta">第三章课件第 75 页 · 例 3-9 原题</p>
+        <a class="source-image" href="dist/media/routh3-s75.jpg"><img loading="lazy" width="1390" height="257" src="dist/media/routh3-s75.jpg" alt="第三章课件第 75 页 · 例 3-9 原题"></a><p class="meta">第三章课件第 75 页 · 例 3-9 原题</p>
         <details class="solution" open><summary>完整解析 · 证明系数全正还不够</summary>
         <p>已知 <span data-tex="s^4+2s^3+3s^2+4s+5=0">s^4+2s^3+3s^2+4s+5=0</span>，求稳定性。首两行按降幂隔项取 <span data-tex="(1,3,5)">(1,3,5)</span> 与 <span data-tex="(2,4,0)">(2,4,0)</span>，下一行仍除以上一行首数。</p>
         <div class="math" data-tex="\begin{aligned}b_1&amp;=(2\times3-1\times4)/2=1\\b_2&amp;=(2\times5-1\times0)/2=5\\c_1&amp;=(1\times4-2\times5)/1=-6\\d_1&amp;=(-6\times5-1\times0)/(-6)=5.\end{aligned}">\begin{aligned}b_1&amp;=(2\times3-1\times4)/2=1\\b_2&amp;=(2\times5-1\times0)/2=5\\c_1&amp;=(1\times4-2\times5)/1=-6\\d_1&amp;=(-6\times5-1\times0)/(-6)=5.\end{aligned}</div>
@@ -137,8 +137,8 @@
         <p class="note"><strong>这一部分怎么用</strong>　列到 <span data-tex="s^0">s^0</span> 再数变号。为简化分数可以把某一整行同乘或同除一个正数，后续各行要使用调整后的数值。乘负数会改变判据所用的符号，不能随便把负号翻过来。没有缩放且没有特殊处理时，末行可用原常数项验算。</p>
       </section>
       <section id="exceptions"><h2>四、下一行要除以零，先检查这一行的其余位置</h2>
-        <a class="source-image" href="media/routh3-n5.jpg"><img loading="lazy" width="1129" height="371" src="media/routh3-n5.jpg" alt="手写笔记第 28 页 · 首项为零，同行仍有非零数"></a><p class="meta">手写笔记第 28 页 · 首项为零，同行仍有非零数</p>
-        <a class="source-image" href="media/routh3-s78.jpg"><img loading="lazy" width="1441" height="965" src="media/routh3-s78.jpg" alt="第三章课件第 78 页 · 同一道缺二次项的题，右侧用小正数代替零"></a><p class="meta">第三章课件第 78 页 · 同一道缺二次项的题，右侧用小正数代替零</p>
+        <a class="source-image" href="dist/media/routh3-n5.jpg"><img loading="lazy" width="1129" height="371" src="dist/media/routh3-n5.jpg" alt="手写笔记第 28 页 · 首项为零，同行仍有非零数"></a><p class="meta">手写笔记第 28 页 · 首项为零，同行仍有非零数</p>
+        <a class="source-image" href="dist/media/routh3-s78.jpg"><img loading="lazy" width="1441" height="965" src="dist/media/routh3-s78.jpg" alt="第三章课件第 78 页 · 同一道缺二次项的题，右侧用小正数代替零"></a><p class="meta">第三章课件第 78 页 · 同一道缺二次项的题，右侧用小正数代替零</p>
         <p>先看两张图中 <span data-tex="s^2">s^2</span> 那一行。第一格是 0，第二格是 2，这行仍然保留了信息。如果直接用 0 作分母，下一行没有定义。笔记上的 <span data-tex="-\infty">-\infty</span> 记录的是极限的趋势，卷面要写清这个负号的来历。</p>
         <h3>同一道原题　缺了二次项，右半平面有几个根？</h3>
         <p>已知 <span data-tex="D(s)=s^3-3s+2">D(s)=s^3-3s+2</span>。看见缺项，已经能排除渐近稳定。要数根，就要把表列完。</p>
@@ -152,7 +152,7 @@
         <div class="math" data-tex="\begin{array}{c|rr|c}s^3&amp;1&amp;-3&amp;+\\s^2&amp;\varepsilon&amp;2&amp;+\\s^1&amp;-3-2/\varepsilon&amp;0&amp;-\\s^0&amp;2&amp;0&amp;+\end{array}">\begin{array}{c|rr|c}s^3&amp;1&amp;-3&amp;+\\s^2&amp;\varepsilon&amp;2&amp;+\\s^1&amp;-3-2/\varepsilon&amp;0&amp;-\\s^0&amp;2&amp;0&amp;+\end{array}</div>
         <p>首列两次变号，故右半平面有 2 个根，系统不稳定。直接检查 <span data-tex="(s-1)^2(s+2)=(s^2-2s+1)(s+2)=s^3-3s+2">(s-1)^2(s+2)=(s^2-2s+1)(s+2)=s^3-3s+2</span>。右边只有一个位置 <span data-tex="+1">+1</span>，但这个根出现两次，所以要计 2 个。</p>
         </details>
-        <a class="source-image" href="media/routh3-s80.jpg"><img loading="lazy" width="1441" height="828" src="media/routh3-s80.jpg" alt="第三章课件第 80 页 · 给同一个特征多项式补一个已知左根"></a><p class="meta">第三章课件第 80 页 · 给同一个特征多项式补一个已知左根</p>
+        <a class="source-image" href="dist/media/routh3-s80.jpg"><img loading="lazy" width="1441" height="828" src="dist/media/routh3-s80.jpg" alt="第三章课件第 80 页 · 给同一个特征多项式补一个已知左根"></a><p class="meta">第三章课件第 80 页 · 给同一个特征多项式补一个已知左根</p>
         <p>课件还给了一种验算法。把原式乘 <span data-tex="s+3">s+3</span>，只增加一个已知的左根 <span data-tex="-3">-3</span>，右边的根数不变。图中的新多项式在这里写作 <span data-tex="\widetilde D">\widetilde D</span>，以免和求导混淆。</p>
         <div class="math" data-tex="\begin{aligned}\widetilde D&amp;=(s+3)(s^3-3s+2)\\&amp;=s^4+3s^3-3s^2+(2-9)s+6\\&amp;=s^4+3s^3-3s^2-7s+6.\end{aligned}">\begin{aligned}\widetilde D&amp;=(s+3)(s^3-3s+2)\\&amp;=s^4+3s^3-3s^2+(2-9)s+6\\&amp;=s^4+3s^3-3s^2-7s+6.\end{aligned}</div>
         <p>前两行是 <span data-tex="(1,-3,6)">(1,-3,6)</span>、<span data-tex="(3,-7,0)">(3,-7,0)</span>。由此计算</p>
@@ -171,8 +171,8 @@
         <p class="note"><strong>这一部分怎么用</strong>　先算完一整行。同行还有非零数时，只把第一格换为 <span data-tex="\varepsilon\to0^+">\varepsilon\to0^+</span>。保留包含 <span data-tex="\varepsilon">\varepsilon</span> 的表达式到符号确定为止。若这一行全是零，换用下一节的辅助多项式。</p>
       </section>
       <section id="zero-row"><h2>五、整行都是零，为什么要额外查虚轴？</h2>
-        <a class="source-image" href="media/routh3-n6.jpg"><img loading="lazy" width="1129" height="363" src="media/routh3-n6.jpg" alt="手写笔记第 28 页下方 · 零行上方的 5 和 25 被圈了出来"></a><p class="meta">手写笔记第 28 页下方 · 零行上方的 5 和 25 被圈了出来</p>
-        <a class="source-image" href="media/routh3-s81.jpg"><img loading="lazy" width="1441" height="944" src="media/routh3-s81.jpg" alt="第三章课件第 81 页 · 关于原点对称的三种根分布"></a><p class="meta">第三章课件第 81 页 · 关于原点对称的三种根分布</p>
+        <a class="source-image" href="dist/media/routh3-n6.jpg"><img loading="lazy" width="1129" height="363" src="dist/media/routh3-n6.jpg" alt="手写笔记第 28 页下方 · 零行上方的 5 和 25 被圈了出来"></a><p class="meta">手写笔记第 28 页下方 · 零行上方的 5 和 25 被圈了出来</p>
+        <a class="source-image" href="dist/media/routh3-s81.jpg"><img loading="lazy" width="1441" height="944" src="dist/media/routh3-s81.jpg" alt="第三章课件第 81 页 · 关于原点对称的三种根分布"></a><p class="meta">第三章课件第 81 页 · 关于原点对称的三种根分布</p>
         <p>图左下是一对纯虚根，右上是一对正负实根，右下是四个对称的复根。它们的共同点是有一个根 <span data-tex="\lambda">\lambda</span>，同时还有 <span data-tex="-\lambda">-\lambda</span>。例如 <span data-tex="(s-j\omega)(s+j\omega)=s^2+\omega^2">(s-j\omega)(s+j\omega)=s^2+\omega^2</span>，而 <span data-tex="(s-p)(s+p)=s^2-p^2">(s-p)(s+p)=s^2-p^2</span>。两种因子都只有偶次幂，在时域里却分别对应等幅振荡和含增长项的运动。</p>
         <p>劳斯表每一行都是隔次取幂的多项式。消元出现整行零，说明从上两行相减已经得不到新的余项。此时上一行提供一个有对称根的因子，称为<strong>辅助多项式</strong> <span data-tex="A(s)">A(s)</span>。若常数项为零，先提出原点因子 <span data-tex="s^m">s^m</span>，记录 <span data-tex="m">m</span> 个原点根，再对余下的式子列表。</p>
         <p>写 <span data-tex="A(s)">A(s)</span> 时，幂次从零行上方的行号开始，每向右一格减 2。对 <span data-tex="s">s</span> 求导恰好把每一项都降一次，正好对应待填的那一行。按劳斯判据的特殊规则，用导数系数续表，<strong>另解原来的 <span data-tex="A(s)=0">A(s)=0</span> 找对称根</strong>。导数只负责把表算下去。</p>
@@ -186,7 +186,7 @@
         <p>另一个根为 <span data-tex="-2">-2</span>。一对虚轴单根产生角频率 <span data-tex="1\,\mathrm{rad/s}">1\,\mathrm{rad/s}</span> 的等幅振荡，系统临界稳定，不渐近稳定。只报“右半平面 0 个根”没有回答稳定性。</p>
         </details>
         <h3>笔记与课件同题　把第五行的两个零算出来</h3>
-        <a class="source-image" href="media/routh3-s83.jpg"><img loading="lazy" width="1441" height="920" src="media/routh3-s83.jpg" alt="第三章课件第 83 页 · 左表是原零行，右表用导数重填"></a><p class="meta">第三章课件第 83 页 · 左表是原零行，右表用导数重填</p>
+        <a class="source-image" href="dist/media/routh3-s83.jpg"><img loading="lazy" width="1441" height="920" src="dist/media/routh3-s83.jpg" alt="第三章课件第 83 页 · 左表是原零行，右表用导数重填"></a><p class="meta">第三章课件第 83 页 · 左表是原零行，右表用导数重填</p>
         <p>这里的课件写“作业 3-12(3)”，它和手写笔记这一例相同。本课使用的刘素玲《自动控制理论》第二版习题 3-12(3) 是另一道开环传递函数题，见文末。此处已知五阶特征多项式，要求完整辨别各类根。</p>
         <div class="math" data-tex="D(s)=s^5+3s^4+12s^3+20s^2+35s+25.">D(s)=s^5+3s^4+12s^3+20s^2+35s+25.</div>
         <details class="solution" open><summary>完整解析 · 从五阶特征式找出一对纯虚根</summary>
@@ -203,8 +203,8 @@
         <p>其余三根为 <span data-tex="-1,-1\pm2j">-1,-1\pm2j</span>。因此有一对虚轴单根，系统临界稳定，可能持续振荡，角频率为 <span data-tex="\sqrt5\,\mathrm{rad/s}">\sqrt5\,\mathrm{rad/s}</span>。</p>
         </details>
         <h3>反例　全零行也可能同时含有右边的根</h3>
-        <a class="source-image" href="media/routh3-n7.jpg"><img loading="lazy" width="1124" height="466" src="media/routh3-n7.jpg" alt="手写笔记第 29 页 · 先有全零行，接着首项为零的混合情形"></a><p class="meta">手写笔记第 29 页 · 先有全零行，接着首项为零的混合情形</p>
-        <a class="source-image" href="media/routh3-s82.jpg"><img loading="lazy" width="1441" height="873" src="media/routh3-s82.jpg" alt="第三章课件第 82 页 · 例 3-10，辅助方程同时给出实根和纯虚根"></a><p class="meta">第三章课件第 82 页 · 例 3-10，辅助方程同时给出实根和纯虚根</p>
+        <a class="source-image" href="dist/media/routh3-n7.jpg"><img loading="lazy" width="1124" height="466" src="dist/media/routh3-n7.jpg" alt="手写笔记第 29 页 · 先有全零行，接着首项为零的混合情形"></a><p class="meta">手写笔记第 29 页 · 先有全零行，接着首项为零的混合情形</p>
+        <a class="source-image" href="dist/media/routh3-s82.jpg"><img loading="lazy" width="1441" height="873" src="dist/media/routh3-s82.jpg" alt="第三章课件第 82 页 · 例 3-10，辅助方程同时给出实根和纯虚根"></a><p class="meta">第三章课件第 82 页 · 例 3-10，辅助方程同时给出实根和纯虚根</p>
         <details class="solution" open><summary>手写题完整解析 · 两种特殊情况连续出现</summary>
         <p>已知 <span data-tex="D(s)=s^5+2s^4-s-2">D(s)=s^5+2s^4-s-2</span>，求稳定性及右半平面根数。补上中间两个零，前两行为 <span data-tex="(1,0,-1)">(1,0,-1)</span>、<span data-tex="(2,0,-2)">(2,0,-2)</span>。</p>
         <div class="math" data-tex="b_1=(2\times0-1\times0)/2=0,\qquad b_2=[2(-1)-1(-2)]/2=0.">b_1=(2\times0-1\times0)/2=0,\qquad b_2=[2(-1)-1(-2)]/2=0.</div>
@@ -222,8 +222,8 @@
         <p class="note"><strong>这一部分怎么用</strong>　写出零行、上一行的 <span data-tex="A">A</span>、导数 <span data-tex="A&#x27;">A&#x27;</span>、替换后的新行，最后分开写右根数和虚轴根。零行只提示存在对称根。要说“临界稳定”，还须排除右根与虚轴重极点。</p>
       </section>
       <section id="gain"><h2>六、要让闭环稳定，增益究竟能开多大？</h2>
-        <a class="source-image" href="media/routh3-n10.jpg"><img loading="lazy" width="950" height="304" src="media/routh3-n10.jpg" alt="手写笔记第 30 页 · 逐行列正数条件，取共同的稳定区域"></a><p class="meta">手写笔记第 30 页 · 逐行列正数条件，取共同的稳定区域</p>
-        <a class="source-image" href="media/routh3-s77.jpg"><img loading="lazy" width="1441" height="649" src="media/routh3-s77.jpg" alt="第三章课件第 77 页 · 从单位负反馈结构图求增益范围"></a><p class="meta">第三章课件第 77 页 · 从单位负反馈结构图求增益范围</p>
+        <a class="source-image" href="dist/media/routh3-n10.jpg"><img loading="lazy" width="950" height="304" src="dist/media/routh3-n10.jpg" alt="手写笔记第 30 页 · 逐行列正数条件，取共同的稳定区域"></a><p class="meta">手写笔记第 30 页 · 逐行列正数条件，取共同的稳定区域</p>
+        <a class="source-image" href="dist/media/routh3-s77.jpg"><img loading="lazy" width="1441" height="649" src="dist/media/routh3-s77.jpg" alt="第三章课件第 77 页 · 从单位负反馈结构图求增益范围"></a><p class="meta">第三章课件第 77 页 · 从单位负反馈结构图求增益范围</p>
         <p>笔记右侧的图用横轴表示参数 <span data-tex="\xi">\xi</span>，纵轴表示增益 <span data-tex="K">K</span>。每个首列条件都限制了一片区域，只有所有限制同时满足的部分才保留。下一节会把图中那组参数完整算出来。先看课件这道只含一个未知数的题。</p>
         <p>课件中 <span data-tex="R(s)">R(s)</span> 为给定，<span data-tex="C(s)">C(s)</span> 为输出。下方回路没有方框，表示 <span data-tex="H=1">H=1</span>。接回比较点时带负号，所以用 <span data-tex="1+G=0">1+G=0</span>。方框中 <span data-tex="k">k</span> 只出现在分子，闭环时它会加到特征式的常数项。</p>
         <h3>课件原题　增益只出现在常数项</h3>
@@ -239,7 +239,7 @@
         <p>前三个首项恒正。<span data-tex="s^0">s^0</span> 行要求 <span data-tex="k&gt;0">k&gt;0</span>，<span data-tex="s^1">s^1</span> 行要求 <span data-tex="14-9k&gt;0">14-9k&gt;0</span>，所以 <span data-tex="\boxed{0&lt;k&lt;14/9}">\boxed{0&lt;k&lt;14/9}</span>。取 <span data-tex="k=14/9">k=14/9</span> 时，<span data-tex="s^1">s^1</span> 行全零，辅助方程 <span data-tex="(7/3)s^2+14/9=0">(7/3)s^2+14/9=0</span> 给出 <span data-tex="s^2=-2/3">s^2=-2/3</span>。系统可出现等幅振荡，不能把等号并入稳定区。</p>
         </details>
         <h3>05 级 A 卷第二大题第 1 问　增益同时出现在两项</h3>
-        <a class="source-image" href="media/routh-exam.png"><img loading="lazy" width="989" height="122" src="media/routh-exam.png" alt="往年考题 exam2005a.doc 第 2 页 · 题签标 8 分"></a><p class="meta">往年考题 exam2005a.doc 第 2 页 · 题签标 8 分</p>
+        <a class="source-image" href="dist/media/routh-exam.png"><img loading="lazy" width="989" height="122" src="dist/media/routh-exam.png" alt="往年考题 exam2005a.doc 第 2 页 · 题签标 8 分"></a><p class="meta">往年考题 exam2005a.doc 第 2 页 · 题签标 8 分</p>
         <p>12 月 7 日的《智能纪要》明确提到了单位负反馈系统用劳斯判据求稳定增益范围。拿到原卷，先在题面找“单位负反馈”“开环”“使闭环稳定”三处信息。前两处决定怎样列方程，最后一处决定答案要写成区间。</p>
         <p>已知 <span data-tex="G(s)=K(5s+1)/[s^2(4s^2+0.8s+1)]">G(s)=K(5s+1)/[s^2(4s^2+0.8s+1)]</span>，所求为闭环稳定的 <span data-tex="K">K</span>。本题 <span data-tex="K">K</span> 既在一次项也在常数项里，分式不等式要先判断分母正负。</p>
         <details class="solution" open><summary>完整卷面解析 · 保留分母，最后求交集</summary>
@@ -261,7 +261,7 @@
         <div class="math" data-tex="\begin{aligned}0.16s^2+0.0336&amp;=0\\s^2&amp;=-0.0336/0.16=-0.21\\s&amp;=\pm j\sqrt{0.21}.\end{aligned}">\begin{aligned}0.16s^2+0.0336&amp;=0\\s^2&amp;=-0.0336/0.16=-0.21\\s&amp;=\pm j\sqrt{0.21}.\end{aligned}</div>
         <p>临界振荡角频率为 <span data-tex="\omega=\sqrt{0.21}\approx0.4583\,\mathrm{rad/s}">\omega=\sqrt{0.21}\approx0.4583\,\mathrm{rad/s}</span>。两端都不能取等号。<span data-tex="0.04">0.04</span> 虽然也令某个首项为零，但增益从小到大调到这里时，系统早已越过稳定范围。</p>
         </details>
-        <a class="source-image" href="media/routh3-mark.jpg"><img loading="lazy" width="1358" height="523" src="media/routh3-mark.jpg" alt="同卷《参考答案及评分细则》第 1 页 · 闭环方程、劳斯表、条件与结论"></a><p class="meta">同卷《参考答案及评分细则》第 1 页 · 闭环方程、劳斯表、条件与结论</p>
+        <a class="source-image" href="dist/media/routh3-mark.jpg"><img loading="lazy" width="1358" height="523" src="dist/media/routh3-mark.jpg" alt="同卷《参考答案及评分细则》第 1 页 · 闭环方程、劳斯表、条件与结论"></a><p class="meta">同卷《参考答案及评分细则》第 1 页 · 闭环方程、劳斯表、条件与结论</p>
         <p><strong>为什么答案的表里出现了 <span data-tex="0.8-20K">0.8-20K</span>？</strong> 评分细则用正数 <span data-tex="0.8">0.8</span> 乘了整个 <span data-tex="s^2">s^2</span> 行。于是第二格也变成 <span data-tex="0.8K">0.8K</span>。在 <span data-tex="0.8-20K&gt;0">0.8-20K&gt;0</span> 的前提下，下一行首项只须检查分子</p>
         <div class="math" data-tex="(0.8-20K)5K-0.8(0.8K)=4K-100K^2-0.64K=3.36K-100K^2.">(0.8-20K)5K-0.8(0.8K)=4K-100K^2-0.64K=3.36K-100K^2.</div>
         <p>它等于 <span data-tex="0.8K(4.2-125K)">0.8K(4.2-125K)</span>，与刚才完全同号。解稳定区间可以这样简化。若改问任意给定增益下的右根数，分母可能为负，就要保留整个分式。</p>
@@ -276,9 +276,9 @@
         <p class="note"><strong>这一部分怎么用</strong>　题问稳定范围，解全部首项严格为正的交集。题问临界增益，再代回找出虚轴根。一个首项为零只给出待检查的值，不能直接叫作稳定临界增益。</p>
       </section>
       <section id="shift"><h2>七、所有极点必须在 −1 左边，怎样移动判定边界？</h2>
-        <a class="source-image" href="media/routh3-n9.jpg"><img loading="lazy" width="1153" height="252" src="media/routh3-n9.jpg" alt="手写笔记第 29 页末 · 含两个参数的单位负反馈结构"></a><p class="meta">手写笔记第 29 页末 · 含两个参数的单位负反馈结构</p>
-        <a class="source-image" href="media/routh3-n11.jpg"><img loading="lazy" width="1129" height="545" src="media/routh3-n11.jpg" alt="手写笔记第 30 页 · 橙色竖线和换元后的劳斯表"></a><p class="meta">手写笔记第 30 页 · 橙色竖线和换元后的劳斯表</p>
-        <a class="source-image" href="media/routh3-s88.jpg"><img loading="lazy" width="1441" height="929" src="media/routh3-s88.jpg" alt="第三章课件第 88 页 · 劳斯判据的第三种应用"></a><p class="meta">第三章课件第 88 页 · 劳斯判据的第三种应用</p>
+        <a class="source-image" href="dist/media/routh3-n9.jpg"><img loading="lazy" width="1153" height="252" src="dist/media/routh3-n9.jpg" alt="手写笔记第 29 页末 · 含两个参数的单位负反馈结构"></a><p class="meta">手写笔记第 29 页末 · 含两个参数的单位负反馈结构</p>
+        <a class="source-image" href="dist/media/routh3-n11.jpg"><img loading="lazy" width="1129" height="545" src="dist/media/routh3-n11.jpg" alt="手写笔记第 30 页 · 橙色竖线和换元后的劳斯表"></a><p class="meta">手写笔记第 30 页 · 橙色竖线和换元后的劳斯表</p>
+        <a class="source-image" href="dist/media/routh3-s88.jpg"><img loading="lazy" width="1441" height="929" src="dist/media/routh3-s88.jpg" alt="第三章课件第 88 页 · 劳斯判据的第三种应用"></a><p class="meta">第三章课件第 88 页 · 劳斯判据的第三种应用</p>
         <p>笔记第 29 页把分子写作 <span data-tex="K_a">K_a</span>，又把归一化后的开环增益记作 <span data-tex="K=K_a/100">K=K_a/100</span>。图中 <span data-tex="\xi">\xi</span> 是二阶环节的阻尼参数。它控制 <span data-tex="s">s</span> 前面的系数。课件红字把要求从“根在虚轴左侧”加强为“根在某条竖线左侧”，也就是给衰减速度再设一个下限。</p>
         <p>比较两个简单的运动。<span data-tex="e^{-0.2t}">e^{-0.2t}</span> 与 <span data-tex="e^{-2t}">e^{-2t}</span> 最终都趋于零，可是 1 秒后前者还有约 82%，后者只剩约 14%。若要求 <span data-tex="\operatorname{Re}s&lt;-1">\operatorname{Re}s&lt;-1</span>，第二个根合格，第一个根就不合格。这里限制的是各个自然模态的指数衰减率，不能直接等同于准确的调节时间。</p>
         <h3>第一问　同时求出两个参数要满足的条件</h3>
@@ -307,8 +307,8 @@
         <p class="note"><strong>这一部分怎么用</strong>　一般要求 <span data-tex="\operatorname{Re}s&lt;-a">\operatorname{Re}s&lt;-a</span>，取 <span data-tex="u=s+a">u=s+a</span>，代入 <span data-tex="D(u-a)">D(u-a)</span> 后再判稳。若要求直线右边有几个根，数新表首列变号次数。新表有虚轴根时，对应原式恰在指定直线上的根。</p>
       </section>
       <section id="hurwitz"><h2>八、赫尔维茨判据怎样用同一批系数检查稳定？</h2>
-        <a class="source-image" href="media/routh3-h.jpg"><img loading="lazy" width="1109" height="367" src="media/routh3-h.jpg" alt="《自动控制原理》胡寿松笔记 PDF 第 14 页 · 二、三阶的代数判稳条件"></a><p class="meta">《自动控制原理》胡寿松笔记 PDF 第 14 页 · 二、三阶的代数判稳条件</p>
-        <a class="source-image" href="media/routh3-s90.jpg"><img loading="lazy" width="1441" height="943" src="media/routh3-s90.jpg" alt="第三章课件第 90 页 · 赫尔维茨矩阵与顺序主子式"></a><p class="meta">第三章课件第 90 页 · 赫尔维茨矩阵与顺序主子式</p>
+        <a class="source-image" href="dist/media/routh3-h.jpg"><img loading="lazy" width="1109" height="367" src="dist/media/routh3-h.jpg" alt="《自动控制原理》胡寿松笔记 PDF 第 14 页 · 二、三阶的代数判稳条件"></a><p class="meta">《自动控制原理》胡寿松笔记 PDF 第 14 页 · 二、三阶的代数判稳条件</p>
+        <a class="source-image" href="dist/media/routh3-s90.jpg"><img loading="lazy" width="1441" height="943" src="dist/media/routh3-s90.jpg" alt="第三章课件第 90 页 · 赫尔维茨矩阵与顺序主子式"></a><p class="meta">第三章课件第 90 页 · 赫尔维茨矩阵与顺序主子式</p>
         <p>手写笔记用劳斯表展开计算。这里用补充笔记对照课件最后的另一种代数判据。补充笔记用 <span data-tex="a_0">a_0</span> 表示最高次系数，课件用 <span data-tex="a_n">a_n</span>。下文继续沿用课件记号。<span data-tex="H_n">H_n</span> 表示由特征式构成的方阵，<span data-tex="\Delta_i">\Delta_i</span> 表示截取它<strong>左上角连续的前 <span data-tex="i">i</span> 行、前 <span data-tex="i">i</span> 列</strong>算出的行列式。</p>
         <h3>从三阶开始摆数</h3>
         <p>已知 <span data-tex="D=a_3s^3+a_2s^2+a_1s+a_0">D=a_3s^3+a_2s^2+a_1s+a_0</span>，<span data-tex="a_3&gt;0">a_3&gt;0</span>。第一行从次高次系数 <span data-tex="a_2">a_2</span> 开始，隔项放 <span data-tex="a_0">a_0</span>。第二行回到最高次系数 <span data-tex="a_3">a_3</span>，隔项放 <span data-tex="a_1">a_1</span>。第三行把第一行整体右移一格，空位补 0。四阶以上每两行照此右移。</p>
@@ -323,7 +323,7 @@
         <p class="note"><strong>这一部分怎么用</strong>　题目说“代数判据”时，两种方法都能判稳。明确指定劳斯时，写劳斯表。若还要数右半平面根，直接用劳斯表更方便。不要只算最大的行列式就停笔。</p>
       </section>
       <section id="review"><h2>九、做大题时，从哪一步开始写？</h2>
-        <a class="source-image" href="media/routh3-n12.jpg"><img loading="lazy" width="1101" height="226" src="media/routh3-n12.jpg" alt="手写笔记第 30 页 · 输入、闭环零点和极点的区别"></a><p class="meta">手写笔记第 30 页 · 输入、闭环零点和极点的区别</p>
+        <a class="source-image" href="dist/media/routh3-n12.jpg"><img loading="lazy" width="1101" height="226" src="dist/media/routh3-n12.jpg" alt="手写笔记第 30 页 · 输入、闭环零点和极点的区别"></a><p class="meta">手写笔记第 30 页 · 输入、闭环零点和极点的区别</p>
         <p><strong>把知识连起来。</strong> 从平衡点偏移出发，看自由运动能否消失。自由运动里的指数由闭环特征根决定。已知根时，直接比较实部。未知根时，先看特征式的系数，再用劳斯表检查。表中带参数就解不等式，题目给定了新的竖线就先平移。</p>
         <p>笔记处的“与零点无关”有个前提。闭环特征多项式固定且没有隐藏模态时，改变闭环分子会改变各项大小、超调等，稳定性由根的位置决定。调整<strong>开环</strong>零点会同时改变 <span data-tex="Q+N">Q+N</span>，可能移动闭环极点，因此要重新判稳。</p>
         <h3>核心条件和使用范围</h3>
@@ -348,7 +348,7 @@
         <p>对照刘素玲《自动控制理论》第二版第 108–109 页。每道题的原图都可以点开放大。解析默认展开，做题时可以先收起。</p>
         <p><a href="#ex312">3-12 开环判稳</a>　<a href="#ex313">3-13 列表</a>　<a href="#ex314">3-14 纯虚根</a>　<a href="#ex315">3-15 根分布</a>　<a href="#ex316">3-16 增益范围</a>　<a href="#ex317">3-17 等幅振荡</a>　<a href="#ex318">3-18 反馈</a>　<a href="#ex319">3-19 平移</a></p>
         <h3 id="ex312">习题 3-12　给开环传递函数，判闭环稳定性</h3>
-        <a class="source-image" href="media/routh3-b12.jpg"><img loading="lazy" width="781" height="426" src="media/routh3-b12.jpg" alt="课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-12 四个小题"></a><p class="meta">课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-12 四个小题</p>
+        <a class="source-image" href="dist/media/routh3-b12.jpg"><img loading="lazy" width="781" height="426" src="dist/media/routh3-b12.jpg" alt="课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-12 四个小题"></a><p class="meta">课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-12 四个小题</p>
         <p>四个系统都是单位负反馈。给定 <span data-tex="G=N/Q">G=N/Q</span>，求闭环稳定性，先由 <span data-tex="1+N/Q=0">1+N/Q=0</span> 写出 <span data-tex="D=Q+N">D=Q+N</span>，再排劳斯表。</p>
         <details class="solution" open><summary>第（1）问　开环含一个积分环节</summary>
         <p>原式 <span data-tex="G=50/[s(s+1)(s+5)]">G=50/[s(s+1)(s+5)]</span>。分母先乘括号，再加分子。</p>
@@ -379,7 +379,7 @@
         <p>首列两次变号，有 2 个右根，闭环不稳定。这里 0 位于第二列，仍能用第一列的 5 作分母。</p>
         </details>
         <h3 id="ex313">习题 3-13　按要求列劳斯表并数右半平面根</h3>
-        <a class="source-image" href="media/routh3-b13.jpg"><img loading="lazy" width="1147" height="341" src="media/routh3-b13.jpg" alt="课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-13，第（3）（4）问在原图中有圈注"></a><p class="meta">课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-13，第（3）（4）问在原图中有圈注</p>
+        <a class="source-image" href="dist/media/routh3-b13.jpg"><img loading="lazy" width="1147" height="341" src="dist/media/routh3-b13.jpg" alt="课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-13，第（3）（4）问在原图中有圈注"></a><p class="meta">课后习题 PDF 第 9 页 · 教材第 108 页，习题 3-13，第（3）（4）问在原图中有圈注</p>
         <p>四问已经给出特征方程，直接列表，不再做反馈运算。前两问练普通表，后两问对照“变号”和“零行”。</p>
         <details class="solution" open><summary>第（1）问　保留最高次系数 0.02</summary>
         <p><span data-tex="D=0.02s^3+0.8s^2+s+20">D=0.02s^3+0.8s^2+s+20</span>。交错填 <span data-tex="(0.02,1)">(0.02,1)</span> 和 <span data-tex="(0.8,20)">(0.8,20)</span>，第三行首格为</p>
@@ -416,7 +416,7 @@
         <p>首列无变号，右根为 0 个。<span data-tex="A=2(s^4+3s^2+2)=2(s^2+1)(s^2+2)">A=2(s^4+3s^2+2)=2(s^2+1)(s^2+2)</span>，虚轴根为 <span data-tex="\pm j,\pm j\sqrt2">\pm j,\pm j\sqrt2</span>。用原式除以 <span data-tex="A/2">A/2</span>，得到 <span data-tex="s^2+3s+2=(s+1)(s+2)">s^2+3s+2=(s+1)(s+2)</span>。四个虚轴单根、两个左根，一共六个。系统临界稳定，不渐近稳定。可能保留两种角频率的等幅分量，分别为 <span data-tex="1">1</span> 和 <span data-tex="\sqrt2\,\mathrm{rad/s}">\sqrt2\,\mathrm{rad/s}</span>。</p>
         </details>
         <h3 id="ex314">习题 3-14　同时求右根数和纯虚根</h3>
-        <a class="source-image" href="media/routh3-b14.jpg"><img loading="lazy" width="1014" height="301" src="media/routh3-b14.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页顶部，习题 3-14 与 3-15"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页顶部，习题 3-14 与 3-15</p>
+        <a class="source-image" href="dist/media/routh3-b14.jpg"><img loading="lazy" width="1014" height="301" src="dist/media/routh3-b14.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页顶部，习题 3-14 与 3-15"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页顶部，习题 3-14 与 3-15</p>
         <p>原图上方第一式有负系数，已知不能渐近稳定。题目还要求右半平面根数和纯虚根的值，因此仍要算完。</p>
         <div class="math" data-tex="D=s^6+4s^5-4s^4+4s^3-7s^2-8s+10.">D=s^6+4s^5-4s^4+4s^3-7s^2-8s+10.</div>
         <details class="solution" open><summary>完整解析 · 辅助多项式含有一对实根</summary>
@@ -443,7 +443,7 @@
         <p>无变号，右边 0 个。<span data-tex="A=2(s^2+2)(s^2+4)">A=2(s^2+2)(s^2+4)</span>，虚轴上有 <span data-tex="\pm j\sqrt2,\pm2j">\pm j\sqrt2,\pm2j</span> 四个根。原式除以 <span data-tex="A/2">A/2</span> 剩 <span data-tex="s^2+2s+2=(s+1)^2+1">s^2+2s+2=(s+1)^2+1</span>，左边两个根为 <span data-tex="-1\pm j">-1\pm j</span>。共 <span data-tex="0+4+2=6">0+4+2=6</span> 个。虚轴根均为单根，系统临界稳定，不能保证自由运动消失。</p>
         </details>
         <h3 id="ex316">习题 3-16　增益同时影响两项，怎样解出稳定区间？</h3>
-        <a class="source-image" href="media/routh3-b16.jpg"><img loading="lazy" width="740" height="207" src="media/routh3-b16.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-16"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-16</p>
+        <a class="source-image" href="dist/media/routh3-b16.jpg"><img loading="lazy" width="740" height="207" src="dist/media/routh3-b16.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-16"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-16</p>
         <p>已知单位负反馈，<span data-tex="G(s)=K(0.5s+1)/[s(s+1)(0.5s^2+s+1)]">G(s)=K(0.5s+1)/[s(s+1)(0.5s^2+s+1)]</span>。求闭环稳定的 <span data-tex="K">K</span>。先消掉小数，再像旧卷一样分步列约束。</p>
         <details class="solution" open><summary>完整解析 · 解二次不等式</summary>
         <h4>第一步　清分母并把整式乘 2</h4>
@@ -460,7 +460,7 @@
         <p>和 <span data-tex="0&lt;K&lt;10">0&lt;K&lt;10</span> 取交集，得 <span data-tex="\boxed{0&lt;K&lt;3\sqrt5-5}">\boxed{0&lt;K&lt;3\sqrt5-5}</span>，上界约为 1.7082。增益超过该上界时闭环不能保持渐近稳定。只取 <span data-tex="K&lt;10">K&lt;10</span> 就漏掉了 <span data-tex="s^1">s^1</span> 行。</p>
         </details>
         <h3 id="ex317">习题 3-17　已知等幅振荡频率，反求两个参数</h3>
-        <a class="source-image" href="media/routh3-b17.jpg"><img loading="lazy" width="1186" height="270" src="media/routh3-b17.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-17"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-17</p>
+        <a class="source-image" href="dist/media/routh3-b17.jpg"><img loading="lazy" width="1186" height="270" src="dist/media/routh3-b17.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-17"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，习题 3-17</p>
         <p>已知单位反馈开环 <span data-tex="G=K(s+1)/(s^3+as^2+2s+1)">G=K(s+1)/(s^3+as^2+2s+1)</span>，出现角频率 <span data-tex="\omega=2\,\mathrm{rad/s}">\omega=2\,\mathrm{rad/s}</span> 的等幅振荡。求 <span data-tex="K">K</span> 和 <span data-tex="a">a</span>。等幅表示振荡的指数包络不变，故一对根为 <span data-tex="s=\pm j2">s=\pm j2</span>。</p>
         <details class="solution" open><summary>完整解析 · 一个复数方程拆成两个实数方程</summary>
         <h4>第一步　写闭环特征式</h4>
@@ -474,7 +474,7 @@
         <p>第三根是 <span data-tex="-3/4">-3/4</span>，它会衰减，其余两根正好对应 <span data-tex="2\,\mathrm{rad/s}">2\,\mathrm{rad/s}</span> 的等幅振荡。故 <span data-tex="\boxed{K=2,\ a=3/4}">\boxed{K=2,\ a=3/4}</span>。若从劳斯表入手，<span data-tex="s^1">s^1</span> 行为零只给出 <span data-tex="a(2+K)=1+K">a(2+K)=1+K</span>，还须用 <span data-tex="as^2+1+K=0">as^2+1+K=0</span> 代入频率，才能确定两个未知数。</p>
         </details>
         <h3 id="ex318">习题 3-18　反馈系数变大，稳定性、超调和跟踪误差怎样变？</h3>
-        <a class="source-image" href="media/routh3-b18.jpg"><img loading="lazy" width="1039" height="501" src="media/routh3-b18.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，图 3-57 与第 3-18 题"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，图 3-57 与第 3-18 题</p>
+        <a class="source-image" href="dist/media/routh3-b18.jpg"><img loading="lazy" width="1039" height="501" src="dist/media/routh3-b18.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，图 3-57 与第 3-18 题"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，图 3-57 与第 3-18 题</p>
         <p>沿原图走一遍。外环比较点在最左边，输出 <span data-tex="C">C</span> 直接反馈。内环比较点在 <span data-tex="K_1">K_1</span> 后面，反馈支路 <span data-tex="\beta">\beta</span> 从 <span data-tex="K_2/s">K_2/s</span> 的输出引出。最后还有一个 <span data-tex="1/s">1/s</span>。若 <span data-tex="C">C</span> 表示位置，积分前的量就相当于速度，内环正是速度反馈。已知 <span data-tex="K_1,K_2&gt;0,\ \beta\ge0">K_1,K_2&gt;0,\ \beta\ge0</span>，三问以同一闭环式为起点。</p>
         <details class="solution" open><summary>完整解析 · 化简两层反馈，再逐问作答</summary>
         <h4>第一步　先内后外，写出闭环传递函数</h4>
@@ -498,7 +498,7 @@
         <p>特别地，<span data-tex="\beta=0">\beta=0</span> 时 <span data-tex="E=1/(s^2+K_1K_2)">E=1/(s^2+K_1K_2)</span>，反变换得 <span data-tex="e(t)=\sin(\sqrt{K_1K_2}t)/\sqrt{K_1K_2}">e(t)=\sin(\sqrt{K_1K_2}t)/\sqrt{K_1K_2}</span>，持续振荡，终值不存在。不能将 0 代入刚才只对 <span data-tex="\beta&gt;0">\beta&gt;0</span> 成立的结果。</p>
         </details>
         <h3 id="ex319">习题 3-19　非单位反馈、临界振荡和相对稳定性</h3>
-        <a class="source-image" href="media/routh3-b19.jpg"><img loading="lazy" width="1178" height="438" src="media/routh3-b19.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，图 3-58 与第 3-19 题"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，图 3-58 与第 3-19 题</p>
+        <a class="source-image" href="dist/media/routh3-b19.jpg"><img loading="lazy" width="1178" height="438" src="dist/media/routh3-b19.jpg" alt="课后习题 PDF 第 10 页 · 教材第 109 页，图 3-58 与第 3-19 题"></a><p class="meta">课后习题 PDF 第 10 页 · 教材第 109 页，图 3-58 与第 3-19 题</p>
         <p>已知 <span data-tex="G=K(s+40)/[s(s+10)]">G=K(s+40)/[s(s+10)]</span>，<span data-tex="H=1/(s+20)">H=1/(s+20)</span>。回路中有一个反馈环节，特征方程应由 <span data-tex="1+GH=0">1+GH=0</span> 得到。三问分别求稳定区间、临界增益与纯虚根、所有极点在 <span data-tex="-1">-1</span> 左边时的区间。</p>
         <details class="solution" open><summary>第（1）问　确定稳定增益</summary>
         <h4>第一步　合并回路，清分母</h4>
@@ -531,6 +531,6 @@
   </div>
 </main>
 <footer class="footer"><div class="wrap"><p>原图取自《自动控制原理笔记》第 27–30 页、胡寿松笔记第 14 页、第三章课件第 66–90 页节选、05 级 A 卷与评分细则、《自动控制理论》第二版第 108–109 页。页码按各 PDF 文件从 1 数起，教材另标印刷页。<a href="library.html">查阅原资料</a></p></div></footer>
-<script src="reading-navigation.js" defer></script>
+<script src="dist/reading-navigation.js" defer></script>
 </body>
 </html>

@@ -185,3 +185,12 @@ head=head.replace('<script src="vendor/gsap.min.js" defer></script>','')
 head=re.sub('<!--legacy-catalog-->.*?<!--/legacy-catalog-->','',head,flags=re.S)
 page=head+'<body class="course-directory"><a class="skip-link" href="#main">跳到讲义</a><header class="header"></header><main id="main">'+catalog+cover[cover.index('</main>'):]
 render(base/'courses.html',page)
+
+# Keep Pages URLs and bookmarks at the root while sharing the built assets.
+for path in base.glob('*.html'):
+    page=path.read_text('utf-8')
+    if 'src="reader.js"' not in page:
+        continue
+    page=re.sub(r'\b(src|href)="(?=(?:media/|vendor/|[\w.-]+\.(?:js|css)"))',
+                r'\1="dist/',page)
+    (base.parent/path.name).write_text(page,encoding='utf-8')

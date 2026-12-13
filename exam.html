@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="自动控制原理本次期末范围、答题规范、题号与复习安排。"><title>考点与计划 · Control Study</title><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="dist/recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="自动控制原理本次期末范围、答题规范、题号与复习安排。"><title>考点与计划 · Control Study</title><link rel="stylesheet" href="dist/site.css"><link rel="icon" href="dist/media/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="dist/vendor/katex/katex.min.css"><script src="dist/vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="dist/study.css"><link rel="stylesheet" href="dist/recall.css"><script src="dist/course-index.js" defer></script><script src="dist/search-index.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/reader.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
 <body class="study">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="header"><div class="top-row">
@@ -17,14 +17,15 @@
 <main id="main">
   <div class="page-intro"><div class="wrap"><span class="meta">2026.12.21　19:00 · 全大题</span><h1>考点与练题索引</h1><p>本次范围以「考点和重点」中的整理稿和板书为主，结合 12 月 7 日课堂纪要。旧卷题号用来挑题和核对过程分。</p></div></div>
   <div class="wrap reader">
-    <nav class="toc" aria-label="本页目录"><h2>本页目录</h2><ul><li><a href="#scope">大题考点</a></li><li><a href="#writing">答题规范</a></li><li><a href="#plan">考前计划</a></li></ul></nav>
+    <nav class="toc" aria-label="本页目录"><h2>本页目录</h2><ul><li><a href="#study-status">你的进度</a></li><li><a href="#scope">大题考点</a></li><li><a href="#writing">答题规范</a></li><li><a href="#plan">考前计划</a></li></ul></nav>
     <article class="lesson">
+      <section id="study-status"><div id="exam-live" class="exam-live"><div class="exam-live-head"><div><span class="eyebrow">LIVE STUDY STATUS</span><h2>你的复习状态</h2></div><p>正在从本机学习记录汇总进度与错题。</p></div></div></section>
       <section id="scope"><h2>大题考点</h2>
         <div class="table-wrap"><table><thead><tr><th scope="col">考点</th><th scope="col">需要掌握</th><th scope="col">优先练习</th></tr></thead><tbody>
         <tr><th scope="row">第 2 章<br>建模与梅森公式</th><td>结构图、信号流图求传递函数。列带符号的前向通路、回路、互不接触回路和余因子。题给动态结构图时按原图分析。</td><td><a href="mason.html">结构图与梅森公式</a> · 04 卷一(1)、05 卷一(1)</td></tr>
         <tr><th scope="row">第 3 章<br>二阶系统</th><td>读标准参数，计算上升时间、峰值时间、超调量、调节时间和稳态误差。会由指标反算增益，分析测速反馈和比例加微分。</td><td><a href="first-order.html">时域基础</a> · <a href="second-order.html">二阶讲义</a> · 04 卷三、05 卷三(1)、四(2)</td></tr>
         <tr><th scope="row">第 3 章<br>稳定与稳态精度</th><td>写特征方程并列劳斯表，求稳定参数范围。由系统型别和静态误差系数求稳态误差，写给定补偿和扰动补偿条件。</td><td><a href="routh.html">劳斯判据讲义</a> · <a href="steady.html">稳态误差</a> · <a href="feedforward.html">复合控制</a> · 05 卷二(1)、四(1)</td></tr>
-        <tr><th scope="row">第 4 章<br>根轨迹</th><td>完整作图，求分离点、虚轴交点、临界增益和阻尼角。按本题轨迹判断稳定、无超调和衰减振荡区间的端点。</td><td>04 卷五、05 卷三(3)</td></tr>
+        <tr><th scope="row">第 4 章<br><a href="locus.html">根轨迹</a></th><td>完整作图，求分离点、虚轴交点、临界增益和阻尼角。按本题轨迹判断稳定、无超调和衰减振荡区间的端点。</td><td><a href="performance.html#exam04">04 卷五</a>、<a href="parameter.html#exam05">05 卷三(3)</a></td></tr>
         <tr><th scope="row">第 5 章<br>频域分析</th><td>手画 Bode 图和开环幅相曲线。用渐近法找 0 dB 交点，按奈奎斯特判据判稳。三频段用于校正分析。章节序号以课堂讲法为 5.6.3。</td><td>习题 5-5、05 卷二(2)、三(2)</td></tr>
         <tr><th scope="row">第 6 章<br>系统校正</th><td>掌握五种装置的特性和适用条件，包括 PI、PD、PID、超前、滞后。读出或画出校正前、校正装置、校正后三条幅频曲线，分别求截止频率、相角裕度，比较低、中、高频段。</td><td>习题 6-8、04 卷四</td></tr>
         <tr><th scope="row">第 7 章<br>离散系统</th><td>典型负反馈结构的开闭环脉冲传递函数，零阶保持器的 (z−1)/z 因子，用单位圆或双线性变换与劳斯判据判稳，长除法求响应序列前三项。</td><td>教材例 7-27 · 两套旧卷一(2)、04 卷二(2)</td></tr>

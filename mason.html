@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从信号方向找通路，分清负反馈、回路接触和余因子。"><title>结构图与梅森公式 · Control Study</title><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="site.css"><link rel="icon" href="media/icon.svg" type="image/svg+xml"><script src="vendor/katex/katex.min.js" defer></script><script src="math.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="dist/recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从信号方向找通路，分清负反馈、回路接触和余因子。"><title>结构图与梅森公式 · Control Study</title><link rel="stylesheet" href="dist/vendor/katex/katex.min.css"><link rel="stylesheet" href="dist/site.css"><link rel="icon" href="dist/media/icon.svg" type="image/svg+xml"><script src="dist/vendor/katex/katex.min.js" defer></script><script src="dist/math.js" defer></script><link rel="stylesheet" href="dist/study.css"><link rel="stylesheet" href="dist/recall.css"><script src="dist/course-index.js" defer></script><script src="dist/search-index.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/reader.js" defer></script><script src="dist/recall.js" defer></script><meta name="theme-color" content="#192a42"></head>
 <body class="study is-lesson">
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="header"><div class="top-row">
@@ -40,7 +40,7 @@
 <p class="note">用两次单环化简也能得到这个结果。若额外加一条从输入直达输出、绕过这两圈的支路，其余因子就是上述完整的 Δ。</p>
 </section>
 <section id="paper"><h2>04 卷 · 两个输入四个比值</h2>
-<a class="source-image" href="media/exam-mason.png"><img src="media/exam-mason.png" loading="lazy" width="1161" height="252" alt="04 卷一（1）双输入双输出信号流图"></a>
+<a class="source-image" href="dist/media/exam-mason.png"><img src="dist/media/exam-mason.png" loading="lazy" width="1161" height="252" alt="04 卷一（1）双输入双输出信号流图"></a>
 <h3>第一步　只算一次分母</h3>
 <p>从 <span data-tex="G_2">G_2</span> 出发经 <span data-tex="-G_4">-G_4</span> 返回，外圈沿三个前向环节经 <span data-tex="-G_5">-G_5</span> 返回。二者共用 <span data-tex="G_2">G_2</span>，没有乘积项。</p>
 <div class="math" data-tex="L_1=-G_2G_4,\quad L_2=-G_1G_2G_3G_5">L_1=-G_2G_4,\quad L_2=-G_1G_2G_3G_5</div>
@@ -55,7 +55,7 @@
 </section>
 <section id="practice"><div class="practice-heading"><h2>课后习题与解析</h2><a class="btn" href="#paper" data-return-to-lesson>返回讲义</a></div>
 <h3>2-16（a）、（b）　分别求输出与输入之比</h3>
-<a class="source-image" href="media/book-mason.png"><img src="media/book-mason.png" loading="lazy" width="1161" height="684" alt="教材图 2-48，练习上方的 a、b 两图"></a>
+<a class="source-image" href="dist/media/book-mason.png"><img src="dist/media/book-mason.png" loading="lazy" width="1161" height="684" alt="教材图 2-48，练习上方的 a、b 两图"></a>
 <h3>图 a　上下两条通路</h3>
 <p>① 上支路先走 <span data-tex="G_1">G_1</span> 再沿 <span data-tex="G_4">G_4</span> 向下，下支路先走 <span data-tex="G_2">G_2</span> 再沿 <span data-tex="G_5">G_5</span> 向上。因此 <span data-tex="P_1=G_1G_4,P_2=G_2G_5">P_1=G_1G_4,P_2=G_2G_5</span>。</p>
 <p>② 上圈 <span data-tex="G_3G_4">G_3G_4</span> 和下圈 <span data-tex="G_5G_6">G_5G_6</span> 都经过中间输出节点。原图没有负号，两圈直接相加后整体从 1 中减去。</p>
@@ -68,4 +68,4 @@
 <div class="math" data-tex="\Delta=1-(G_1G_2H_1-G_2G_3H_2-G_1G_2G_3)">\Delta=1-(G_1G_2H_1-G_2G_3H_2-G_1G_2G_3)</div>
 <div class="math" data-tex="\boxed{\frac CR=\frac{G_1G_2G_3}{1-G_1G_2H_1+G_2G_3H_2+G_1G_2G_3}}">\boxed{\frac CR=\frac{G_1G_2G_3}{1-G_1G_2H_1+G_2G_3H_2+G_1G_2G_3}}</div></section><nav class="turnpage"><a href="courses.html">全部讲义</a><a href="first-order.html">下一讲　时域指标与一阶系统</a></nav></article></div></main>
  <footer class="footer"><div class="wrap">04 卷一（1） · 习题 2-16　<a href="library.html?file=自动控制理论%20课后习题.pdf">查阅教材习题</a></div></footer>
- <script src="reading-navigation.js" defer></script></body></html>
+ <script src="dist/reading-navigation.js" defer></script></body></html>

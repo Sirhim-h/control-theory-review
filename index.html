@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#19120c">
 <!--legacy-catalog--><script>if(location.hash==='#lessons')location.replace('courses.html')</script><!--/legacy-catalog--><title>自动控制原理 · Control Study</title><meta name="description" content="自动控制原理复习讲义、课后题分步解析、控制系统实验与课程资料。">
-<link rel="icon" href="media/icon.svg"><link rel="preload" as="image" href="media/servo.png"><link rel="stylesheet" href="site.css">
-<script src="vendor/gsap.min.js" defer></script><script src="entrance.js" defer></script><link rel="stylesheet" href="vendor/katex/katex.min.css"><script src="vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="dist/recall.css"><script src="course-index.js" defer></script><script src="reader.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/recall.js" defer></script></head>
+<link rel="icon" href="dist/media/icon.svg"><link rel="preload" as="image" href="dist/media/servo.png"><link rel="stylesheet" href="dist/site.css">
+<script src="dist/vendor/gsap.min.js" defer></script><script src="dist/entrance.js" defer></script><link rel="stylesheet" href="dist/vendor/katex/katex.min.css"><script src="dist/vendor/katex/katex.min.js" defer></script><link rel="stylesheet" href="dist/study.css"><link rel="stylesheet" href="dist/recall.css"><script src="dist/course-index.js" defer></script><script src="dist/search-index.js" defer></script><script src="dist/study-core.js" defer></script><script src="dist/reader.js" defer></script><script src="dist/recall.js" defer></script></head>
 <body class="home"><a class="skip-link" href="courses.html">跳到讲义</a>
 <header class="header"><div class="top-row">
 <div class="brand-group"><a class="wordmark" href="courses.html" title="Control Study · 课程目录"><i><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l5-5 8 8 7-7M2 18l5-5 7 7 8-8"/></svg></i>Control Study</a>
@@ -17,7 +17,7 @@
 </nav><div class="top-actions"><button type="button" data-ui="search" aria-label="搜索课程内容" title="搜索课程内容"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><span>搜索课程内容</span></button><button type="button" data-ui="settings" aria-label="学习记录与设置" title="学习记录与设置"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 18h9m4 0h3M4 12h10m4 0h2M8 4v4m9 8v4M14 10v4"/></svg></button></div></div></header>
 <main id="main">
 <section class="scene" aria-label="自动控制原理期末复习">
-<div class="stage"><img src="media/servo.png" fetchpriority="high" width="1672" height="941" alt="逆光中的工业机械臂正在对准工作台的定位目标"><canvas aria-hidden="true"></canvas></div>
+<div class="stage"><img src="dist/media/servo.png" fetchpriority="high" width="1672" height="941" alt="逆光中的工业机械臂正在对准工作台的定位目标"><canvas aria-hidden="true"></canvas></div>
 <div class="wrap pitch">
 <div class="eyebrow">AUTOMATIC CONTROL THEORY</div>
 <h1>自动控制<br>原理<span>期末复习</span></h1>
@@ -26,15 +26,44 @@
 </div>
 <div class="wrap scene-base"><a href="second-order.html#lab">伺服定位　/　二阶响应实验</a><button type="button" id="motion" hidden>重播动画</button></div>
 </section>
+<section class="wrap learning-cockpit" aria-labelledby="cockpit-title">
+<div class="cockpit-head"><div><div class="eyebrow">LEARNING COCKPIT</div><h2 id="cockpit-title">从当前进度继续</h2></div><p>阅读位置、已学小节、待复习题和考试时间都取自本机真实记录。</p></div>
+<div class="cockpit-grid">
+<article class="cockpit-current">
+<span>上次读到</span>
+<strong data-cockpit="current">加载本机阅读位置…</strong>
+<div class="cockpit-meter"><span data-cockpit="progress">正在汇总学习进度…</span><progress max="100" value="0" aria-label="课程学习进度"></progress></div>
+<a class="cockpit-primary" data-cockpit="continue" href="first-order.html"><span>开始学习</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></a>
+</article>
+<article class="cockpit-step">
+<span>接下来</span>
+<strong data-cockpit="next">载入下一小节…</strong>
+<a data-cockpit="next-link" href="first-order.html">打开下一节 <span aria-hidden="true">↗</span></a>
+</article>
+<article class="cockpit-review">
+<span>复习队列</span>
+<strong data-cockpit="review">正在读取错题记录…</strong>
+<button type="button" data-ui="wrong">打开错题本 <span aria-hidden="true">↗</span></button>
+</article>
+<article class="cockpit-exam">
+<span>考试节点</span>
+<strong data-cockpit="exam">正在计算倒计时…</strong>
+<a href="exam.html">查看考点与计划 <span aria-hidden="true">↗</span></a>
+</article>
+</div>
+</section>
 <section id="lessons" class="wrap catalog">
 <div class="catalog-meta"><div class="eyebrow">COURSE INDEX</div><span class="catalog-stats"></span></div>
 <div class="section-header"><h2>复习讲义</h2><label><input id="find" type="search" aria-label="搜索讲义、考点或题号" placeholder="搜索考点或题号，如 3-22"></label></div>
-<div class="filter" role="group" aria-label="筛选讲义"><button aria-pressed="true" data-group="all">全部</button><button aria-pressed="false" data-group="model">第二章</button><button aria-pressed="false" data-group="time">第三章</button></div>
+<div class="filter" role="group" aria-label="筛选讲义"><button aria-pressed="true" data-group="all">全部</button><button aria-pressed="false" data-group="model">第二章</button><button aria-pressed="false" data-group="time">第三章</button><button aria-pressed="false" data-group="roots">第四章</button></div>
 <ul class="entries"><li data-topic="mason"><a href="mason.html"><span class="ch">第 2 章</span><span><strong>结构图与梅森公式</strong><small>从信号方向找通路，分清负反馈、回路接触和余因子。</small></span></a><a class="work" href="mason.html#practice" aria-label="结构图与梅森公式课后题">04 卷一（1） · 习题 2-16<span>课后题</span></a></li>
 <li data-topic="first-order"><a href="first-order.html"><span class="ch">第 3 章 · 第 1 讲</span><span><strong>时域指标与一阶系统</strong><small>沿阶跃曲线读出时间常数、上升时间和调节时间。</small></span></a><a class="work" href="first-order.html#practice" aria-label="时域指标与一阶系统课后题">习题 3-1、3-2<span>课后题</span></a></li>
 <li data-topic="second-order"><a href="second-order.html"><span class="ch">第 3 章 · 第 2 讲</span><span><strong>二阶系统的时域分析</strong><small>辨认阻尼状态，正反算性能指标，比较测速反馈与比例加微分控制。</small></span></a><a class="work" href="second-order.html#practice" aria-label="二阶系统的时域分析课后题">04 卷三 · 习题 3-3 至 3-9<span>课后题</span></a></li>
 <li data-topic="routh"><a href="routh.html"><span class="ch">第 3 章 · 第 3 讲</span><span><strong>稳定性与劳斯判据</strong><small>从闭环极点开始列劳斯表，处理首项为零、全零行和临界增益。</small></span></a><a class="work" href="routh.html#practice" aria-label="稳定性与劳斯判据课后题">05 卷二（1） · 习题 3-12 至 3-19<span>课后题</span></a></li>
 <li data-topic="steady"><a href="steady.html"><span class="ch">第 3 章 · 第 4 讲</span><span><strong>系统型别与稳态误差</strong><small>比较点的差值和输出误差有何区别？从终值定理推导三种误差系数。</small></span></a><a class="work" href="steady.html#practice" aria-label="系统型别与稳态误差课后题">习题 3-20、3-21<span>课后题</span></a></li>
 <li data-topic="feedforward"><a href="feedforward.html"><span class="ch">第 3 章 · 第 5 讲</span><span><strong>提高稳态精度与复合控制</strong><small>看清扰动注入点，再设计给定补偿和扰动补偿。</small></span></a><a class="work" href="feedforward.html#practice" aria-label="提高稳态精度与复合控制课后题">05 卷四（1） · 习题 3-22、3-23<span>课后题</span></a></li>
+<li data-topic="locus"><a href="locus.html"><span class="ch">第 4 章 · 第 1 讲</span><span><strong>根轨迹方程与常规作图</strong><small>从开环零极点画到分离点、虚轴交点，分清两种增益。</small></span></a><a class="work" href="locus.html#practice" aria-label="根轨迹方程与常规作图课后题">习题 4-1 至 4-4<span>课后题</span></a></li>
+<li data-topic="parameter"><a href="parameter.html"><span class="ch">第 4 章 · 第 2 讲</span><span><strong>零度根轨迹与广义根轨迹</strong><small>比较正负反馈，把变化的零点、极点改写成等效增益。</small></span></a><a class="work" href="parameter.html#practice" aria-label="零度根轨迹与广义根轨迹课后题">05 卷三（3） · 习题 4-5 至 4-9<span>课后题</span></a></li>
+<li data-topic="performance"><a href="performance.html"><span class="ch">第 4 章 · 第 3 讲</span><span><strong>用根轨迹分析系统性能</strong><small>从阻尼角反求增益，判断稳定、无超调与衰减振荡的区间。</small></span></a><a class="work" href="performance.html#practice" aria-label="用根轨迹分析系统性能课后题">04 卷五 · 习题 4-10 至 4-17<span>课后题</span></a></li>
 </ul><p hidden id="empty" role="status">没有找到对应的讲义。试试缩短关键词，或切换到「全部」。</p>
 </section></main><footer class="footer"><div class="wrap"><a href="exam.html">考点与答题规范</a>　　 <a href="library.html">课程资料库</a></div></footer></body></html>
