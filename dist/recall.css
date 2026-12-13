@@ -158,5 +158,37 @@
   :is(#recall,#recall-book) :is(button,select) { min-height: 42px; }
   :is(#recall,#recall-book) :is(textarea,input[type=text]) { font-size: 16px; }
 }
-@media print { #recall, #recall-book { display: none !important; } }
+.study .lesson .rc-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  scroll-margin-top: 96px;
+}
+.lesson .rc-heading > span { flex: 1 1 18rem; min-width: 0; text-wrap: balance; }
+.lesson .rc-heading .rc-add, #recall-book .rc-original-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid #bcdad8;
+  border-radius: 8px;
+  background: #fff;
+  color: #066c63;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lesson .rc-heading .rc-add:is(:hover,[aria-pressed=true]) { background: #eaf8f4; border-color: #81bfb1; }
+#recall-book .rc-original-link { background: var(--rc-accent); color: white; border-color: var(--rc-accent); }
+#recall-book .rc-original-link:hover { background: #045f54; }
+@media (max-width: 800px) {
+  .lesson .rc-heading .rc-add, #recall-book .rc-original-link { min-height: 42px; }
+}
+@media print { #recall, #recall-book, .lesson .rc-heading .rc-add { display: none !important; } }
 

@@ -55,6 +55,65 @@ test('full-text index searches body, formulas and exercise numbers', () => {
   assert.ok(core.searchCourse('完全不存在的课程关键词').length === 0);
 });
 
+test('讲义例题与课后题使用独立编号，定位到实际阅读器标题', () => {
+  const {core,window} = boot();
+  const questions = core.lessonQuestions();
+  assert.equal(new Set(questions.map(q => q.id)).size, questions.length);
+  assert.equal(new Set(questions.map(q => q.lesson + '#' + q.anchor)).size, questions.length);
+  for (const q of questions) assert.match(q.id, /^[\w-]+$/);
+  for (const lesson of window.controlCourse) {
+    for (const [, , parts] of lesson.sections) {
+      for (const [anchor, title] of parts) {
+        if (/例题|^习题\s*\d+-\d+|^2-16/.test(title)) {
+          assert.ok(questions.some(q => q.lesson === lesson.file && q.anchor === anchor), title);
+        }
+      }
+    }
+  }
+  assert.ok(questions.some(q => q.lesson === 'second-order' && q.anchor === 'hw-9'));
+  assert.ok(questions.some(q => q.lesson === 'routh' && q.anchor === 'ex312'));
+  assert.ok(questions.some(q => q.lesson === 'feedforward' && q.anchor === 'indicators'));
+  assert.ok(!questions.some(q => q.topic.includes('接到下一讲')));
+});
+
+test('手动收题、错因、重练、移出、重新加入和备份均保留原有自测记录', () => {
+  const {core} = boot();
+  const q = core.lessonQuestions().find(q => q.anchor === 'hw-9');
+  const key = 'recall-v1-' + q.id;
+  const history = [];
+  function log(result, reason = '') {
+    history.push({result, reason, at:history.length + 1, v:0});
+    assert.equal(core.write(key,history), true);
+    return core.reviewState(history);
+  }
+  core.write('recall-v1-mason-negative',[{result:'help',v:1,at:1}]);
+  assert.equal(log('added').inBook,true);
+  const noted = log('note','分母配方');
+  assert.equal(noted.attempts,0);
+  assert.equal(noted.wrong,0);
+  assert.equal(noted.pending,true);
+  assert.equal(core.learningSummary().chapters.find(c => c.chapter === 3).recallPending,1);
+  assert.equal(core.recallSummary().pending,2);
+  assert.equal(log('solo').priority,'mastered');
+  assert.equal(log('wrong','分子漏项').pending,true);
+  assert.equal(log('wrong').priority,'high');
+  assert.equal(log('removed').inBook,false);
+  assert.equal(core.recallSummary().pending,1);
+  assert.equal(log('added').lastMissed.reason,'分子漏项');
+  const backup = core.exportBackup();
+  const restored = boot().core;
+  restored.applyBackup(backup,'merge');
+  restored.applyBackup(backup,'merge');
+  const summary = restored.recallSummary();
+  assert.equal(summary.pending,2);
+  assert.equal(summary.records[q.id].length,history.length);
+  const state = restored.reviewState(summary.records[q.id]);
+  assert.equal(state.attempts,3);
+  assert.equal(state.wrong,2);
+  assert.equal(state.lastMissed.reason,'分子漏项');
+  assert.equal(summary.records['mason-negative'][0].v,1);
+});
+
 test('review priority is transparent and responds to later attempts', () => {
   const {core} = boot();
   const attempt = (result, at) => ({result, at, v:0, reason:result === 'wrong' ? '符号或计算错误' : ''});

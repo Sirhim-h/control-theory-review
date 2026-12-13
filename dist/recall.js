@@ -221,33 +221,26 @@
   无超调 $0<K_g\le [[1|4]]$，衰减振荡 $K_g>[[1|4]]$。`);
 
   const records = new Map();
-  let volatile = false;
   const storageKey = q => 'control-recall-v1-' + q.id;
   const core = window.ControlStudy;
+  const originals = core.lessonQuestions();
+  const allQuestions = questions.concat(originals);
   function read(q) {
-    if (volatile) return records.get(q.id) || [];
+    if (records.has(q.id)) return records.get(q.id);
     try {
-      const saved = core
-        ? core.read('recall-v1-' + q.id, [])
-        : JSON.parse(localStorage.getItem(storageKey(q)) || '[]');
-      if (Array.isArray(saved)) return saved.filter(a => a && [0, 1].includes(a.v) && ['solo', 'help', 'wrong', 'review'].includes(a.result));
-    } catch {
-      volatile = true;
-    }
-    return records.get(q.id) || [];
+      const saved = JSON.parse(localStorage.getItem(storageKey(q)) ?? '[]');
+      if (Array.isArray(saved)) return saved.filter(a => a && [0, 1].includes(a.v));
+    } catch { /* Preserve an unreadable record instead of overwriting it. */ }
+    records.set(q.id, []);
+    return [];
   }
   function save(q, entry) {
     const history = read(q);
     history.push(entry);
-    records.set(q.id, history);
-    const ok = core ? core.write('recall-v1-' + q.id, history) : (() => {
-      try { localStorage.setItem(storageKey(q), JSON.stringify(history)); return true; }
-      catch { return false; }
-    })();
-    if (!ok) volatile = true;
+    if (records.has(q.id) || !core.write('recall-v1-' + q.id, history)) records.set(q.id, history);
   }
   const last = q => read(q).at(-1);
-  const state = q => core?.reviewState(read(q)) || {pending:!!last(q) && last(q).result !== 'solo', score:0, label:'', priority:'new'};
+  const state = q => core.reviewState(read(q));
   const pending = q => state(q).pending;
   const labels = {solo: '独立答对', help: '提示后答对', wrong: '需再练习', review: '已回顾原题'};
   const lessonLabel = q => (q.chapter ? '第 ' + q.chapter + ' 章 · ' : '') + (lessons[q.lesson] || q.lesson);
@@ -264,7 +257,7 @@
     '<button type="button" data-act="' + id + '"' + (primary ? ' class="rc-accent"' : '') + '>' + title + '</button>';
   const row = (...items) => '<div class="rc-row">' + items.join('') + '</div>';
   const heading = text => '<h3 tabindex="-1">' + esc(text) + '</h3>';
-  const warning = () => volatile ? '<p class="rc-muted">本地存储不可用，记录仅在当前页面保留。</p>' : '';
+  const warning = () => records.size ? '<p role="alert" class="rc-muted">部分记录无法读写，相关修改仅在当前页面保留。</p>' : '';
   function draw(host, html, onClick, focus = true) {
     host.innerHTML = html + warning();
     host.onclick = e => {
@@ -280,6 +273,37 @@
   const exposures = new Map();
   const nextVersion = q => (exposures.get(q.id) ?? last(q)?.v) === 0 ? 1 : 0;
 
+  const originalHref = q => q.lesson + '.html?retry=1#' + encodeURIComponent(q.anchor);
+  const originalEvent = (q, result, reason = '') => save(q, {v:0, result, reason, at:Date.now()});
+  function retryAt(title) {
+    // Only fold explicit answers, never hide a diagram or infer a solution boundary.
+    for (let el = title.nextElementSibling; el && !el.matches('h2,h3'); el = el.nextElementSibling) {
+      if (el.matches('details.solution')) el.open = false;
+    }
+    requestAnimationFrame(() => title.scrollIntoView());
+  }
+  function originalForm(host, q, finish, batch = '') {
+    const review = state(q);
+    const reason = review.lastMissed?.reason || '';
+    const link = '<a class="rc-original-link" target="_blank" rel="noopener" href="' + originalHref(q) + '">新标签页重练原题 ↗</a>';
+    draw(host, heading(q.topic) +
+      '<p class="rc-muted">' + batch + esc(lessonLabel(q)) + ' · ' + review.label + '</p>' +
+      '<p>' + link + '</p>' +
+      '<label>错因或卡点（可选）<textarea rows="2" maxlength="160" placeholder="例如，忘了先求闭环传递函数">' + esc(reason) + '</textarea></label>' +
+      (batch ? '' : row(button('note','保存错因'),button('remove','移出错题本'))) +
+      '<p class="rc-muted">做完原题、核对讲义解析后，再记录本次结果。</p>' +
+      row(button('wrong','需再练习'),button('solo','独立答对',true)) +
+      (batch ? row(button('skip','暂时跳过'), button('quit','结束')) : row(button('quit','查看错题本'))),
+      act => {
+        if (act === 'remove') act = 'removed';
+        if (['removed','note','wrong','solo'].includes(act)) {
+          const text = host.querySelector('textarea').value.trim();
+          originalEvent(q, act, act === 'wrong' || act === 'note' ? text : '');
+        }
+        finish(act);
+      });
+  }
+
   function practice(host, queue, quit, original = false) {
     const results = [];
     let index = 0;
@@ -287,16 +311,24 @@
       if (index === queue.length) {
         const groups = Object.entries(labels).map(([id, name]) => {
           const list = results.filter(item => item.result === id).map(item => item.q.topic);
-          return list.length ? '<p><b>' + name + '</b>　' + list.join('、') + '</p>' : '';
+          return list.length ? '<p><b>' + name + '</b>　' + list.map(esc).join('、') + '</p>' : '';
         }).join('');
         const untested = queue.filter(q => results.every(item => item.q !== q));
         draw(host, heading('本轮自评') + groups +
-          (untested.length ? '<p>未检查　' + untested.map(q => q.topic).join('、') + '</p>' : '') +
+          (untested.length ? '<p>未检查　' + untested.map(q => esc(q.topic)).join('、') + '</p>' : '') +
           '<p class="rc-muted">只记录本轮表现。用过提示或没答对的题可以在错题本里换题重练。</p>' +
           row(button('return', original || host.id === 'recall-book-content' ? '返回错题本' : '重新选范围', true)), quit);
         return;
       }
       const q = queue[index];
+      if (q.anchor) {
+        return originalForm(host, q, act => {
+          if (act === 'quit') return quit();
+          if (act !== 'skip') results.push({q, result:act});
+          index++;
+          show();
+        }, (index + 1) + ' / ' + queue.length + '　');
+      }
       const v = original ? lastMissed(q)?.v ?? 0 : nextVersion(q);
       const card = q.variants[v];
       const repeat = original;
@@ -369,15 +401,35 @@
     document.body.appendChild(dialog);
     dialog.querySelector('[data-act="close"]').onclick = () => dialog.close();
     const content = dialog.querySelector('#recall-book-content');
+    // The lesson's return-to-text handler would otherwise intercept same-page exercise links.
+    dialog.addEventListener('click', event => {
+      const link = event.target.closest('a.rc-original-link');
+      if (!link) return;
+      event.stopPropagation();
+      if (link.target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      dialog.close();
+      if (link.pathname === location.pathname && link.search === location.search) {
+        const target = document.getElementById(link.hash.slice(1));
+        if (target) retryAt(target.matches('section') ? target.querySelector('h2') : target);
+      }
+    });
 
     function book() {
-      const missed = questions.filter(q => read(q).some(a => ['help', 'wrong'].includes(a.result)));
+      const missed = allQuestions.filter(q => state(q).inBook);
       const due = missed.filter(pending).sort((a, b) => state(b).score - state(a).score);
       const recovered = missed.filter(q => !pending(q));
       function item(q) {
         const history = read(q);
         const currentState = state(q);
         const note = currentState.lastMissed;
+        if (q.anchor) {
+          return '<div class="rc-book-item"><p class="rc-muted">' + esc(lessonLabel(q)) + ' · ' + q.source +
+            ' · ' + currentState.label + '</p><b>' + esc(q.topic) + '</b>' +
+            '<p class="rc-question-meta">手动加入 · 练习 ' + currentState.attempts + ' 次 / 答错 ' + currentState.wrong + ' 次</p>' +
+            (note?.reason ? '<p class="rc-tip">错因　' + esc(note.reason) + '</p>' : '') +
+            row('<a class="rc-original-link" href="' + originalHref(q) + '">重练原题</a>',
+                button('edit-' + q.id,'错因与自评'),button('remove-' + q.id,'移出')) + '</div>';
+        }
         const current = history.at(-1);
         const missedVariant = lastMissed(q)?.v ?? 0;
         return '<div class="rc-book-item"><p class="rc-muted">' + lessonLabel(q) + '　·　' +
@@ -392,12 +444,19 @@
       const high = due.filter(q => state(q).priority === 'high').length;
       draw(content, heading(due.length ? '待复习 · ' + due.length + ' 题' + (high ? ' · 高优先 ' + high : '') : '暂无待复习的题') +
         (due.length ? row(button('all','按优先级依次练习',true)) + due.map(item).join('') :
-          '<p>在随堂检查中将题目标为需再练习，或使用提示后答对，就会记在这里。</p>') +
+          '<p>在讲义的例题或课后习题旁点击「加入错题本」。随堂检查中需再练习或使用提示的题也会自动加入。</p>') +
         (recovered.length ? '<details><summary>已降低复习优先级 · ' + recovered.length + ' 题</summary>' + recovered.map(item).join('') + '</details>' : '') +
-        '<p class="rc-muted">复习优先级按最近练习透明计算：答错提高，提示后答对小幅提高，独立答对降低。多次练习结果、上次错误原因和标准答案均保存在本机。</p>',
+        '<p class="rc-muted">手动加入不计答错，移出保留练习记录。答错和使用提示会提高复习优先级，独立答对会降低优先级。</p>',
         act => {
           if (act === 'all') return practice(content,due,book);
-          const q = missed.find(item => act.endsWith('-' + item.id));
+          const q = missed.find(item => act.slice(act.indexOf('-') + 1) === item.id);
+          if (q?.anchor) {
+            if (act.startsWith('remove-')) {
+              originalEvent(q,'removed');
+              return book();
+            }
+            return originalForm(content,q,book);
+          }
           if (q) practice(content,[q],book,act.startsWith('same-'));
         });
     }
@@ -406,14 +465,45 @@
       book();
     };
 
-    if (!own.length) return;
+    if (!sidebar) return;
+    const controls = new Map();
+    const retry = new URLSearchParams(location.search).get('retry') === '1';
+    for (const q of originals.filter(q => q.lesson === sidebar.dataset.lesson)) {
+      const target = document.getElementById(q.anchor);
+      const title = target?.matches('section') ? target.querySelector('h2') : target;
+      if (!title) continue;
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.className = 'rc-add';
+      control.onclick = () => {
+        if (!state(q).inBook) {
+          originalEvent(q,'added');
+          sync();
+          if (!records.has(q.id)) return;
+        }
+        dialog.showModal();
+        originalForm(content,q,book);
+      };
+      const text = document.createElement('span');
+      text.append(...title.childNodes);
+      title.classList.add('rc-heading');
+      title.append(text,control);
+      controls.set(q,control);
+      if (retry && location.hash === '#' + q.anchor) retryAt(title);
+    }
     sidebar.setAttribute('aria-label', '随堂检查');
     sidebar.innerHTML = '<div class="rc-card"><div class="rc-title"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="4.5" width="15" height="17" rx="3"/><path d="M9 4V2h6v3H9zM8.5 13l2.5 2.5 5-6"/></svg><h2>随堂检查</h2></div><div class="rc-panel"></div><div class="rc-foot"></div></div>';
     const host = sidebar.querySelector('.rc-panel');
     const footer = sidebar.querySelector('.rc-foot');
     const selected = new Set(own.map(q => q.id));
     function sync() {
-      const count = questions.filter(pending).length;
+      for (const [q,control] of controls) {
+        const added = state(q).inBook;
+        control.setAttribute('aria-pressed', String(added));
+        control.textContent = added ? '✓ 已加入 · 记错因' : '＋ 加入错题本';
+        control.title = added ? '记录错因、自评或移出错题本' : '将本题加入错题本，不计入答错次数';
+      }
+      const count = allQuestions.filter(pending).length;
       footer.innerHTML = button('book','错题本' + (count ? ' · ' + count : ''));
       footer.querySelector('button').onclick = window.openWrongbook;
     }
@@ -447,7 +537,13 @@
       if (host.querySelector('[data-act="start"]')) scope(false);
       else sync();
     });
-    window.addEventListener('storage', sync);
+    window.addEventListener('pageshow', sync);
+    window.addEventListener('storage', event => {
+      if (!event.key || event.key.startsWith('control-recall-')) {
+        sync();
+        if (dialog.open && content.querySelector('.rc-book-item')) book();
+      }
+    });
     sidebar.addEventListener('click', e => {
       if (e.target.closest('[data-act="right"],[data-act="wrong"]')) sync();
     });

@@ -175,31 +175,67 @@
     ).slice(0, limit);
   }
 
+  // Use the reader's anchors, but keep textbook numbers stable if headings move.
+  function lessonQuestions(course = courseList()) {
+    const questions = [];
+    const example = /例题|原例|笔记[上下]例|课件例\s*\d|原题|同题|反例|随堂(练习|计算|判断|推演)|读题示范|读图与计算|级\s*A\s*卷/;
+    // Worked problems with descriptive headings instead of a question label.
+    const extra = new Set([
+      'first-order:improve', 'second-order:gain-metrics', 'routh:zero-row-h0',
+      'routh:shift', 'routh:hurwitz-h1', 'feedforward:disturbance',
+      'locus:rules', 'parameter:multiple', 'performance:shift'
+    ]);
+    for (const {file, ch, sections} of course) {
+      for (const [section, title, parts = []] of sections) {
+        if (section === 'review' || section === 'summary') continue;
+        const add = (anchor, topic, number) => questions.push({
+          lesson:file, chapter:ch, anchor, topic,
+          id:file + '-text-' + (number ? 'hw-' + number : anchor),
+          source:number ? '课后习题' : '讲义例题'
+        });
+        if (/课件综合题|(?:级\s*A\s*)?卷\s*[·三四五]/.test(title) || extra.has(file + ':' + section)) {
+          add(section, title);
+        }
+        for (const [anchor, topic] of parts) {
+          const number = topic.match(/^(?:习题\s*)?(\d+-\d+)/)?.[1];
+          if (number || example.test(topic) || extra.has(file + ':' + anchor)) add(anchor, topic, number);
+        }
+      }
+    }
+    return questions;
+  }
+
   function reviewState(history = []) {
     const clean = Array.isArray(history)
-      ? history.filter(entry => entry && ['solo', 'help', 'wrong', 'review'].includes(entry.result))
+      ? history.filter(entry => entry && ['solo', 'help', 'wrong', 'review', 'added', 'removed', 'note'].includes(entry.result))
       : [];
     let score = 0;
+    let inBook = false;
     for (const entry of clean) {
+      if (entry.result === 'added') { inBook = true; score = Math.max(2, score); continue; }
+      if (entry.result === 'removed') { inBook = false; score = 0; continue; }
+      if (entry.result === 'note') continue;
+      if (entry.result === 'wrong' || entry.result === 'help') inBook = true;
       if (entry.result === 'wrong') score = Math.min(12, score + 4);
       else if (entry.result === 'help') score = Math.min(12, score + 2);
       else if (entry.result === 'review') score = Math.max(0, score - 1);
       else score = Math.max(0, score - 4);
     }
-    const hasAttempt = clean.some(entry => entry.result !== 'review');
+    const attempts = clean.filter(entry => ['wrong','help','solo'].includes(entry.result)).length;
     const pending = score > 0;
-    const priority = score >= 6 ? 'high' : score > 0 ? 'medium' : hasAttempt ? 'mastered' : 'new';
+    const priority = score >= 6 ? 'high' : score > 0 ? 'medium' : attempts && clean.at(-1)?.result !== 'removed' ? 'mastered' : 'new';
     const labels = {high:'重点复习', medium:'待巩固', mastered:'已掌握', new:'未练习'};
     return {
       score,
       pending,
       priority,
       label: labels[priority],
-      attempts: clean.filter(entry => entry.result !== 'review').length,
+      inBook,
+      attempts,
       wrong: clean.filter(entry => entry.result === 'wrong').length,
       solved: clean.filter(entry => entry.result === 'solo').length,
       last: clean.at(-1) || null,
-      lastMissed: clean.filter(entry => entry.result !== 'solo' && entry.reason).at(-1) || null
+      lastMissed: clean.filter(entry => entry.result === 'note' || (entry.result !== 'solo' && entry.reason)).at(-1) || null
     };
   }
 
@@ -297,7 +333,7 @@
         if (done[lesson.file + '#' + id]) entry.completed++;
       }
       entry.recallPending += recalls.items.filter(item =>
-        item.chapter === lesson.ch && item.state.pending
+        item.lessonFile === lesson.file && item.state.pending
       ).length;
     }
     return {
@@ -437,6 +473,7 @@
     sectionHref,
     normalizeSearch,
     searchCourse,
+    lessonQuestions,
     reviewState,
     recallRecords,
     recallSummary,
